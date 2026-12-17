@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Download, ShieldCheck } from "lucide-react";
@@ -7,6 +8,8 @@ import Link from "next/link";
 import { MarketplaceSearch } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { apiFetch } from "@/lib/api";
+import type { ProductCategoryRef } from "@/types";
 import { HeroAssetPreview } from "./HeroAssetPreview";
 
 interface CategoryShortcut {
@@ -14,12 +17,12 @@ interface CategoryShortcut {
   slug: string;
 }
 
-const POPULAR_CATEGORIES: readonly CategoryShortcut[] = [
-  { label: "Website Templates", slug: "website-templates" },
+const FALLBACK_POPULAR_CATEGORIES: readonly CategoryShortcut[] = [
   { label: "UI Kits", slug: "ui-kits" },
-  { label: "Source Code", slug: "source-code" },
-  { label: "Graphics", slug: "graphics-illustrations" },
-  { label: "E-Books", slug: "ebooks-guides" },
+  { label: "Website Templates", slug: "website-templates" },
+  { label: "eBooks", slug: "ebooks" },
+  { label: "Illustrations", slug: "illustrations" },
+  { label: "Software Tools", slug: "software-tools" },
 ];
 
 const TRUST_HIGHLIGHTS = [
@@ -29,6 +32,23 @@ const TRUST_HIGHLIGHTS = [
 ] as const;
 
 export function HeroSection() {
+  const { data: liveCategories } = useQuery({
+    queryKey: ["categories", "active"],
+    queryFn: async () => {
+      const response = await apiFetch<ProductCategoryRef[]>("/categories");
+      return response.data;
+    },
+    staleTime: 60_000,
+  });
+
+  const popularCategories: readonly CategoryShortcut[] =
+    liveCategories && liveCategories.length > 0
+      ? liveCategories.slice(0, 5).map((cat) => ({
+          label: cat.name,
+          slug: cat.slug,
+        }))
+      : FALLBACK_POPULAR_CATEGORIES;
+
   return (
     <section
       aria-label="PixelMart Hero"
@@ -69,10 +89,10 @@ export function HeroSection() {
             <span className="text-xs font-medium text-muted-foreground">
               Popular:
             </span>
-            {POPULAR_CATEGORIES.map((category) => (
+            {popularCategories.map((category) => (
               <Link
                 key={category.slug}
-                href={`/explore?category=${category.slug}`}
+                href={`/explore?category=${encodeURIComponent(category.slug)}`}
                 className="rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
               >
                 {category.label}

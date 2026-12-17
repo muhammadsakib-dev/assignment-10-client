@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { serverApiFetch } from "@/lib/server-api";
+import { getServerSession } from "@/lib/session";
+import type { UserProfile } from "@/types";
+import { BecomeSellerClient } from "./BecomeSellerClient";
+
+export const metadata: Metadata = {
+  title: "Become a Seller — PixelMart",
+  description:
+    "Apply to launch your digital creator storefront and earn 90% revenue share on PixelMart.",
+};
+
+export default async function BecomeSellerPage() {
+  const session = await getServerSession();
+  if (!session) {
+    redirect("/login?callbackUrl=/become-a-seller");
+  }
+  if (session.accountStatus === "blocked") {
+    redirect("/unauthorized");
+  }
+
+  const profileRes = await serverApiFetch<UserProfile>("/users/me", {
+    requireAuth: true,
+  });
+
+  return <BecomeSellerClient initialProfile={profileRes.data} />;
+}

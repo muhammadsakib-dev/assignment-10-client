@@ -10,6 +10,15 @@ export interface SellerApplicationInfo {
   reviewedAt?: string;
 }
 
+export interface SellerVerificationInfo {
+  status: "unverified" | "pending" | "verified" | "rejected";
+  documentUrl?: string;
+  notes?: string;
+  rejectionReason?: string;
+  submittedAt?: string;
+  reviewedAt?: string;
+}
+
 export interface UserProfile {
   _id: string;
   name: string;
@@ -20,6 +29,7 @@ export interface UserProfile {
   phone?: string;
   bio?: string;
   sellerApplication?: SellerApplicationInfo;
+  sellerVerification?: SellerVerificationInfo;
   createdAt?: string;
   updatedAt?: string;
 }
