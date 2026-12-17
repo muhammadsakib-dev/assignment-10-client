@@ -1,3 +1,4 @@
+export * from "./admin.types";
 export * from "./auth.types";
 export * from "./buyer.types";
 export * from "./home.types";
