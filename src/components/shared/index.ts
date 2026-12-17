@@ -1,3 +1,4 @@
+export { AiDiscoveryWidget } from "./AiDiscoveryWidget";
 export { BrandLogo } from "./BrandLogo";
 export { CartDrawer } from "./CartDrawer";
 export { Footer } from "./Footer";
