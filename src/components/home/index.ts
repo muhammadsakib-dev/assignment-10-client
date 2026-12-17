@@ -1,4 +1,3 @@
-export { AiDiscoverySection } from "./AiDiscoverySection";
 export { CategoryBrowseSection } from "./CategoryBrowseSection";
 export { CustomerReviewsSection } from "./CustomerReviewsSection";
 export { FeaturedCreatorsSection } from "./FeaturedCreatorsSection";

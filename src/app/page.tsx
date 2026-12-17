@@ -1,5 +1,4 @@
 import {
-  AiDiscoverySection,
   CategoryBrowseSection,
   CustomerReviewsSection,
   FeaturedCreatorsSection,
@@ -16,7 +15,6 @@ export default function HomePage() {
       <HeroSection />
       <CategoryBrowseSection />
       <FeaturedProductsSection />
-      <AiDiscoverySection />
       <TrendingProductsSection />
       <WhyChooseSection />
       <FeaturedCreatorsSection />

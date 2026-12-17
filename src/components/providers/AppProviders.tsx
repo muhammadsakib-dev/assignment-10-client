@@ -42,7 +42,7 @@ export function AppProviders({ children }: AppProvidersProps) {
         {children}
         <Toaster
           theme={resolvedTheme}
-          position="bottom-right"
+          position="top-center"
           richColors
           closeButton
         />

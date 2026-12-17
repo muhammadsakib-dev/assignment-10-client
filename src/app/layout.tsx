@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { AppProviders } from "@/components/providers";
-import { Footer, Navbar } from "@/components/shared";
+import { AiDiscoveryWidget, Footer, Navbar } from "@/components/shared";
 import "./globals.css";
 
 const inter = Inter({
@@ -36,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           <div className="flex flex-1 flex-col">{children}</div>
           <Footer />
+          <AiDiscoveryWidget />
         </AppProviders>
       </body>
     </html>
