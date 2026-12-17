@@ -4,23 +4,23 @@ import { getServerSession } from "@/lib/session";
 import { AdminDashboardShell } from "./AdminDashboardShell";
 
 export default async function AdminDashboardLayout({
-	children,
+  children,
 }: {
-	children: ReactNode;
+  children: ReactNode;
 }) {
-	const session = await getServerSession();
+  const session = await getServerSession();
 
-	if (!session) {
-		redirect("/login?callbackUrl=/dashboard/admin");
-	}
+  if (!session) {
+    redirect("/login?callbackUrl=/dashboard/admin");
+  }
 
-	if (session.accountStatus === "blocked") {
-		redirect("/unauthorized?reason=blocked");
-	}
+  if (session.accountStatus === "blocked") {
+    redirect("/unauthorized?reason=blocked");
+  }
 
-	if (session.role !== "admin") {
-		redirect("/unauthorized");
-	}
+  if (session.role !== "admin") {
+    redirect("/unauthorized");
+  }
 
-	return <AdminDashboardShell user={session}>{children}</AdminDashboardShell>;
+  return <AdminDashboardShell user={session}>{children}</AdminDashboardShell>;
 }
