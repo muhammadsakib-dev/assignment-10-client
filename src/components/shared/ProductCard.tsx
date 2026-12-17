@@ -7,6 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import {
   formatPrice,
   getProductCategoryName,
@@ -34,7 +35,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
   return (
     <motion.article
       whileHover={{ y: -3 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
+      whileTap={{ scale: 0.995 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
       className={cn(
         "group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/40",
         className,
@@ -145,7 +147,10 @@ export function ProductCard({ product, className }: ProductCardProps) {
             )}
           >
             View Details
-            <ArrowRight className="size-3.5" aria-hidden="true" />
+            <ArrowRight
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>

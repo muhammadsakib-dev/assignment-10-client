@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { CheckCircle2, Download, ShieldCheck, Store } from "lucide-react";
 import { SectionHeading } from "@/components/shared";
+import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/motion";
 
 const VALUE_PILLARS = [
   {
@@ -51,8 +52,8 @@ export function WhyChooseSection() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          viewport={MOTION_VIEWPORT}
+          transition={{ duration: MOTION_DURATION.reveal, ease: MOTION_EASE }}
           className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
         >
           {VALUE_PILLARS.map((pillar) => {

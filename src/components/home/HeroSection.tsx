@@ -8,22 +8,11 @@ import Link from "next/link";
 import { MarketplaceSearch } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import type { ProductCategoryRef } from "@/types";
 import { HeroAssetPreview } from "./HeroAssetPreview";
-
-interface CategoryShortcut {
-  label: string;
-  slug: string;
-}
-
-const FALLBACK_POPULAR_CATEGORIES: readonly CategoryShortcut[] = [
-  { label: "UI Kits", slug: "ui-kits" },
-  { label: "Website Templates", slug: "website-templates" },
-  { label: "eBooks", slug: "ebooks" },
-  { label: "Illustrations", slug: "illustrations" },
-  { label: "Software Tools", slug: "software-tools" },
-];
 
 const TRUST_HIGHLIGHTS = [
   { icon: Download, label: "Instant private downloads" },
@@ -32,7 +21,7 @@ const TRUST_HIGHLIGHTS = [
 ] as const;
 
 export function HeroSection() {
-  const { data: liveCategories } = useQuery({
+  const { data: liveCategories, isLoading: isCategoriesLoading } = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
       const response = await apiFetch<ProductCategoryRef[]>("/categories");
@@ -41,13 +30,7 @@ export function HeroSection() {
     staleTime: 60_000,
   });
 
-  const popularCategories: readonly CategoryShortcut[] =
-    liveCategories && liveCategories.length > 0
-      ? liveCategories.slice(0, 5).map((cat) => ({
-          label: cat.name,
-          slug: cat.slug,
-        }))
-      : FALLBACK_POPULAR_CATEGORIES;
+  const popularCategories = liveCategories?.slice(0, 5) ?? [];
 
   return (
     <section
@@ -59,8 +42,8 @@ export function HeroSection() {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7"
+          transition={{ duration: MOTION_DURATION.reveal, ease: MOTION_EASE }}
+          className="relative z-20 lg:col-span-7"
         >
           <Badge
             variant="outline"
@@ -85,20 +68,33 @@ export function HeroSection() {
           </div>
 
           {/* Popular Category Shortcuts */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
-              Popular:
-            </span>
-            {popularCategories.map((category) => (
-              <Link
-                key={category.slug}
-                href={`/explore?category=${encodeURIComponent(category.slug)}`}
-                className="rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
-              >
-                {category.label}
-              </Link>
-            ))}
-          </div>
+          {isCategoriesLoading ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-muted-foreground">
+                Popular:
+              </span>
+              <Skeleton className="h-6 w-20 rounded-md" />
+              <Skeleton className="h-6 w-28 rounded-md" />
+              <Skeleton className="h-6 w-16 rounded-md" />
+            </div>
+          ) : (
+            popularCategories.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Popular:
+                </span>
+                {popularCategories.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/explore?category=${encodeURIComponent(category.slug)}`}
+                    className="rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            )
+          )}
 
           {/* Primary & Secondary CTAs */}
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -145,7 +141,11 @@ export function HeroSection() {
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          transition={{
+            duration: MOTION_DURATION.reveal,
+            delay: 0.08,
+            ease: MOTION_EASE,
+          }}
           className="lg:col-span-5"
         >
           <HeroAssetPreview />

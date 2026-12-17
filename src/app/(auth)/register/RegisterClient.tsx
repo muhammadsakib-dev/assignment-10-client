@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { Check, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -13,11 +13,13 @@ import {
   AvatarUploadField,
   GoogleAuthButton,
   PasswordInput,
+  RegisterSellerFields,
 } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { ApiClientError, apiFetch } from "@/lib/api";
 import { signUp, useSession } from "@/lib/auth-client";
 import {
   getDashboardPathForRole,
@@ -31,21 +33,34 @@ export function RegisterClient() {
   const searchParams = useSearchParams();
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
+  const initialSellerMode = searchParams.get("seller") === "1";
   const { data: session } = useSession();
+  const isSubmittingRef = useRef(false);
 
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", image: "", password: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      image: "",
+      password: "",
+      becomeSeller: initialSellerMode,
+      storeName: "",
+      portfolioUrl: "",
+      storeDescription: "",
+    },
   });
 
   const passwordValue = watch("password");
   const avatarValue = watch("image");
+  const becomeSeller = watch("becomeSeller");
 
   const passwordChecks = [
     { label: "6+ chars", met: passwordValue.length >= 6 },
@@ -54,6 +69,7 @@ export function RegisterClient() {
   ];
 
   useEffect(() => {
+    if (isSubmittingRef.current) return;
     const userRecord = session?.user as Record<string, unknown> | undefined;
     if (!userRecord || userRecord.accountStatus === "blocked") {
       return;
@@ -63,6 +79,7 @@ export function RegisterClient() {
   }, [session, safeCallbackUrl, router]);
 
   const onSubmit = async (values: RegisterFormValues) => {
+    isSubmittingRef.current = true;
     try {
       const result = await signUp.email({
         name: values.name,
@@ -72,9 +89,35 @@ export function RegisterClient() {
       });
 
       if (result.error) {
+        isSubmittingRef.current = false;
         toast.error(
           result.error.message ?? "Could not create account. Please try again.",
         );
+        return;
+      }
+
+      if (values.becomeSeller) {
+        try {
+          await apiFetch("/seller-applications", {
+            method: "POST",
+            body: {
+              storeName: values.storeName,
+              storeDescription: values.storeDescription,
+              portfolioUrl: values.portfolioUrl,
+            },
+          });
+          toast.success(
+            "Seller application sent to Admin! Once approved, your Seller Dashboard will unlock.",
+          );
+        } catch (err) {
+          toast.error(
+            err instanceof ApiClientError
+              ? err.message
+              : "Account created, but your seller application could not be sent. Please submit your portfolio below.",
+          );
+        }
+        router.push("/become-a-seller");
+        router.refresh();
         return;
       }
 
@@ -82,6 +125,7 @@ export function RegisterClient() {
       router.push(safeCallbackUrl ?? "/dashboard/buyer");
       router.refresh();
     } catch {
+      isSubmittingRef.current = false;
       toast.error("Registration failed. Please try again.");
     }
   };
@@ -92,34 +136,53 @@ export function RegisterClient() {
 
   return (
     <AuthFormTransition
-      eyebrow="Create Account"
-      title="Join PixelMart"
-      description="Create your Buyer account to purchase, download, and review assets."
+      eyebrow={becomeSeller ? "Creator Sign-Up" : "Create Account"}
+      title={becomeSeller ? "Apply as a Seller" : "Join PixelMart"}
+      description={
+        becomeSeller
+          ? "Register with your studio details and portfolio URL for Admin approval."
+          : "Create your Buyer account to purchase, download, and review assets."
+      }
     >
-      <div className="space-y-3.5">
-        <GoogleAuthButton
-          label="Sign up with Google"
-          callbackURL={safeCallbackUrl ?? "/login"}
-          disabled={isSubmitting}
-          className="h-9"
-        />
+      <div className="space-y-3">
+        {!becomeSeller && (
+          <>
+            <GoogleAuthButton
+              label="Sign up with Google"
+              callbackURL={safeCallbackUrl ?? "/login"}
+              disabled={isSubmitting}
+              className="h-9"
+            />
 
-        <div className="relative flex items-center py-0">
-          <Separator className="flex-1" />
-          <span className="px-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-            or register with email
-          </span>
-          <Separator className="flex-1" />
-        </div>
+            <div className="relative flex items-center py-0">
+              <Separator className="flex-1" />
+              <span className="px-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                or register with email
+              </span>
+              <Separator className="flex-1" />
+            </div>
+          </>
+        )}
 
         <form
           onSubmit={handleSubmit(onSubmit, () =>
             toast.error("Please fix the highlighted validation requirements."),
           )}
           noValidate
-          className="space-y-3"
+          className="space-y-2.5"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <RegisterSellerFields
+            enabled={becomeSeller}
+            onToggle={(checked) => {
+              setValue("becomeSeller", checked, { shouldValidate: false });
+              clearErrors(["storeName", "portfolioUrl", "storeDescription"]);
+            }}
+            register={register}
+            errors={errors}
+            disabled={isSubmitting}
+          />
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="register-name">Full Name</Label>
               <Input
@@ -222,8 +285,12 @@ export function RegisterClient() {
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Creating account...
+                {becomeSeller
+                  ? "Submitting seller sign-up..."
+                  : "Creating account..."}
               </>
+            ) : becomeSeller ? (
+              "Sign Up & Submit to Admin"
             ) : (
               "Create Account"
             )}

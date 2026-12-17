@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { motion } from "framer-motion";
 import { LayoutDashboard, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,9 +10,11 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { signOut, useSession } from "@/lib/auth-client";
+import { MOTION_SPRING } from "@/lib/motion";
 import { getDashboardPathForRole } from "@/lib/validations";
 import { BrandLogo } from "./BrandLogo";
 import { CartDrawer } from "./CartDrawer";
+import { MarketplaceSearch } from "./MarketplaceSearch";
 import { MobileNavDrawer, type NavItem } from "./MobileNavDrawer";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -32,6 +35,8 @@ export function Navbar() {
   const hideNavbar =
     pathname === "/login" ||
     pathname === "/register" ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password") ||
     pathname.startsWith("/dashboard");
   if (hideNavbar) {
     return null;
@@ -91,7 +96,9 @@ export function Navbar() {
               >
                 {item.label}
                 {active && (
-                  <span
+                  <motion.span
+                    layoutId="pixelmart-nav-indicator"
+                    transition={MOTION_SPRING}
                     aria-hidden="true"
                     className="absolute inset-x-3.5 bottom-0 h-0.5 rounded-full bg-primary"
                   />
@@ -103,6 +110,11 @@ export function Navbar() {
 
         {/* Right Controls */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <MarketplaceSearch
+            variant="compact"
+            dropdownAlign="right"
+            className="hidden lg:block lg:w-52 xl:w-64"
+          />
           <CartDrawer />
           <ThemeToggle />
 

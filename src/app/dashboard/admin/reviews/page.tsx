@@ -9,10 +9,10 @@ export const metadata = {
 };
 
 const FALLBACK_META: ApiPaginationMeta = {
-  page: 1,
-  limit: 10,
-  total: 0,
+  totalCount: 0,
+  currentPage: 1,
   totalPages: 1,
+  pageSize: 10,
 };
 
 export default async function AdminReviewsPage() {

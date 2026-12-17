@@ -18,13 +18,6 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Table,
   TableBody,
   TableCell,
@@ -41,6 +34,7 @@ import {
   type OrderPaymentStatus,
 } from "@/types";
 import { formatAdminDate, getUserRefInfo } from "../admin-utils";
+import { OrderAuditSheet } from "./components";
 
 interface AdminOrdersClientProps {
   initialOrders: AdminOrderRecord[];
@@ -118,17 +112,24 @@ export function AdminOrdersClient({
     <div className="space-y-6">
       {/* Header & Filters */}
       <section className="rounded-lg border border-border bg-card p-6">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-          Checkout Ledger
-        </p>
-        <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
-          Order Management
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Monitor marketplace orders, split commissions (10% platform / 90%
-          creator), and gateway-verified fulfillment status. Unverified payments
-          cannot be manually marked paid.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
+              Checkout Ledger
+            </p>
+            <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
+              Order Management
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Monitor marketplace orders, split commissions (10% platform / 90%
+              creator), and gateway-verified fulfillment status. Unverified
+              payments cannot be manually marked paid.
+            </p>
+          </div>
+          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
+            {meta.totalCount} {meta.totalCount === 1 ? "order" : "orders"}
+          </span>
+        </div>
 
         <form
           onSubmit={handleSearchSubmit}
@@ -293,12 +294,14 @@ export function AdminOrdersClient({
           <div className="flex items-center justify-between border-t border-border px-4 py-3">
             <p className="text-xs text-muted-foreground">
               Page{" "}
-              <span className="font-medium text-foreground">{meta.page}</span>{" "}
+              <span className="font-medium text-foreground">
+                {meta.currentPage}
+              </span>{" "}
               of{" "}
               <span className="font-medium text-foreground">
                 {meta.totalPages}
               </span>{" "}
-              ({meta.total} orders)
+              ({meta.totalCount} orders)
             </p>
             <div className="flex items-center gap-2">
               <Button
@@ -328,100 +331,10 @@ export function AdminOrdersClient({
         )}
       </section>
 
-      {/* Read-Only Order Audit Sheet */}
-      <Sheet
-        open={Boolean(inspectOrder)}
-        onOpenChange={(open) => {
-          if (!open) setInspectOrder(null);
-        }}
-      >
-        <SheetContent className="overflow-y-auto sm:max-w-lg">
-          <SheetHeader>
-            <SheetTitle>Order {inspectOrder?.orderNumber}</SheetTitle>
-            <SheetDescription>{inspectOrder?.buyerEmail}</SheetDescription>
-          </SheetHeader>
-
-          {inspectOrder ? (
-            <div className="mt-6 space-y-5 px-4 pb-6 text-sm">
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface-subtle/50 p-3.5">
-                <div>
-                  <p className="text-xs text-muted-foreground">Order Status</p>
-                  <div className="mt-1">
-                    <StatusBadge status={inspectOrder.orderStatus} />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    Payment Status
-                  </p>
-                  <div className="mt-1">
-                    <StatusBadge status={inspectOrder.paymentStatus} />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    Transaction ID
-                  </p>
-                  <p className="mt-1 truncate font-mono text-xs text-foreground">
-                    {inspectOrder.transactionId || "—"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Paid At</p>
-                  <p className="mt-1 text-xs text-foreground">
-                    {formatAdminDate(inspectOrder.paidAt, true)}
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Line Items &amp; Commission Split
-                </p>
-                <div className="space-y-2.5">
-                  {inspectOrder.items.map((item, idx) => (
-                    <div
-                      key={`${item.productName}-${idx}`}
-                      className="rounded-lg border border-border p-3"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="font-medium text-foreground">
-                          {item.productName}
-                        </p>
-                        <span className="font-medium text-foreground">
-                          {formatPrice(item.grossSale)}
-                        </span>
-                      </div>
-                      <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                        <span>Qty: {item.quantity}</span>
-                        <span>Fee (10%): {formatPrice(item.commission)}</span>
-                        <span>
-                          Seller (90%): {formatPrice(item.netEarnings)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5 rounded-lg border border-border bg-surface-subtle/50 p-3.5 text-xs">
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Subtotal</span>
-                  <span>{formatPrice(inspectOrder.subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Discount</span>
-                  <span>-{formatPrice(inspectOrder.discountAmount)}</span>
-                </div>
-                <div className="flex justify-between border-t border-border pt-1.5 text-sm font-semibold text-foreground">
-                  <span>Total Charged</span>
-                  <span>{formatPrice(inspectOrder.totalAmount)}</span>
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </SheetContent>
-      </Sheet>
+      <OrderAuditSheet
+        order={inspectOrder}
+        onClose={() => setInspectOrder(null)}
+      />
     </div>
   );
 }

@@ -14,7 +14,10 @@ function isSafeSegment(segment: string): boolean {
   );
 }
 
-function isAllowedOrigin(request: NextRequest, allowedOrigins: string[]): boolean {
+function isAllowedOrigin(
+  request: NextRequest,
+  allowedOrigins: string[],
+): boolean {
   const origin = request.headers.get("origin");
   if (origin) {
     return allowedOrigins.includes(origin);
@@ -32,7 +35,7 @@ function isAllowedOrigin(request: NextRequest, allowedOrigins: string[]): boolea
 
 async function resolveBearerJwt(request: NextRequest): Promise<string | null> {
   const explicitAuth = request.headers.get("authorization");
-  if (explicitAuth && explicitAuth.startsWith("Bearer ")) {
+  if (explicitAuth?.startsWith("Bearer ")) {
     const token = explicitAuth.slice(7).trim();
     if (token.length > 0) {
       return token;
@@ -49,13 +52,13 @@ async function resolveBearerJwt(request: NextRequest): Promise<string | null> {
 
 async function proxyToExpress(
   request: NextRequest,
-  context: { params: Promise<{ path: string[] }> }
+  context: { params: Promise<{ path: string[] }> },
 ): Promise<Response> {
   const { path: segments } = await context.params;
   if (!segments || segments.length === 0 || !segments.every(isSafeSegment)) {
     return NextResponse.json(
       { success: false, message: "Invalid API path" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -64,15 +67,17 @@ async function proxyToExpress(
   if (joinedPath === "payments/webhook") {
     return NextResponse.json(
       { success: false, message: "Forbidden proxy path" },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
   const env = getServerEnv();
-  const allowedOrigins = Array.from(new Set([env.APP_URL, env.BETTER_AUTH_URL]));
+  const allowedOrigins = Array.from(
+    new Set([env.APP_URL, env.BETTER_AUTH_URL]),
+  );
 
   const hasExplicitBearer = Boolean(
-    request.headers.get("authorization")?.startsWith("Bearer ")
+    request.headers.get("authorization")?.startsWith("Bearer "),
   );
   if (
     MUTATING_METHODS.has(request.method.toUpperCase()) &&
@@ -81,7 +86,7 @@ async function proxyToExpress(
   ) {
     return NextResponse.json(
       { success: false, message: "Cross-origin request rejected" },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -107,14 +112,27 @@ async function proxyToExpress(
     request.method !== "GET" &&
     request.method !== "HEAD" &&
     request.body !== null;
+  const isMultipart = Boolean(
+    contentType?.toLowerCase().includes("multipart/form-data"),
+  );
 
   try {
-    const upstream = await fetch(targetUrl, {
+    const fetchOptions: RequestInit & { duplex?: "half" } = {
       method: request.method,
       headers: forwardHeaders,
-      body: hasBody ? await request.arrayBuffer() : undefined,
       cache: "no-store",
-    });
+    };
+
+    if (hasBody) {
+      if (isMultipart) {
+        fetchOptions.body = request.body;
+        fetchOptions.duplex = "half";
+      } else {
+        fetchOptions.body = await request.arrayBuffer();
+      }
+    }
+
+    const upstream = await fetch(targetUrl, fetchOptions);
 
     const responseHeaders = new Headers();
     const upstreamContentType = upstream.headers.get("content-type");
@@ -137,8 +155,11 @@ async function proxyToExpress(
     });
   } catch {
     return NextResponse.json(
-      { success: false, message: "Backend API service is temporarily unavailable" },
-      { status: 502 }
+      {
+        success: false,
+        message: "Backend API service is temporarily unavailable",
+      },
+      { status: 502 },
     );
   }
 }

@@ -124,16 +124,23 @@ export function AdminReviewsClient({
     <div className="space-y-6">
       {/* Header */}
       <section className="rounded-lg border border-border bg-card p-6">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-          Trust &amp; Safety
-        </p>
-        <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
-          Review Management
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Moderate abusive, spam, or policy-violating customer reviews while
-          automatically recalculating affected product ratings.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
+              Trust &amp; Safety
+            </p>
+            <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
+              Review Management
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Moderate abusive, spam, or policy-violating customer reviews while
+              automatically recalculating affected product ratings.
+            </p>
+          </div>
+          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
+            {meta.totalCount} {meta.totalCount === 1 ? "review" : "reviews"}
+          </span>
+        </div>
       </section>
 
       {/* Reviews Table */}
@@ -260,12 +267,14 @@ export function AdminReviewsClient({
           <div className="flex items-center justify-between border-t border-border px-4 py-3">
             <p className="text-xs text-muted-foreground">
               Page{" "}
-              <span className="font-medium text-foreground">{meta.page}</span>{" "}
+              <span className="font-medium text-foreground">
+                {meta.currentPage}
+              </span>{" "}
               of{" "}
               <span className="font-medium text-foreground">
                 {meta.totalPages}
               </span>{" "}
-              ({meta.total} reviews)
+              ({meta.totalCount} reviews)
             </p>
             <div className="flex items-center gap-2">
               <Button

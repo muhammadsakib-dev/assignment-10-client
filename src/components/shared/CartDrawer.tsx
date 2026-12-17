@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   ImageOff,
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/sheet";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { calculateOrderTotals, useCartStore } from "@/stores";
 import { formatPrice } from "@/types";
 
@@ -113,9 +115,15 @@ export function CartDrawer() {
       >
         <ShoppingBag className="size-4" aria-hidden="true" />
         {visibleCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold leading-[18px] text-primary-foreground tabular-nums">
+          <motion.span
+            key={visibleCount}
+            initial={{ scale: 0.85 }}
+            animate={{ scale: [0.85, 1.12, 1] }}
+            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+            className="absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold leading-[18px] text-primary-foreground tabular-nums"
+          >
             {visibleCount}
-          </span>
+          </motion.span>
         )}
       </Button>
 

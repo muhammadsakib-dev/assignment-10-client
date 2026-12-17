@@ -1,19 +1,14 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
-import { Loader2, MessageSquare, Star } from "lucide-react";
-import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { MessageSquare, Star } from "lucide-react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ApiClientError, apiFetch } from "@/lib/api";
-import { type ReviewFormValues, reviewFormSchema } from "@/lib/validations";
+import type { ReviewFormValues } from "@/lib/validations";
 import type { ProductReview } from "@/types";
-import { ReviewItemCard, StarRatingPicker } from "./ReviewItemCard";
+import { ProductReviewComposer } from "./ProductReviewComposer";
+import { ReviewItemCard } from "./ReviewItemCard";
 
 interface ProductReviewsSectionProps {
   productId: string;
@@ -38,20 +33,6 @@ export function ProductReviewsSection({
   isEligibleToReview,
   onReviewsChanged,
 }: ProductReviewsSectionProps) {
-  const {
-    register,
-    watch,
-    setValue,
-    reset,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ReviewFormValues>({
-    resolver: zodResolver(reviewFormSchema),
-    defaultValues: { rating: 5, comment: "" },
-  });
-
-  const ratingValue = watch("rating");
-
   const createMutation = useMutation({
     mutationFn: (values: ReviewFormValues) =>
       apiFetch("/reviews", {
@@ -60,7 +41,6 @@ export function ProductReviewsSection({
       }),
     onSuccess: () => {
       toast.success("Thank you! Your verified review has been published.");
-      reset({ rating: 5, comment: "" });
       onReviewsChanged();
     },
     onError: (err) => {
@@ -130,6 +110,17 @@ export function ProductReviewsSection({
       reviews.length > 0 ? Math.round((count / reviews.length) * 100) : 0;
     return { stars, count, percent };
   });
+
+  const handleSubmitReview = async (
+    values: ReviewFormValues,
+  ): Promise<boolean> => {
+    try {
+      await createMutation.mutateAsync(values);
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   const handleUpdateReview = async (
     reviewId: string,
@@ -222,113 +213,16 @@ export function ProductReviewsSection({
             </div>
           </div>
 
-          {/* Eligibility-Aware Review Submission Card */}
-          <div className="rounded-lg border border-border bg-surface-subtle/60 p-5">
-            {!currentUserId ? (
-              <div className="space-y-2.5">
-                <p className="font-heading text-sm font-semibold text-foreground">
-                  Purchased this asset?
-                </p>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Sign in with your Buyer account to leave a verified review or
-                  manage an existing review.
-                </p>
-                <Link
-                  href={`/login?callbackUrl=${encodeURIComponent(`/products/${productId}#reviews`)}`}
-                  className={buttonVariants({
-                    variant: "outline",
-                    size: "sm",
-                    className: "h-9 w-full bg-card",
-                  })}
-                >
-                  Log in to Review
-                </Link>
-              </div>
-            ) : isOwnProduct ? (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Creators cannot submit reviews on their own published products.
-              </p>
-            ) : userRole !== "buyer" ? (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Only verified Buyer accounts can submit product reviews.
-              </p>
-            ) : hasAlreadyReviewed ? (
-              <div className="space-y-1.5">
-                <p className="font-heading text-sm font-semibold text-foreground">
-                  You reviewed this product
-                </p>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Use the edit or delete controls on your review card to update
-                  your feedback.
-                </p>
-              </div>
-            ) : isEligibleToReview ? (
-              <form
-                onSubmit={handleSubmit((values) =>
-                  createMutation.mutate(values),
-                )}
-                noValidate
-                className="space-y-3.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Label className="text-sm font-semibold">
-                    Write a Review
-                  </Label>
-                  <StarRatingPicker
-                    value={ratingValue}
-                    disabled={createMutation.isPending}
-                    onChange={(val) =>
-                      setValue("rating", val, { shouldValidate: true })
-                    }
-                  />
-                </div>
-                {errors.rating && (
-                  <p className="text-xs text-destructive">
-                    {errors.rating.message}
-                  </p>
-                )}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="new-review-comment" className="text-xs">
-                    Your experience
-                  </Label>
-                  <Textarea
-                    id="new-review-comment"
-                    rows={4}
-                    disabled={createMutation.isPending}
-                    placeholder="Share how cleanly this asset worked in your workflow..."
-                    aria-invalid={Boolean(errors.comment)}
-                    className="bg-card"
-                    {...register("comment")}
-                  />
-                  {errors.comment && (
-                    <p className="text-xs text-destructive">
-                      {errors.comment.message}
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={createMutation.isPending}
-                  className="h-9 w-full gap-1.5 rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
-                >
-                  {createMutation.isPending && (
-                    <Loader2
-                      className="size-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
-                  )}
-                  Submit Verified Review
-                </Button>
-              </form>
-            ) : (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Purchase this digital asset to leave a verified customer review.
-              </p>
-            )}
-          </div>
+          <ProductReviewComposer
+            productId={productId}
+            currentUserId={currentUserId}
+            userRole={userRole}
+            isOwnProduct={isOwnProduct}
+            hasAlreadyReviewed={hasAlreadyReviewed}
+            isEligibleToReview={isEligibleToReview}
+            isSubmitting={createMutation.isPending}
+            onSubmitReview={handleSubmitReview}
+          />
         </div>
 
         {/* Right Review Feed */}

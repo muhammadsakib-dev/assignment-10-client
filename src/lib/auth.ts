@@ -1,9 +1,12 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
+import { ObjectId } from "mongodb";
 import { getServerEnv, isGoogleOAuthConfigured } from "./env";
 import { getMongoClient, getMongoDb } from "./mongodb";
+import { recordDevResetPreview } from "./password-reset-preview";
 
 const env = getServerEnv();
 const mongoClient = getMongoClient();
@@ -13,6 +16,45 @@ const googleClientId = env.GOOGLE_CLIENT_ID;
 const googleClientSecret = env.GOOGLE_CLIENT_SECRET;
 
 export const JWT_AUDIENCE = "pixelmart-api";
+
+function isEligibleForSelfPasswordReset(
+  user: Record<string, unknown> | null | undefined,
+): boolean {
+  if (!user) return false;
+  const role = typeof user.role === "string" ? user.role : "buyer";
+  const accountStatus =
+    typeof user.accountStatus === "string" ? user.accountStatus : "active";
+  return (role === "buyer" || role === "seller") && accountStatus === "active";
+}
+
+function isStrongPixelMartPassword(password: string): boolean {
+  return (
+    password.length >= 6 &&
+    password.length <= 128 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password)
+  );
+}
+
+async function findUserRecordById(
+  userId: string,
+  internalFind?: (id: string) => Promise<unknown>,
+): Promise<Record<string, unknown> | null> {
+  if (internalFind) {
+    const internalUser = await internalFind(userId);
+    if (internalUser && typeof internalUser === "object") {
+      return internalUser as Record<string, unknown>;
+    }
+  }
+
+  const doc = await mongoDb
+    .collection<{ _id?: ObjectId | string }>("users")
+    .findOne({
+      _id: ObjectId.isValid(userId) ? new ObjectId(userId) : userId,
+    });
+
+  return doc ? (doc as unknown as Record<string, unknown>) : null;
+}
 
 export const auth = betterAuth({
   database: mongodbAdapter(mongoDb, {
@@ -25,8 +67,97 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 6,
     maxPasswordLength: 128,
-    // Assignment-10 explicitly omits email verification & forgot-password flows
+    // Assignment-10 explicitly omits email verification on signup/login
     requireEmailVerification: false,
+    resetPasswordTokenExpiresIn: 60 * 15,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      if (
+        !isEligibleForSelfPasswordReset(
+          user as unknown as Record<string, unknown>,
+        )
+      ) {
+        return;
+      }
+      recordDevResetPreview(user.email, url);
+    },
+  },
+  databaseHooks: {
+    verification: {
+      create: {
+        before: async (verification, ctx) => {
+          if (
+            typeof verification.identifier === "string" &&
+            verification.identifier.startsWith("reset-password:")
+          ) {
+            const targetUser = await findUserRecordById(
+              String(verification.value),
+              ctx
+                ? (id) => ctx.context.internalAdapter.findUserById(id)
+                : undefined,
+            );
+            // Block token issuance for Admins, blocked accounts, or unknown IDs
+            if (!isEligibleForSelfPasswordReset(targetUser)) {
+              return false;
+            }
+          }
+          return { data: verification };
+        },
+      },
+    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/reset-password") {
+        return;
+      }
+
+      const body = ctx.body as Record<string, unknown> | undefined;
+      const query = ctx.query as Record<string, unknown> | undefined;
+      const newPassword = body?.newPassword;
+
+      if (
+        typeof newPassword !== "string" ||
+        !isStrongPixelMartPassword(newPassword)
+      ) {
+        throw new APIError("BAD_REQUEST", {
+          message:
+            "Password must be 6–128 characters and include at least one uppercase and one lowercase letter.",
+        });
+      }
+
+      const token =
+        typeof body?.token === "string"
+          ? body.token
+          : typeof query?.token === "string"
+            ? query.token
+            : "";
+
+      if (token) {
+        const verificationId = `reset-password:${token}`;
+        const verification =
+          await ctx.context.internalAdapter.findVerificationValue(
+            verificationId,
+          );
+
+        if (verification && verification.expiresAt > new Date()) {
+          const targetUser = await findUserRecordById(
+            verification.value,
+            (id) => ctx.context.internalAdapter.findUserById(id),
+          );
+
+          if (!isEligibleForSelfPasswordReset(targetUser)) {
+            await ctx.context.internalAdapter.consumeVerificationValue(
+              verificationId,
+            );
+            throw new APIError("FORBIDDEN", {
+              message:
+                "Password reset is only available for active Buyer and Seller accounts.",
+            });
+          }
+        }
+      }
+    }),
   },
   ...(isGoogleOAuthConfigured() && googleClientId && googleClientSecret
     ? {

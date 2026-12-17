@@ -43,6 +43,12 @@ const SHOWCASE_COPY = {
     description:
       "Create your free account to unlock verified digital products, instant downloads, and community reviews.",
   },
+  recovery: {
+    eyebrow: "Account Recovery",
+    title: "Securely restore access to your PixelMart account.",
+    description:
+      "Buyers and approved Sellers can reset forgotten credentials using a single-use 15-minute reset link.",
+  },
 } as const;
 
 const PANEL_MOTION_CLASSES =
@@ -52,7 +58,10 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
   const isRegister = pathname.startsWith("/register");
-  const mode = isRegister ? "register" : "login";
+  const isRecovery =
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password");
+  const mode = isRegister ? "register" : isRecovery ? "recovery" : "login";
   const copy = SHOWCASE_COPY[mode];
 
   return (

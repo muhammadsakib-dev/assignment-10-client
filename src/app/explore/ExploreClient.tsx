@@ -24,6 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { apiFetch } from "@/lib/api";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import type {
   ApiPaginationMeta,
   MarketplaceProduct,
@@ -111,7 +112,7 @@ export function ExploreClient({
   return (
     <div>
       {/* Editorial Catalog Header Band */}
-      <section className="border-b border-border bg-surface-subtle/40">
+      <section className="relative z-20 border-b border-border bg-surface-subtle/40">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
@@ -301,7 +302,7 @@ export function ExploreClient({
                 key={apiQuery}
                 initial={{ opacity: 0.7 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
                 className={cn(
                   "grid grid-cols-1 gap-6 transition-opacity sm:grid-cols-2 xl:grid-cols-3",
                   isPlaceholderData && isFetching && "opacity-60",

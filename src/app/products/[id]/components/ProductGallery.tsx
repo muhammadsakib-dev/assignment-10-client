@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ImageOff, Maximize2 } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
@@ -12,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 
 interface ProductGalleryProps {
   productName: string;
@@ -67,15 +69,26 @@ export function ProductGallery({
             </span>
           </div>
         ) : (
-          <Image
-            src={activeUrl}
-            alt={`${productName} preview ${safeIndex + 1}`}
-            fill
-            priority={safeIndex === 0}
-            sizes="(max-width: 1024px) 100vw, 58vw"
-            onError={() => markFailed(activeUrl)}
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.015]"
-          />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeUrl}
+              initial={{ opacity: 0, scale: 1.01 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+              className="relative h-full w-full"
+            >
+              <Image
+                src={activeUrl}
+                alt={`${productName} preview ${safeIndex + 1}`}
+                fill
+                priority={safeIndex === 0}
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                onError={() => markFailed(activeUrl)}
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+              />
+            </motion.div>
+          </AnimatePresence>
         )}
 
         <span className="absolute top-3 left-3 rounded-sm border border-border bg-card/95 px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-foreground">

@@ -4,21 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Globe,
   Loader2,
   ShieldCheck,
   Store,
   TrendingUp,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/dashboard";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +23,7 @@ import {
   sellerApplicationSchema,
 } from "@/lib/validations";
 import type { SellerApplicationInfo, UserProfile } from "@/types";
+import { SellerApplicationStatusCard } from "./components";
 
 interface BecomeSellerClientProps {
   initialProfile: UserProfile;
@@ -112,6 +108,11 @@ export function BecomeSellerClient({
     },
   });
 
+  const showStatusCard =
+    profile.role === "seller" ||
+    profile.role === "admin" ||
+    appStatus === "pending";
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="max-w-2xl">
@@ -150,119 +151,8 @@ export function BecomeSellerClient({
 
       {/* Role & Status-Aware Workspace */}
       <div className="mt-8 rounded-lg border border-border bg-card p-6 sm:p-8">
-        {profile.role === "seller" ? (
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3.5">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-subtle text-success">
-                <CheckCircle2 className="size-5" aria-hidden="true" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-heading text-lg font-semibold text-foreground">
-                    Your Seller storefront is active
-                  </h2>
-                  <StatusBadge status="approved" />
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Store:{" "}
-                  <strong className="font-medium text-foreground">
-                    {app?.storeName || profile.name}
-                  </strong>
-                  . Manage your products, sales, and earnings in the Seller
-                  Dashboard.
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/dashboard/seller"
-              className={buttonVariants({
-                variant: "default",
-                size: "lg",
-                className:
-                  "h-10 shrink-0 gap-2 bg-primary text-primary-foreground hover:bg-primary-hover",
-              })}
-            >
-              Open Seller Dashboard
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        ) : profile.role === "admin" ? (
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-heading text-lg font-semibold text-foreground">
-                Signed in as Administrator
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Seller applications are exclusively for Buyer accounts. Review
-                pending creator requests from the Admin Dashboard.
-              </p>
-            </div>
-            <Link
-              href="/dashboard/admin/sellers"
-              className={buttonVariants({
-                variant: "outline",
-                className: "h-9 shrink-0",
-              })}
-            >
-              Review Seller Applications
-            </Link>
-          </div>
-        ) : appStatus === "pending" ? (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
-              <div className="flex items-center gap-2.5">
-                <Clock className="size-5 text-warning" aria-hidden="true" />
-                <h2 className="font-heading text-lg font-semibold text-foreground">
-                  Application Under Review
-                </h2>
-              </div>
-              <StatusBadge status="pending" />
-            </div>
-
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Thank you for applying to become a creator on PixelMart. An
-              administrator is reviewing your store application. Once approved,
-              your account role upgrades to Seller automatically.
-            </p>
-
-            <dl className="grid grid-cols-1 gap-4 rounded-lg border border-border bg-surface-subtle/50 p-4 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Store Name
-                </dt>
-                <dd className="mt-1 font-medium text-foreground">
-                  {app?.storeName}
-                </dd>
-              </div>
-              {app?.portfolioUrl && (
-                <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Portfolio
-                  </dt>
-                  <dd className="mt-1 truncate">
-                    <a
-                      href={app.portfolioUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      <Globe className="size-3.5" aria-hidden="true" />
-                      <span>{app.portfolioUrl}</span>
-                    </a>
-                  </dd>
-                </div>
-              )}
-              <div className="sm:col-span-2">
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Store Description
-                </dt>
-                <dd className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {app?.storeDescription}
-                </dd>
-              </div>
-            </dl>
-          </div>
+        {showStatusCard ? (
+          <SellerApplicationStatusCard profile={profile} application={app} />
         ) : (
           <div className="space-y-6">
             {appStatus === "rejected" && (
@@ -324,7 +214,8 @@ export function BecomeSellerClient({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="portfolio-url">
-                    Portfolio / Website URL (Optional)
+                    Portfolio / Website URL{" "}
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     id="portfolio-url"

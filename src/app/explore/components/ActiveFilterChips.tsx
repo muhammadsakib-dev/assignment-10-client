@@ -1,6 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import type { ProductCategoryRef } from "@/types";
 import type { ExploreFilters } from "./explore.filters";
 
@@ -74,17 +76,24 @@ export function ActiveFilterChips({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {chips.map((chip) => (
-        <button
-          key={chip.key}
-          type="button"
-          onClick={chip.onClear}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-        >
-          <span>{chip.label}</span>
-          <X className="size-3 text-muted-foreground" aria-hidden="true" />
-        </button>
-      ))}
+      <AnimatePresence mode="popLayout" initial={false}>
+        {chips.map((chip) => (
+          <motion.button
+            key={chip.key}
+            layout
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.94 }}
+            transition={{ duration: MOTION_DURATION.instant, ease: MOTION_EASE }}
+            type="button"
+            onClick={chip.onClear}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <span>{chip.label}</span>
+            <X className="size-3 text-muted-foreground" aria-hidden="true" />
+          </motion.button>
+        ))}
+      </AnimatePresence>
 
       <button
         type="button"

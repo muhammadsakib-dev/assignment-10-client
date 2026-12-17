@@ -24,6 +24,24 @@ import {
   loginSchema,
 } from "@/lib/validations";
 
+function resolvePostLoginPath(
+  role: unknown,
+  safeCallbackUrl: string | null,
+): string {
+  const roleHome = getDashboardPathForRole(role);
+  if (!safeCallbackUrl) {
+    return roleHome;
+  }
+  if (
+    safeCallbackUrl === "/dashboard" ||
+    !safeCallbackUrl.startsWith("/dashboard") ||
+    safeCallbackUrl.startsWith(roleHome)
+  ) {
+    return safeCallbackUrl;
+  }
+  return roleHome;
+}
+
 export function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -53,7 +71,7 @@ export function LoginClient() {
       return;
     }
 
-    const target = safeCallbackUrl ?? getDashboardPathForRole(userRecord.role);
+    const target = resolvePostLoginPath(userRecord.role, safeCallbackUrl);
     router.replace(target);
   }, [session, safeCallbackUrl, router]);
 
@@ -66,7 +84,8 @@ export function LoginClient() {
 
       if (result.error) {
         toast.error(
-          result.error.message ?? "Invalid email or password. Please try again.",
+          result.error.message ??
+            "Invalid email or password. Please try again.",
         );
         return;
       }
@@ -85,16 +104,19 @@ export function LoginClient() {
       }
 
       toast.success("Signed in successfully");
-      router.push(safeCallbackUrl ?? getDashboardPathForRole(userRecord?.role));
+      router.push(resolvePostLoginPath(userRecord?.role, safeCallbackUrl));
       router.refresh();
     } catch {
       toast.error("Unable to sign in right now. Please try again.");
     }
   };
 
-  const registerHref = safeCallbackUrl
-    ? `/register?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
-    : "/register";
+  const registerHref =
+    safeCallbackUrl === "/become-a-seller"
+      ? "/register?seller=1"
+      : safeCallbackUrl
+        ? `/register?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
+        : "/register";
 
   return (
     <AuthFormTransition
@@ -142,7 +164,19 @@ export function LoginClient() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="login-password">Password</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="login-password">Password</Label>
+              <Link
+                href={
+                  safeCallbackUrl
+                    ? `/forgot-password?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
+                    : "/forgot-password"
+                }
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <PasswordInput
               id="login-password"
               autoComplete="current-password"

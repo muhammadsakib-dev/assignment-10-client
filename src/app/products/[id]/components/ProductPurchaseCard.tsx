@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { motion } from "framer-motion";
 import {
   BadgeCheck,
   Check,
@@ -18,6 +19,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import {
   formatFileSize,
   formatPrice,
@@ -177,15 +179,20 @@ export function ProductPurchaseCard({
           </div>
         ) : (
           <>
-            <Button
-              type="button"
-              size="lg"
-              disabled={nonBuyerBlocked}
-              onClick={onBuyNow}
-              className="h-10 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+            <motion.div
+              whileTap={nonBuyerBlocked ? undefined : { scale: 0.99 }}
+              transition={{ duration: MOTION_DURATION.instant, ease: MOTION_EASE }}
             >
-              Buy Now · {formatPrice(effectivePrice)}
-            </Button>
+              <Button
+                type="button"
+                size="lg"
+                disabled={nonBuyerBlocked}
+                onClick={onBuyNow}
+                className="h-10 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+              >
+                Buy Now · {formatPrice(effectivePrice)}
+              </Button>
+            </motion.div>
 
             <div className="flex items-center gap-2">
               <Button
@@ -218,10 +225,21 @@ export function ProductPurchaseCard({
                 {isTogglingWishlist ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Heart
-                    className={cn("size-4", isWishlisted && "fill-current")}
-                    aria-hidden="true"
-                  />
+                  <motion.span
+                    key={isWishlisted ? "wishlisted" : "unwishlisted"}
+                    initial={{ scale: 0.85 }}
+                    animate={{ scale: isWishlisted ? [1, 1.22, 1] : 1 }}
+                    transition={{
+                      duration: MOTION_DURATION.fast,
+                      ease: MOTION_EASE,
+                    }}
+                    className="inline-flex"
+                  >
+                    <Heart
+                      className={cn("size-4", isWishlisted && "fill-current")}
+                      aria-hidden="true"
+                    />
+                  </motion.span>
                 )}
               </Button>
 

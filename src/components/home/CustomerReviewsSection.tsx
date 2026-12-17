@@ -16,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
 import type { FeaturedReviewItem } from "@/types";
@@ -132,8 +133,8 @@ export function CustomerReviewsSection() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.12 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        viewport={MOTION_VIEWPORT}
+        transition={{ duration: MOTION_DURATION.reveal, ease: MOTION_EASE }}
         className="grid grid-cols-1 gap-5 md:grid-cols-2"
       >
         {reviewItems.map((review) => {

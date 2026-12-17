@@ -29,7 +29,7 @@ const RATING_OPTIONS = [
   { label: "3.0 & up", value: "3" },
 ] as const;
 
-const FORMAT_OPTIONS = ["ZIP", "PDF", "FIG", "SVG", "PSD"] as const;
+const FORMAT_OPTIONS = ["ZIP", "PDF", "FIG", "SVG", "PNG", "PSD"] as const;
 
 export function ExploreFilterPanel({
   categories,

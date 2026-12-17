@@ -2,17 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import {
   Sheet,
   SheetContent,
@@ -21,10 +15,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import {
-  ALLOWED_DIGITAL_FILE_ACCEPT,
   MAX_DIGITAL_FILE_BYTES,
   parseDelimitedList,
   type SellerProductFormValues,
@@ -36,6 +28,7 @@ import {
   type ProductCategoryRef,
   type SellerProductRecord,
 } from "@/types";
+import { EditProductFormFields } from "./components";
 
 interface EditProductSheetProps {
   product: SellerProductRecord | null;
@@ -218,168 +211,16 @@ export function EditProductSheet({
           noValidate
           className="flex flex-1 flex-col overflow-hidden"
         >
-          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-            {product?.status === "approved" && (
-              <div className="flex items-start gap-2.5 rounded-md border border-warning/30 bg-warning-subtle px-3 py-2.5 text-xs text-foreground">
-                <AlertTriangle
-                  className="mt-0.5 size-4 shrink-0 text-warning"
-                  aria-hidden="true"
-                />
-                <span>
-                  Updating storefront-visible fields returns this listing to{" "}
-                  <strong>Pending</strong> status for Admin re-approval.
-                </span>
-              </div>
-            )}
-
-            <div className="space-y-1">
-              <Label htmlFor="edit-prod-name">Product Name</Label>
-              <Input
-                id="edit-prod-name"
-                disabled={updateMutation.isPending}
-                className="h-9 bg-card"
-                {...register("name")}
-              />
-              {errors.name && (
-                <p className="text-xs text-destructive">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="edit-prod-cat">Category</Label>
-              <NativeSelect
-                id="edit-prod-cat"
-                disabled={updateMutation.isPending}
-                className="w-full [&_select]:h-9 [&_select]:bg-card"
-                {...register("categoryId")}
-              >
-                {categories.map((cat) => (
-                  <NativeSelectOption key={cat._id} value={cat._id}>
-                    {cat.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label htmlFor="edit-prod-price">Regular Price ($)</Label>
-                <Input
-                  id="edit-prod-price"
-                  type="number"
-                  step="0.01"
-                  disabled={updateMutation.isPending}
-                  className="h-9 bg-card tabular-nums"
-                  {...register("regularPrice")}
-                />
-                {errors.regularPrice && (
-                  <p className="text-xs text-destructive">
-                    {errors.regularPrice.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1">
-                <Label htmlFor="edit-prod-discount">Discount Price ($)</Label>
-                <Input
-                  id="edit-prod-discount"
-                  type="number"
-                  step="0.01"
-                  disabled={updateMutation.isPending}
-                  placeholder="Clear if none"
-                  className="h-9 bg-card tabular-nums"
-                  {...register("discountPrice")}
-                />
-                {errors.discountPrice && (
-                  <p className="text-xs text-destructive">
-                    {errors.discountPrice.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="edit-prod-short">Short Description</Label>
-              <Input
-                id="edit-prod-short"
-                disabled={updateMutation.isPending}
-                className="h-9 bg-card"
-                {...register("shortDescription")}
-              />
-              {errors.shortDescription && (
-                <p className="text-xs text-destructive">
-                  {errors.shortDescription.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="edit-prod-full">Full Description</Label>
-              <Textarea
-                id="edit-prod-full"
-                rows={4}
-                disabled={updateMutation.isPending}
-                className="bg-card"
-                {...register("fullDescription")}
-              />
-              {errors.fullDescription && (
-                <p className="text-xs text-destructive">
-                  {errors.fullDescription.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="edit-prod-thumb">Thumbnail URL</Label>
-              <Input
-                id="edit-prod-thumb"
-                type="url"
-                disabled={updateMutation.isPending}
-                className="h-9 bg-card"
-                {...register("thumbnail")}
-              />
-              {errors.thumbnail && (
-                <p className="text-xs text-destructive">
-                  {errors.thumbnail.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="edit-prod-tags">Tags (comma separated)</Label>
-              <Input
-                id="edit-prod-tags"
-                disabled={updateMutation.isPending}
-                className="h-9 bg-card"
-                {...register("tagsText")}
-              />
-            </div>
-
-            <div className="space-y-1.5 border-t border-border/70 pt-3">
-              <Label htmlFor="edit-prod-file">
-                Replace Deliverable File (Optional, max 50 MB)
-              </Label>
-              <Input
-                id="edit-prod-file"
-                type="file"
-                accept={ALLOWED_DIGITAL_FILE_ACCEPT}
-                disabled={updateMutation.isPending}
-                onChange={handleFileChange}
-                className="h-9 cursor-pointer bg-card text-xs"
-              />
-              {replacementFile && (
-                <p className="font-mono text-[11px] text-primary">
-                  New package: {replacementFile.name} (
-                  {formatFileSize(replacementFile.size)})
-                </p>
-              )}
-              {fileError && (
-                <p className="text-xs text-destructive">{fileError}</p>
-              )}
-            </div>
-          </div>
+          <EditProductFormFields
+            productStatus={product?.status}
+            categories={categories}
+            register={register}
+            errors={errors}
+            disabled={updateMutation.isPending}
+            replacementFile={replacementFile}
+            fileError={fileError}
+            onFileChange={handleFileChange}
+          />
 
           <SheetFooter className="border-t border-border bg-surface-subtle/50 px-5 py-4">
             <div className="flex w-full gap-2.5">

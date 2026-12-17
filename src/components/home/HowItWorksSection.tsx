@@ -5,6 +5,7 @@ import { ArrowRight, CreditCard, Search, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { SectionHeading } from "@/components/shared";
 import { buttonVariants } from "@/components/ui/button";
+import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/motion";
 
 const WORKFLOW_STEPS = [
   {
@@ -43,8 +44,8 @@ export function HowItWorksSection() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          viewport={MOTION_VIEWPORT}
+          transition={{ duration: MOTION_DURATION.reveal, ease: MOTION_EASE }}
           className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3"
         >
           {WORKFLOW_STEPS.map((item) => {

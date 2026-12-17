@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, FileArchive, Info, Loader2, Upload, X } from "lucide-react";
+import { ArrowLeft, Info, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, useRef, useState } from "react";
@@ -18,13 +18,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import {
-  ALLOWED_DIGITAL_FILE_ACCEPT,
   MAX_DIGITAL_FILE_BYTES,
   parseDelimitedList,
   type SellerProductFormValues,
   sellerProductSchema,
 } from "@/lib/validations";
 import { formatFileSize, type ProductCategoryRef } from "@/types";
+import { DigitalFileDropzone, ProductMediaFields } from "./components";
 
 interface AddProductClientProps {
   categories: ProductCategoryRef[];
@@ -332,140 +332,25 @@ export function AddProductClient({ categories }: AddProductClientProps) {
           </div>
         </div>
 
-        {/* Media URLs */}
-        <div className="grid grid-cols-1 gap-4 border-t border-border/70 pt-5 md:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="prod-thumb">Thumbnail Image URL</Label>
-            <Input
-              id="prod-thumb"
-              type="url"
-              placeholder="https://images.unsplash.com/..."
-              disabled={createMutation.isPending}
-              aria-invalid={Boolean(errors.thumbnail)}
-              className="h-10 bg-card"
-              {...register("thumbnail")}
-            />
-            {errors.thumbnail && (
-              <p className="text-xs text-destructive">
-                {errors.thumbnail.message}
-              </p>
-            )}
-            {thumbnailValue && (
-              <p className="truncate font-mono text-[11px] text-muted-foreground">
-                Preview URL set
-              </p>
-            )}
-          </div>
+        <ProductMediaFields
+          register={register}
+          errors={errors}
+          thumbnailValue={thumbnailValue}
+          disabled={createMutation.isPending}
+        />
 
-          <div className="space-y-1.5">
-            <Label htmlFor="prod-previews">
-              Preview Image URLs (Optional, comma or line separated)
-            </Label>
-            <Textarea
-              id="prod-previews"
-              rows={2}
-              placeholder="https://example.com/preview-1.jpg, https://example.com/preview-2.jpg"
-              disabled={createMutation.isPending}
-              aria-invalid={Boolean(errors.previewImagesText)}
-              className="bg-card text-xs"
-              {...register("previewImagesText")}
-            />
-            {errors.previewImagesText && (
-              <p className="text-xs text-destructive">
-                {errors.previewImagesText.message}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Private File Upload & Specs */}
-        <div className="space-y-4 border-t border-border/70 pt-5">
-          <div className="space-y-2">
-            <Label htmlFor="prod-file-upload">
-              Digital Product Package (Max 50 MB)
-            </Label>
-            <input
-              ref={fileInputRef}
-              id="prod-file-upload"
-              type="file"
-              accept={ALLOWED_DIGITAL_FILE_ACCEPT}
-              disabled={createMutation.isPending}
-              onChange={handleFilePick}
-              className="sr-only"
-            />
-
-            {selectedFile ? (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle/60 px-4 py-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <FileArchive
-                    className="size-5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {selectedFile.name}
-                    </p>
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {formatFileSize(selectedFile.size)}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Remove selected file"
-                  onClick={() => {
-                    setSelectedFile(null);
-                    if (fileInputRef.current) fileInputRef.current.value = "";
-                  }}
-                >
-                  <X className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            ) : (
-              <label
-                htmlFor="prod-file-upload"
-                className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-input bg-surface-subtle/40 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-muted"
-              >
-                <Upload className="size-5 text-primary" aria-hidden="true" />
-                <span className="text-sm font-medium text-foreground">
-                  Choose digital product archive or file
-                </span>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  ZIP, PDF, FIG, SVG, PSD, EPUB, JSON, Images · Up to 50 MB
-                </span>
-              </label>
-            )}
-            {fileError && (
-              <p className="text-xs text-destructive">{fileError}</p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="prod-filetype">File Type</Label>
-              <Input
-                id="prod-filetype"
-                placeholder="Auto-detected (e.g. ZIP, PDF)"
-                disabled={createMutation.isPending}
-                className="h-10 bg-card font-mono uppercase"
-                {...register("fileType")}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="prod-filesize">File Size</Label>
-              <Input
-                id="prod-filesize"
-                placeholder="Auto-detected (e.g. 24.5 MB)"
-                disabled={createMutation.isPending}
-                className="h-10 bg-card font-mono"
-                {...register("fileSize")}
-              />
-            </div>
-          </div>
-        </div>
+        <DigitalFileDropzone
+          fileInputRef={fileInputRef}
+          selectedFile={selectedFile}
+          fileError={fileError}
+          disabled={createMutation.isPending}
+          register={register}
+          onFilePick={handleFilePick}
+          onClearFile={() => {
+            setSelectedFile(null);
+            if (fileInputRef.current) fileInputRef.current.value = "";
+          }}
+        />
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border/70 pt-5">
           <Link

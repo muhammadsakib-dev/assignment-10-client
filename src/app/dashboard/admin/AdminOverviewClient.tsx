@@ -124,7 +124,7 @@ export function AdminOverviewClient({
       </section>
 
       {/* Moderation Queue Quick Links */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link
           href="/dashboard/admin/products"
           className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
@@ -161,7 +161,30 @@ export function AdminOverviewClient({
                 Seller Applications &amp; Badges
               </p>
               <p className="text-xs text-muted-foreground">
-                {stats.totalSellers} active verified creators
+                {stats.totalSellers} active sellers
+              </p>
+            </div>
+          </div>
+          <ArrowRight
+            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+            aria-hidden="true"
+          />
+        </Link>
+
+        <Link
+          href="/dashboard/admin/users"
+          className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-surface-subtle text-primary">
+              <Users className="size-4" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                User &amp; Role Governance
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {stats.totalUsers} registered accounts
               </p>
             </div>
           </div>
@@ -184,7 +207,7 @@ export function AdminOverviewClient({
                 Gateway Payment Audit
               </p>
               <p className="text-xs text-muted-foreground">
-                Inspect verified Stripe &amp; SSLCommerz logs
+                {stats.paidOrders} verified paid orders
               </p>
             </div>
           </div>

@@ -16,15 +16,11 @@ import Link from "next/link";
 import { SectionHeading } from "@/components/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/motion";
 import { apiFetch } from "@/lib/api";
 import type { FeaturedCreator } from "@/types";
 
-const SKELETON_KEYS = [
-  "creator-sk-1",
-  "creator-sk-2",
-  "creator-sk-3",
-  "creator-sk-4",
-] as const;
+const SKELETON_KEYS = ["creator-sk-1", "creator-sk-2", "creator-sk-3"] as const;
 
 export function FeaturedCreatorsSection() {
   const {
@@ -45,7 +41,7 @@ export function FeaturedCreatorsSection() {
   const renderContent = () => {
     if (isLoading) {
       return (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SKELETON_KEYS.map((key) => (
             <div
               key={key}
@@ -119,9 +115,9 @@ export function FeaturedCreatorsSection() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.12 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        viewport={MOTION_VIEWPORT}
+        transition={{ duration: MOTION_DURATION.reveal, ease: MOTION_EASE }}
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
       >
         {creatorItems.map((creator) => {
           const displayName = creator.storeName || creator.name;
@@ -135,7 +131,7 @@ export function FeaturedCreatorsSection() {
             <motion.article
               key={creator._id}
               whileHover={{ y: -2 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
               className="group flex h-full flex-col justify-between rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"
             >
               <div className="flex items-center gap-3.5">

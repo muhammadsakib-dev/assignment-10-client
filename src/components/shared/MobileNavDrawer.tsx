@@ -1,7 +1,14 @@
 "use client";
 
 import { cn } from "cn";
-import { ChevronRight, LayoutDashboard, LogOut, Menu, Moon, Sun } from "lucide-react";
+import {
+  ChevronRight,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  Sun,
+} from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -15,6 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { useThemeStore } from "@/stores";
 import { BrandLogo } from "./BrandLogo";
+import { MarketplaceSearch } from "./MarketplaceSearch";
 
 export interface NavItem {
   label: string;
@@ -75,6 +83,10 @@ export function MobileNavDrawer({
             Curated digital templates, UI kits &amp; assets
           </SheetDescription>
         </SheetHeader>
+
+        <div className="relative z-20 border-b border-border px-4 py-3">
+          <MarketplaceSearch variant="compact" onNavigate={closeDrawer} />
+        </div>
 
         <nav
           aria-label="Mobile navigation"

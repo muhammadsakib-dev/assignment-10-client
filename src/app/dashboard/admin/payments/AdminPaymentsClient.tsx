@@ -18,13 +18,6 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Table,
   TableBody,
   TableCell,
@@ -44,6 +37,7 @@ import {
   getOrderRefNumber,
   getUserRefInfo,
 } from "../admin-utils";
+import { PaymentAuditSheet } from "./components";
 
 interface AdminPaymentsClientProps {
   initialPayments: AdminPaymentRecord[];
@@ -107,17 +101,25 @@ export function AdminPaymentsClient({
     <div className="space-y-6">
       {/* Header & Filters */}
       <section className="rounded-lg border border-border bg-card p-6">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-          Financial Audit
-        </p>
-        <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
-          Payment Management
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Inspect gateway verification records for Stripe and SSLCommerz
-          checkouts. Sensitive tokens and card details are never stored or
-          exposed.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
+              Financial Audit
+            </p>
+            <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground">
+              Payment Management
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Inspect gateway verification records for Stripe and SSLCommerz
+              checkouts. Sensitive tokens and card details are never stored or
+              exposed.
+            </p>
+          </div>
+          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
+            {meta.totalCount}{" "}
+            {meta.totalCount === 1 ? "transaction" : "transactions"}
+          </span>
+        </div>
 
         <form
           onSubmit={handleSearchSubmit}
@@ -268,12 +270,14 @@ export function AdminPaymentsClient({
           <div className="flex items-center justify-between border-t border-border px-4 py-3">
             <p className="text-xs text-muted-foreground">
               Page{" "}
-              <span className="font-medium text-foreground">{meta.page}</span>{" "}
+              <span className="font-medium text-foreground">
+                {meta.currentPage}
+              </span>{" "}
               of{" "}
               <span className="font-medium text-foreground">
                 {meta.totalPages}
               </span>{" "}
-              ({meta.total} transactions)
+              ({meta.totalCount} transactions)
             </p>
             <div className="flex items-center gap-2">
               <Button
@@ -303,86 +307,10 @@ export function AdminPaymentsClient({
         )}
       </section>
 
-      {/* Sanitized Gateway Summary Sheet */}
-      <Sheet
-        open={Boolean(inspectPayment)}
-        onOpenChange={(open) => {
-          if (!open) setInspectPayment(null);
-        }}
-      >
-        <SheetContent className="overflow-y-auto sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle>Gateway Verification Summary</SheetTitle>
-            <SheetDescription className="break-all font-mono text-xs">
-              {inspectPayment?.transactionId}
-            </SheetDescription>
-          </SheetHeader>
-
-          {inspectPayment ? (
-            <div className="mt-6 space-y-4 px-4 pb-6 text-sm">
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface-subtle/50 p-3.5">
-                <div>
-                  <p className="text-xs text-muted-foreground">Status</p>
-                  <div className="mt-1">
-                    <StatusBadge status={inspectPayment.status} />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Gateway</p>
-                  <p className="mt-1 font-medium uppercase text-foreground">
-                    {inspectPayment.gateway}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Amount</p>
-                  <p className="mt-1 font-medium text-foreground">
-                    {formatPrice(inspectPayment.amount)}{" "}
-                    {inspectPayment.currency}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Order #</p>
-                  <p className="mt-1 font-mono text-xs text-foreground">
-                    {getOrderRefNumber(inspectPayment.orderId)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-2 rounded-lg border border-border p-3.5 text-xs">
-                <p className="font-medium uppercase tracking-wider text-muted-foreground">
-                  Non-Sensitive Gateway Metadata
-                </p>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">
-                    Payment Intent / Session
-                  </span>
-                  <span className="truncate font-mono text-foreground">
-                    {inspectPayment.gatewaySummary?.paymentIntentId || "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Method Type</span>
-                  <span className="capitalize text-foreground">
-                    {inspectPayment.gatewaySummary?.paymentMethodType || "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Gateway Status</span>
-                  <span className="capitalize text-foreground">
-                    {inspectPayment.gatewaySummary?.gatewayStatus || "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Validated At</span>
-                  <span className="text-foreground">
-                    {formatAdminDate(inspectPayment.validatedAt, true)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </SheetContent>
-      </Sheet>
+      <PaymentAuditSheet
+        payment={inspectPayment}
+        onClose={() => setInspectPayment(null)}
+      />
     </div>
   );
 }

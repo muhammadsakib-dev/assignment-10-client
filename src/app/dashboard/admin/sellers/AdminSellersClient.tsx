@@ -2,32 +2,20 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import {
-  BadgeCheck,
-  CheckCircle2,
-  ExternalLink,
-  Store,
-  XCircle,
-} from "lucide-react";
+import { BadgeCheck, Store } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { StatusBadge } from "@/components/dashboard";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import type {
   AdminSellerApplicationRecord,
   AdminSellerVerificationRecord,
 } from "@/types";
-import { formatAdminDate } from "../admin-utils";
+import {
+  SellerApplicationsSection,
+  SellerRejectionDialog,
+  type SellerRejectTarget,
+  SellerVerificationsSection,
+} from "./components";
 
 interface AdminSellersClientProps {
   initialApplications: AdminSellerApplicationRecord[];
@@ -38,12 +26,6 @@ type ActiveSection = "applications" | "verifications";
 type AppStatusFilter = "pending" | "approved" | "rejected";
 type VerStatusFilter = "pending" | "verified" | "rejected";
 
-interface RejectTarget {
-  kind: ActiveSection;
-  userId: string;
-  label: string;
-}
-
 export function AdminSellersClient({
   initialApplications,
   initialVerifications,
@@ -53,7 +35,9 @@ export function AdminSellersClient({
     useState<ActiveSection>("applications");
   const [appStatus, setAppStatus] = useState<AppStatusFilter>("pending");
   const [verStatus, setVerStatus] = useState<VerStatusFilter>("pending");
-  const [rejectTarget, setRejectTarget] = useState<RejectTarget | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<SellerRejectTarget | null>(
+    null,
+  );
   const [rejectionReason, setRejectionReason] = useState("");
 
   const { data: applications = [], isFetching: isFetchingApps } = useQuery({
@@ -283,308 +267,47 @@ export function AdminSellersClient({
         )}
       </section>
 
-      {/* Section Body */}
       {activeSection === "applications" ? (
-        <section
-          aria-label="Seller applications"
-          className={cn("space-y-4", isFetchingApps && "opacity-60")}
-        >
-          {applications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card px-6 py-14 text-center">
-              <Store
-                className="size-8 text-muted-foreground/60"
-                aria-hidden="true"
-              />
-              <p className="mt-3 font-heading text-base font-semibold text-foreground">
-                No {appStatus} seller applications
-              </p>
-              <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                New Buyer requests to open a creator studio will appear under
-                Pending.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {applications.map((applicant) => {
-                const app = applicant.sellerApplication;
-                return (
-                  <article
-                    key={applicant._id}
-                    className="flex flex-col justify-between rounded-lg border border-border bg-card p-5"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-heading text-base font-semibold text-foreground">
-                            {app.storeName || applicant.name}
-                          </h3>
-                          <p className="text-xs text-muted-foreground">
-                            Applicant: {applicant.name} ({applicant.email})
-                          </p>
-                        </div>
-                        <StatusBadge status={app.status} />
-                      </div>
-
-                      {app.storeDescription ? (
-                        <p className="text-sm leading-relaxed text-muted-foreground">
-                          {app.storeDescription}
-                        </p>
-                      ) : null}
-
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                        <span>Applied: {formatAdminDate(app.appliedAt)}</span>
-                        {app.portfolioUrl ? (
-                          <a
-                            href={app.portfolioUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-                          >
-                            Portfolio
-                            <ExternalLink
-                              className="size-3"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        ) : null}
-                      </div>
-
-                      {app.rejectionReason ? (
-                        <p className="rounded-md bg-destructive-subtle px-3 py-2 text-xs text-destructive">
-                          Rejection reason: {app.rejectionReason}
-                        </p>
-                      ) : null}
-                    </div>
-
-                    {app.status === "pending" ? (
-                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={isSubmitting}
-                          onClick={() =>
-                            applicationMutation.mutate({
-                              userId: applicant._id,
-                              decision: "approved",
-                            })
-                          }
-                          className="h-8 gap-1.5 bg-primary text-primary-foreground hover:bg-primary-hover"
-                        >
-                          <CheckCircle2
-                            className="size-3.5"
-                            aria-hidden="true"
-                          />
-                          Approve &amp; Promote
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={isSubmitting}
-                          onClick={() => {
-                            setRejectionReason("");
-                            setRejectTarget({
-                              kind: "applications",
-                              userId: applicant._id,
-                              label: app.storeName || applicant.name,
-                            });
-                          }}
-                          className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive-subtle"
-                        >
-                          <XCircle className="size-3.5" aria-hidden="true" />
-                          Reject
-                        </Button>
-                      </div>
-                    ) : null}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+        <SellerApplicationsSection
+          applications={applications}
+          appStatus={appStatus}
+          isFetching={isFetchingApps}
+          isSubmitting={isSubmitting}
+          onApprove={(userId) =>
+            applicationMutation.mutate({ userId, decision: "approved" })
+          }
+          onReject={(userId, label) => {
+            setRejectionReason("");
+            setRejectTarget({ kind: "applications", userId, label });
+          }}
+        />
       ) : (
-        <section
-          aria-label="Creator verifications"
-          className={cn("space-y-4", isFetchingVers && "opacity-60")}
-        >
-          {verifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card px-6 py-14 text-center">
-              <BadgeCheck
-                className="size-8 text-muted-foreground/60"
-                aria-hidden="true"
-              />
-              <p className="mt-3 font-heading text-base font-semibold text-foreground">
-                No {verStatus} creator verifications
-              </p>
-              <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                Sellers requesting a Verified Creator storefront badge will
-                appear here.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {verifications.map((seller) => {
-                const verification = seller.sellerVerification;
-                const storeTitle =
-                  seller.sellerApplication?.storeName || seller.name;
-                return (
-                  <article
-                    key={seller._id}
-                    className="flex flex-col justify-between rounded-lg border border-border bg-card p-5"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-heading text-base font-semibold text-foreground">
-                            {storeTitle}
-                          </h3>
-                          <p className="text-xs text-muted-foreground">
-                            Creator: {seller.name} ({seller.email})
-                          </p>
-                        </div>
-                        <StatusBadge status={verification.status} />
-                      </div>
-
-                      {verification.note ? (
-                        <p className="text-sm leading-relaxed text-muted-foreground">
-                          {verification.note}
-                        </p>
-                      ) : null}
-
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                        <span>
-                          Submitted: {formatAdminDate(verification.submittedAt)}
-                        </span>
-                        {verification.portfolioUrl ? (
-                          <a
-                            href={verification.portfolioUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-                          >
-                            Verification Link
-                            <ExternalLink
-                              className="size-3"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        ) : null}
-                      </div>
-
-                      {verification.rejectionReason ? (
-                        <p className="rounded-md bg-destructive-subtle px-3 py-2 text-xs text-destructive">
-                          Rejection reason: {verification.rejectionReason}
-                        </p>
-                      ) : null}
-                    </div>
-
-                    {verification.status === "pending" ? (
-                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={isSubmitting}
-                          onClick={() =>
-                            verificationMutation.mutate({
-                              userId: seller._id,
-                              decision: "verified",
-                            })
-                          }
-                          className="h-8 gap-1.5 bg-primary text-primary-foreground hover:bg-primary-hover"
-                        >
-                          <BadgeCheck className="size-3.5" aria-hidden="true" />
-                          Verify Creator
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={isSubmitting}
-                          onClick={() => {
-                            setRejectionReason("");
-                            setRejectTarget({
-                              kind: "verifications",
-                              userId: seller._id,
-                              label: storeTitle,
-                            });
-                          }}
-                          className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive-subtle"
-                        >
-                          <XCircle className="size-3.5" aria-hidden="true" />
-                          Reject
-                        </Button>
-                      </div>
-                    ) : null}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+        <SellerVerificationsSection
+          verifications={verifications}
+          verStatus={verStatus}
+          isFetching={isFetchingVers}
+          isSubmitting={isSubmitting}
+          onVerify={(userId) =>
+            verificationMutation.mutate({ userId, decision: "verified" })
+          }
+          onReject={(userId, label) => {
+            setRejectionReason("");
+            setRejectTarget({ kind: "verifications", userId, label });
+          }}
+        />
       )}
 
-      {/* Rejection Reason Dialog */}
-      <Dialog
-        open={Boolean(rejectTarget)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRejectTarget(null);
-            setRejectionReason("");
-          }
+      <SellerRejectionDialog
+        target={rejectTarget}
+        reason={rejectionReason}
+        onReasonChange={setRejectionReason}
+        onClose={() => {
+          setRejectTarget(null);
+          setRejectionReason("");
         }}
-      >
-        <DialogContent>
-          <form onSubmit={handleRejectSubmit} className="space-y-4">
-            <DialogHeader>
-              <DialogTitle>
-                Reject{" "}
-                {rejectTarget?.kind === "applications"
-                  ? "Seller Application"
-                  : "Verification Request"}
-              </DialogTitle>
-              <DialogDescription>
-                Provide a required explanation for{" "}
-                <span className="font-medium text-foreground">
-                  {rejectTarget?.label}
-                </span>
-                . The creator will see this reason.
-              </DialogDescription>
-            </DialogHeader>
-
-            <div>
-              <Textarea
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="Explain what needs to be improved before re-applying..."
-                rows={4}
-                required
-                minLength={3}
-                maxLength={500}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setRejectTarget(null);
-                  setRejectionReason("");
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="destructive"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Submitting..." : "Confirm Rejection"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+        onSubmit={handleRejectSubmit}
+        isSubmitting={isSubmitting}
+      />
     </div>
   );
 }

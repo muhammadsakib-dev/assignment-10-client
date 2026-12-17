@@ -12,7 +12,67 @@ const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
 const UPLOAD_WINDOW_MS = 10 * 60_000;
 const MAX_UPLOADS_PER_WINDOW = 10;
 
-const uploadCounts = new Map<string, { count: number; resetAt: number }>();
+function detectImageMimeFromMagicBytes(bytes: Uint8Array): string | null {
+  if (bytes.length < 12) return null;
+
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return "image/jpeg";
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+
+  // GIF87a / GIF89a
+  if (
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38 &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+    bytes[5] === 0x61
+  ) {
+    return "image/gif";
+  }
+
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+
+  return null;
+}
+
+const globalForAvatarLimit = globalThis as unknown as {
+  __pixelmartAvatarRateLimit?: Map<string, { count: number; resetAt: number }>;
+};
+
+const uploadCounts =
+  globalForAvatarLimit.__pixelmartAvatarRateLimit ??
+  new Map<string, { count: number; resetAt: number }>();
+if (!globalForAvatarLimit.__pixelmartAvatarRateLimit) {
+  globalForAvatarLimit.__pixelmartAvatarRateLimit = uploadCounts;
+}
 
 function isAllowedUploadOrigin(request: NextRequest): boolean {
   const env = getServerEnv();
@@ -116,6 +176,20 @@ export async function POST(request: NextRequest): Promise<Response> {
     );
   }
 
+  const fileBuffer = await file.arrayBuffer();
+  const detectedMime = detectImageMimeFromMagicBytes(
+    new Uint8Array(fileBuffer),
+  );
+  if (!detectedMime || !ALLOWED_IMAGE_TYPES.has(detectedMime)) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Uploaded file contents do not match a valid image signature",
+      },
+      { status: 400 },
+    );
+  }
+
   let cloudName: string;
   let apiKey: string;
   let apiSecret: string;
@@ -144,7 +218,11 @@ export async function POST(request: NextRequest): Promise<Response> {
     .digest("hex");
 
   const uploadBody = new FormData();
-  uploadBody.append("file", file);
+  uploadBody.append(
+    "file",
+    new Blob([fileBuffer], { type: detectedMime }),
+    file.name || "avatar",
+  );
   uploadBody.append("api_key", apiKey);
   uploadBody.append("timestamp", timestamp);
   uploadBody.append("folder", folder);

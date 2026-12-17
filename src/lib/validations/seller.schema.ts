@@ -28,15 +28,6 @@ const requiredHttpUrl = z
   .max(500, "URL must be at most 500 characters")
   .refine(isValidHttpUrl, "Must be a valid http or https URL");
 
-const optionalHttpUrl = z
-  .string()
-  .trim()
-  .max(500, "URL must be at most 500 characters")
-  .refine(
-    (val) => val.length === 0 || isValidHttpUrl(val),
-    "Must be a valid http or https URL",
-  );
-
 export const sellerApplicationSchema = z.object({
   storeName: z
     .string()
@@ -48,7 +39,7 @@ export const sellerApplicationSchema = z.object({
     .trim()
     .min(10, "Store description must be at least 10 characters")
     .max(1000, "Store description cannot exceed 1000 characters"),
-  portfolioUrl: optionalHttpUrl,
+  portfolioUrl: requiredHttpUrl,
 });
 
 export type SellerApplicationFormValues = z.infer<

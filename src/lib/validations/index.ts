@@ -1,11 +1,16 @@
 export {
+  type ForgotPasswordFormValues,
+  forgotPasswordSchema,
   getDashboardPathForRole,
   getSafeCallbackUrl,
   type LoginFormValues,
   loginSchema,
   type RegisterFormValues,
+  type ResetPasswordFormValues,
   registerSchema,
+  resetPasswordSchema,
   safeImageUrlSchema,
+  strongPasswordSchema,
 } from "./auth.schema";
 export { type ProfileFormValues, profileFormSchema } from "./profile.schema";
 export { type ReviewFormValues, reviewFormSchema } from "./review.schema";
