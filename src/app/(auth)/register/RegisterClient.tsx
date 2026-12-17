@@ -1,0 +1,238 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { cn } from "cn";
+import { Check, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import {
+  AuthFormTransition,
+  AvatarUploadField,
+  GoogleAuthButton,
+  PasswordInput,
+} from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { signUp, useSession } from "@/lib/auth-client";
+import {
+  getDashboardPathForRole,
+  getSafeCallbackUrl,
+  type RegisterFormValues,
+  registerSchema,
+} from "@/lib/validations";
+
+export function RegisterClient() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
+  const { data: session } = useSession();
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { name: "", email: "", image: "", password: "" },
+  });
+
+  const passwordValue = watch("password");
+  const avatarValue = watch("image");
+
+  const passwordChecks = [
+    { label: "6+ chars", met: passwordValue.length >= 6 },
+    { label: "Uppercase (A-Z)", met: /[A-Z]/.test(passwordValue) },
+    { label: "Lowercase (a-z)", met: /[a-z]/.test(passwordValue) },
+  ];
+
+  useEffect(() => {
+    const userRecord = session?.user as Record<string, unknown> | undefined;
+    if (!userRecord || userRecord.accountStatus === "blocked") {
+      return;
+    }
+    const target = safeCallbackUrl ?? getDashboardPathForRole(userRecord.role);
+    router.replace(target);
+  }, [session, safeCallbackUrl, router]);
+
+  const onSubmit = async (values: RegisterFormValues) => {
+    try {
+      const result = await signUp.email({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+        image: values.image,
+      });
+
+      if (result.error) {
+        toast.error(
+          result.error.message ?? "Could not create account. Please try again.",
+        );
+        return;
+      }
+
+      toast.success("Account created successfully! Welcome to PixelMart.");
+      router.push(safeCallbackUrl ?? "/dashboard/buyer");
+      router.refresh();
+    } catch {
+      toast.error("Registration failed. Please try again.");
+    }
+  };
+
+  const loginHref = safeCallbackUrl
+    ? `/login?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
+    : "/login";
+
+  return (
+    <AuthFormTransition
+      eyebrow="Create Account"
+      title="Join PixelMart"
+      description="Create your Buyer account to purchase, download, and review assets."
+    >
+      <div className="space-y-3.5">
+        <GoogleAuthButton
+          label="Sign up with Google"
+          callbackURL={safeCallbackUrl ?? "/login"}
+          disabled={isSubmitting}
+          className="h-9"
+        />
+
+        <div className="relative flex items-center py-0">
+          <Separator className="flex-1" />
+          <span className="px-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            or register with email
+          </span>
+          <Separator className="flex-1" />
+        </div>
+
+        <form
+          onSubmit={handleSubmit(onSubmit, () =>
+            toast.error("Please fix the highlighted validation requirements."),
+          )}
+          noValidate
+          className="space-y-3"
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="register-name">Full Name</Label>
+              <Input
+                id="register-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Sakib Rahman"
+                aria-invalid={Boolean(errors.name)}
+                disabled={isSubmitting}
+                className="h-9 bg-card"
+                {...register("name")}
+              />
+              {errors.name && (
+                <p className="text-xs text-destructive">{errors.name.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="register-email">Email Address</Label>
+              <Input
+                id="register-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                aria-invalid={Boolean(errors.email)}
+                disabled={isSubmitting}
+                className="h-9 bg-card"
+                {...register("email")}
+              />
+              {errors.email && (
+                <p className="text-xs text-destructive">{errors.email.message}</p>
+              )}
+            </div>
+          </div>
+
+          <AvatarUploadField
+            value={avatarValue}
+            onChange={(url) =>
+              setValue("image", url, { shouldValidate: true, shouldDirty: true })
+            }
+            error={errors.image?.message}
+            disabled={isSubmitting}
+          />
+
+          <div className="space-y-1">
+            <Label htmlFor="register-password">Password</Label>
+            <PasswordInput
+              id="register-password"
+              autoComplete="new-password"
+              placeholder="Create a strong password"
+              aria-invalid={Boolean(errors.password)}
+              disabled={isSubmitting}
+              className="h-9"
+              {...register("password")}
+            />
+            {errors.password && (
+              <p className="text-xs text-destructive">
+                {errors.password.message}
+              </p>
+            )}
+
+            <ul
+              aria-label="Password requirements"
+              className="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-0.5"
+            >
+              {passwordChecks.map((rule) => (
+                <li
+                  key={rule.label}
+                  className={cn(
+                    "inline-flex items-center gap-1 text-[11px] transition-colors",
+                    rule.met ? "text-success" : "text-muted-foreground",
+                  )}
+                >
+                  <Check
+                    className={cn(
+                      "size-3 shrink-0",
+                      rule.met ? "opacity-100" : "opacity-35",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span>{rule.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isSubmitting}
+            className="h-9 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Creating account...
+              </>
+            ) : (
+              "Create Account"
+            )}
+          </Button>
+        </form>
+
+        <p className="text-center text-xs text-muted-foreground sm:text-sm">
+          Already have an account?{" "}
+          <Link
+            href={loginHref}
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Log in
+          </Link>
+        </p>
+      </div>
+    </AuthFormTransition>
+  );
+}
