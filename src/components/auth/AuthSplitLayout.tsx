@@ -13,6 +13,17 @@ interface AuthSplitLayoutProps {
   children: ReactNode;
 }
 
+const SHOWCASE_PHOTOS = {
+  login: {
+    src: "/images/auth-editorial.jpg",
+    alt: "Sunlit architectural creative studio desk with digital wireframe preview",
+  },
+  register: {
+    src: "/images/auth-register-editorial.jpg",
+    alt: "Sunlit creator workbench with design grid sketchbook and minimalist digital workspace",
+  },
+} as const;
+
 const STUDIO_HIGHLIGHTS = [
   { icon: ShieldCheck, label: "Admin-reviewed digital catalog" },
   { icon: Download, label: "Instant encrypted file delivery" },
@@ -58,14 +69,36 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
         )}
       >
         <div
+          aria-hidden={isRegister}
           className={cn(
-            "absolute inset-0 scale-[1.04] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:scale-100 motion-reduce:transition-none",
-            isRegister ? "translate-x-2" : "-translate-x-2",
+            "absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] motion-reduce:transition-none",
+            isRegister
+              ? "scale-[1.07] -translate-x-3 opacity-0 motion-reduce:scale-100 motion-reduce:translate-x-0"
+              : "scale-[1.03] translate-x-0 opacity-100 motion-reduce:scale-100",
           )}
         >
           <Image
-            src="/images/auth-editorial.jpg"
-            alt="Sunlit architectural creative studio desk with digital wireframe preview"
+            src={SHOWCASE_PHOTOS.login.src}
+            alt={SHOWCASE_PHOTOS.login.alt}
+            fill
+            priority
+            sizes="50vw"
+            className="object-cover"
+          />
+        </div>
+
+        <div
+          aria-hidden={!isRegister}
+          className={cn(
+            "absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] motion-reduce:transition-none",
+            isRegister
+              ? "scale-[1.03] translate-x-0 opacity-100 motion-reduce:scale-100"
+              : "scale-[1.07] translate-x-3 opacity-0 motion-reduce:scale-100 motion-reduce:translate-x-0",
+          )}
+        >
+          <Image
+            src={SHOWCASE_PHOTOS.register.src}
+            alt={SHOWCASE_PHOTOS.register.alt}
             fill
             priority
             sizes="50vw"
@@ -128,7 +161,7 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
       {/* Form Shell Column: Right on /login -> Slides to Left on /register */}
       <div
         className={cn(
-          "relative z-10 flex min-h-screen flex-col justify-between bg-background px-5 py-6 sm:px-10 sm:py-8 lg:col-start-2 lg:row-start-1 lg:px-12",
+          "relative z-10 flex min-h-screen flex-col justify-between bg-background px-5 py-4 sm:px-10 sm:py-5 lg:col-start-2 lg:row-start-1 lg:px-12",
           PANEL_MOTION_CLASSES,
           isRegister ? "lg:-translate-x-full" : "lg:translate-x-0",
         )}
@@ -147,11 +180,16 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">
+        <main
+          className={cn(
+            "mx-auto flex w-full flex-1 flex-col justify-center",
+            isRegister ? "max-w-[460px] py-3 sm:py-4" : "max-w-[420px] py-8",
+          )}
+        >
           {children}
         </main>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
           <span>PixelMart — Digital Product Marketplace</span>
           <div className="flex items-center gap-4">
             <Link

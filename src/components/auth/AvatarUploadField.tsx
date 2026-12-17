@@ -67,7 +67,9 @@ export function AvatarUploadField({
       onChange(payload.data.url);
       toast.success("Profile photo uploaded");
     } catch {
-      toast.error("Photo upload failed. You can also paste a direct image URL.");
+      toast.error(
+        "Photo upload failed. You can also paste a direct image URL.",
+      );
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -79,7 +81,9 @@ export function AvatarUploadField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={mode === "url" ? "avatar-url-input" : "avatar-file-input"}>
+        <Label
+          htmlFor={mode === "url" ? "avatar-url-input" : "avatar-file-input"}
+        >
           Profile Photo
         </Label>
 
@@ -183,7 +187,10 @@ export function AvatarUploadField({
                   </>
                 ) : (
                   <>
-                    <Upload className="size-3.5 text-primary" aria-hidden="true" />
+                    <Upload
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
                     <span>
                       {showPreview
                         ? "Replace photo (max 5MB)"

@@ -133,7 +133,9 @@ export function RegisterClient() {
                 {...register("name")}
               />
               {errors.name && (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
+                <p className="text-xs text-destructive">
+                  {errors.name.message}
+                </p>
               )}
             </div>
 
@@ -150,7 +152,9 @@ export function RegisterClient() {
                 {...register("email")}
               />
               {errors.email && (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
+                <p className="text-xs text-destructive">
+                  {errors.email.message}
+                </p>
               )}
             </div>
           </div>
@@ -158,7 +162,10 @@ export function RegisterClient() {
           <AvatarUploadField
             value={avatarValue}
             onChange={(url) =>
-              setValue("image", url, { shouldValidate: true, shouldDirty: true })
+              setValue("image", url, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
             }
             error={errors.image?.message}
             disabled={isSubmitting}
