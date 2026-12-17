@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { signOut, useSession } from "@/lib/auth-client";
 import { getDashboardPathForRole } from "@/lib/validations";
 import { BrandLogo } from "./BrandLogo";
+import { CartDrawer } from "./CartDrawer";
 import { MobileNavDrawer, type NavItem } from "./MobileNavDrawer";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -102,6 +103,7 @@ export function Navbar() {
 
         {/* Right Controls */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <CartDrawer />
           <ThemeToggle />
 
           <Separator

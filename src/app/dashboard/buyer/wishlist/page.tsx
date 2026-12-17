@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { serverApiFetch } from "@/lib/server-api";
+import type { MarketplaceProduct } from "@/types";
+import { BuyerWishlistClient } from "./BuyerWishlistClient";
+
+export const metadata: Metadata = {
+  title: "Saved Wishlist — Buyer Dashboard — PixelMart",
+  description: "View and manage your saved digital products on PixelMart.",
+};
+
+export default async function BuyerWishlistPage() {
+  const res = await serverApiFetch<MarketplaceProduct[]>("/buyer/wishlist", {
+    requireAuth: true,
+  });
+
+  return <BuyerWishlistClient initialItems={res.data} />;
+}

@@ -1,4 +1,5 @@
 export { BrandLogo } from "./BrandLogo";
+export { CartDrawer } from "./CartDrawer";
 export { Footer } from "./Footer";
 export { MarketplaceSearch } from "./MarketplaceSearch";
 export { Navbar } from "./Navbar";

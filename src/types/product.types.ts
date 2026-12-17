@@ -8,8 +8,10 @@ export interface ProductSellerRef {
   _id: string;
   name: string;
   image?: string;
+  bio?: string;
   sellerApplication?: {
     storeName?: string;
+    storeDescription?: string;
   };
   sellerVerification?: {
     status?: "unverified" | "pending" | "verified" | "rejected";
@@ -25,7 +27,7 @@ export interface MarketplaceProduct {
   thumbnail: string;
   previewImages?: string[];
   fileType: string;
-  fileSize: string;
+  fileSize: string | number;
   regularPrice: number;
   discountPrice?: number;
   tags?: string[];
@@ -33,31 +35,66 @@ export interface MarketplaceProduct {
   averageRating: number;
   reviewCount: number;
   createdAt?: string;
+  updatedAt?: string;
   categoryId?: ProductCategoryRef | string;
   category?: ProductCategoryRef;
   sellerId?: ProductSellerRef | string;
   seller?: ProductSellerRef;
 }
 
-export function getProductCategoryName(product: MarketplaceProduct): string {
-  if (product.category?.name) {
-    return product.category.name;
+export interface ProductReviewBuyerRef {
+  _id: string;
+  name: string;
+  image?: string;
+}
+
+export interface ProductReview {
+  _id: string;
+  productId: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  buyerId?: ProductReviewBuyerRef | string;
+}
+
+export interface ProductDetailResponse {
+  product: MarketplaceProduct;
+  reviews: ProductReview[];
+}
+
+export function getProductCategoryRef(
+  product: MarketplaceProduct,
+): ProductCategoryRef | null {
+  if (product.category) {
+    return product.category;
   }
   if (typeof product.categoryId === "object" && product.categoryId !== null) {
-    return product.categoryId.name;
+    return product.categoryId;
   }
-  return "Digital Asset";
+  return null;
+}
+
+export function getProductCategoryName(product: MarketplaceProduct): string {
+  return getProductCategoryRef(product)?.name ?? "Digital Asset";
+}
+
+export function getProductSellerRef(
+  product: MarketplaceProduct,
+): ProductSellerRef | null {
+  if (product.seller) {
+    return product.seller;
+  }
+  if (typeof product.sellerId === "object" && product.sellerId !== null) {
+    return product.sellerId;
+  }
+  return null;
 }
 
 export function getProductSellerInfo(product: MarketplaceProduct): {
   name: string;
   isVerified: boolean;
 } {
-  const sellerObj =
-    product.seller ??
-    (typeof product.sellerId === "object" && product.sellerId !== null
-      ? product.sellerId
-      : null);
+  const sellerObj = getProductSellerRef(product);
 
   if (!sellerObj) {
     return { name: "PixelMart Creator", isVerified: false };
@@ -97,4 +134,28 @@ export function getProductPricing(product: MarketplaceProduct): {
 
 export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2)}`;
+}
+
+export function formatFileSize(size: string | number | undefined): string {
+  if (size === undefined || size === null || size === "") {
+    return "Digital File";
+  }
+
+  const isNumericBytes = typeof size === "number" || /^\d+$/.test(size.trim());
+
+  if (isNumericBytes) {
+    const bytes = typeof size === "number" ? size : Number(size.trim());
+    if (!Number.isFinite(bytes) || bytes < 0) {
+      return "Digital File";
+    }
+    if (bytes < 1024) {
+      return `${bytes} B`;
+    }
+    if (bytes < 1024 * 1024) {
+      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  return size.trim();
 }
