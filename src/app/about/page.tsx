@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  MotionReveal,
+  MotionStagger,
+  MotionStaggerItem,
+} from "@/components/motion";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -11,45 +16,59 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-        About PixelMart
-      </p>
-      <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">
-        A calm marketplace for original digital craft
-      </h1>
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-        PixelMart is a multi-vendor digital asset marketplace built for software
-        engineers, product designers, and independent studios. Every
-        listing—from Next.js templates and Figma UI kits to vector packs and
-        technical handbooks—goes through human Admin moderation before appearing
-        in public catalog search.
-      </p>
+      <MotionReveal mode="mount" y={10}>
+        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
+          About PixelMart
+        </p>
+        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">
+          A calm marketplace for original digital craft
+        </h1>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          PixelMart is a multi-vendor digital asset marketplace built for
+          software engineers, product designers, and independent studios. Every
+          listing—from Next.js templates and Figma UI kits to vector packs and
+          technical handbooks—goes through human Admin moderation before
+          appearing in public catalog search.
+        </p>
+      </MotionReveal>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-border bg-card p-5">
-          <h2 className="font-heading text-base font-semibold text-foreground">
-            For Buyers
-          </h2>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Pay securely through server-verified Stripe sessions, access your
-            private digital files immediately after checkout, and publish honest
-            reviews only on assets you genuinely own.
-          </p>
-        </div>
+      <MotionStagger
+        mode="mount"
+        className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2"
+      >
+        <MotionStaggerItem>
+          <div className="h-full rounded-lg border border-border bg-card p-5">
+            <h2 className="font-heading text-base font-semibold text-foreground">
+              For Buyers
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Pay securely through server-verified Stripe sessions, access your
+              private digital files immediately after checkout, and publish
+              honest reviews only on assets you genuinely own.
+            </p>
+          </div>
+        </MotionStaggerItem>
 
-        <div className="rounded-lg border border-border bg-card p-5">
-          <h2 className="font-heading text-base font-semibold text-foreground">
-            For Creators (90% Share)
-          </h2>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Independent sellers keep 90% of every verified sale while PixelMart
-            handles private file storage, authorization-checked downloads, and
-            curated storefront discovery.
-          </p>
-        </div>
-      </div>
+        <MotionStaggerItem>
+          <div className="h-full rounded-lg border border-border bg-card p-5">
+            <h2 className="font-heading text-base font-semibold text-foreground">
+              For Creators (90% Share)
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Independent sellers keep 90% of every verified sale while
+              PixelMart handles private file storage, authorization-checked
+              downloads, and curated storefront discovery.
+            </p>
+          </div>
+        </MotionStaggerItem>
+      </MotionStagger>
 
-      <div className="mt-8 flex flex-wrap gap-3">
+      <MotionReveal
+        mode="mount"
+        delay={0.12}
+        y={8}
+        className="mt-8 flex flex-wrap gap-3"
+      >
         <Link
           href="/explore"
           className={buttonVariants({
@@ -66,7 +85,7 @@ export default function AboutPage() {
         >
           Become a Seller
         </Link>
-      </div>
+      </MotionReveal>
     </main>
   );
 }

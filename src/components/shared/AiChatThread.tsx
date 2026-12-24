@@ -1,9 +1,11 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import type { RefObject } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import type { AiRecommendationEntry } from "@/types";
 import { AiChatProductCard } from "./AiChatProductCard";
 
@@ -13,6 +15,7 @@ export interface AiChatMessage {
   content: string;
   query?: string;
   recommendations?: AiRecommendationEntry[];
+  isStreaming?: boolean;
   isError?: boolean;
 }
 
@@ -111,16 +114,45 @@ export function AiChatThread({
         }
 
         const items = message.recommendations?.slice(0, 4) ?? [];
+        const isWaitingFirstToken =
+          Boolean(message.isStreaming) && message.content.length === 0;
+
         return (
           <div
             key={message.id}
             className="space-y-2.5 rounded-2xl rounded-tl-sm border border-border bg-surface-subtle/70 p-3"
           >
-            <p className="text-xs leading-relaxed text-foreground">
-              {message.content}
-            </p>
+            {isWaitingFirstToken ? (
+              <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2
+                  className="size-3.5 animate-spin text-primary"
+                  aria-hidden="true"
+                />
+                <span>Thinking &amp; matching catalog...</span>
+              </div>
+            ) : (
+              <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground">
+                {message.isStreaming
+                  ? message.content
+                  : message.content.trimEnd()}
+                {message.isStreaming && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-[1px] bg-primary align-middle"
+                  />
+                )}
+              </p>
+            )}
             {items.length > 0 && (
-              <div className="space-y-2">
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: MOTION_DURATION.fast,
+                  ease: MOTION_EASE,
+                }}
+                className="space-y-2"
+              >
                 {items.map((entry) => (
                   <AiChatProductCard
                     key={entry.product._id}
@@ -128,22 +160,11 @@ export function AiChatThread({
                     onNavigate={onProductNavigate}
                   />
                 ))}
-              </div>
+              </motion.div>
             )}
           </div>
         );
       })}
-
-      {/* Pending Typing Indicator */}
-      {isPending && (
-        <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-border bg-surface-subtle/70 px-3.5 py-2.5 text-xs text-muted-foreground">
-          <Loader2
-            className="size-3.5 animate-spin text-primary"
-            aria-hidden="true"
-          />
-          <span>Matching catalog assets...</span>
-        </div>
-      )}
 
       <div ref={messagesEndRef} />
     </div>

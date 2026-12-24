@@ -1,76 +1,39 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, RotateCcw, SendHorizontal, X } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Bot, RotateCcw, SendHorizontal, Square, X } from "lucide-react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@/components/ui/button";
-import { ApiClientError, apiFetch } from "@/lib/api";
-import type { AiRecommendationResponse } from "@/types";
-import { type AiChatMessage, AiChatThread } from "./AiChatThread";
-
-function createMessageId(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
+import { useAiChatStream } from "@/hooks/useAiChatStream";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
+import { AiChatThread } from "./AiChatThread";
 
 export function AiDiscoveryWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [queryInput, setQueryInput] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [messages, setMessages] = useState<AiChatMessage[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollThreadToBottom = () => {
-    window.requestAnimationFrame(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    });
-  };
+  const scrollThreadToBottom = useCallback(
+    (behavior: ScrollBehavior = "smooth") => {
+      window.requestAnimationFrame(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior });
+      });
+    },
+    [],
+  );
 
-  const aiMutation = useMutation({
-    mutationFn: async (query: string) => {
-      const response = await apiFetch<AiRecommendationResponse>(
-        "/ai/recommendations",
-        {
-          method: "POST",
-          body: { query },
-        },
-      );
-      return response.data;
-    },
-    onSuccess: (data) => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: createMessageId("assistant"),
-          role: "assistant",
-          content: data.summary,
-          query: data.query,
-          recommendations: data.recommendations,
-        },
-      ]);
-      scrollThreadToBottom();
-    },
-    onError: (err, submittedQuery) => {
-      const friendlyMessage =
-        err instanceof ApiClientError
-          ? err.message
-          : "AI recommendation service is temporarily unavailable.";
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: createMessageId("assistant-err"),
-          role: "assistant",
-          content: friendlyMessage,
-          query: submittedQuery,
-          isError: true,
-        },
-      ]);
-      scrollThreadToBottom();
-    },
-  });
+  const { messages, isStreaming, sendQuery, stopStreaming, clearConversation } =
+    useAiChatStream(scrollThreadToBottom);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,8 +56,8 @@ export function AiDiscoveryWidget() {
     };
   }, [isOpen]);
 
-  const submitQuery = (rawQuery: string) => {
-    if (aiMutation.isPending) return;
+  const submitQuery = async (rawQuery: string) => {
+    if (isStreaming) return;
 
     const trimmed = rawQuery.trim();
     if (trimmed.length < 2) {
@@ -108,21 +71,13 @@ export function AiDiscoveryWidget() {
 
     setValidationError(null);
     setQueryInput("");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: createMessageId("user"),
-        role: "user",
-        content: trimmed,
-      },
-    ]);
-    scrollThreadToBottom();
-    aiMutation.mutate(trimmed);
+    await sendQuery(trimmed);
+    window.requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    submitQuery(queryInput);
+    void submitQuery(queryInput);
   };
 
   const handleProductNavigate = () => {
@@ -132,9 +87,8 @@ export function AiDiscoveryWidget() {
   };
 
   const handleClearConversation = () => {
-    setMessages([]);
+    clearConversation();
     setValidationError(null);
-    aiMutation.reset();
     inputRef.current?.focus();
   };
 
@@ -149,7 +103,10 @@ export function AiDiscoveryWidget() {
             initial={{ opacity: 0, y: 14, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: MOTION_DURATION.fast,
+              ease: MOTION_EASE,
+            }}
             className="fixed right-4 bottom-20 z-50 flex h-[min(74vh,560px)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl sm:right-6 sm:bottom-22"
           >
             {/* Panel Header */}
@@ -163,7 +120,7 @@ export function AiDiscoveryWidget() {
                     AI Discovery Assistant
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
-                    Instant catalog matcher
+                    Live streaming catalog assistant
                   </p>
                 </div>
               </div>
@@ -175,7 +132,6 @@ export function AiDiscoveryWidget() {
                     variant="ghost"
                     size="sm"
                     onClick={handleClearConversation}
-                    disabled={aiMutation.isPending}
                     aria-label="Clear conversation"
                     className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                   >
@@ -198,9 +154,9 @@ export function AiDiscoveryWidget() {
 
             <AiChatThread
               messages={messages}
-              isPending={aiMutation.isPending}
+              isPending={isStreaming}
               messagesEndRef={messagesEndRef}
-              onSelectPrompt={submitQuery}
+              onSelectPrompt={(prompt) => void submitQuery(prompt)}
               onProductNavigate={handleProductNavigate}
             />
 
@@ -215,7 +171,7 @@ export function AiDiscoveryWidget() {
                   ref={inputRef}
                   type="text"
                   value={queryInput}
-                  disabled={aiMutation.isPending}
+                  disabled={isStreaming}
                   onChange={(e) => {
                     setQueryInput(e.target.value);
                     if (validationError) setValidationError(null);
@@ -224,15 +180,30 @@ export function AiDiscoveryWidget() {
                   aria-label="Describe the digital product you need"
                   className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/20 disabled:opacity-60"
                 />
-                <Button
-                  type="submit"
-                  size="icon"
-                  disabled={aiMutation.isPending}
-                  aria-label="Send message"
-                  className="size-9 shrink-0 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover"
-                >
-                  <SendHorizontal className="size-4" aria-hidden="true" />
-                </Button>
+                {isStreaming ? (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={stopStreaming}
+                    aria-label="Stop generating"
+                    className="size-9 shrink-0 rounded-lg border-border text-foreground hover:bg-muted"
+                  >
+                    <Square
+                      className="size-3.5 fill-current"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    size="icon"
+                    aria-label="Send message"
+                    className="size-9 shrink-0 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover"
+                  >
+                    <SendHorizontal className="size-4" aria-hidden="true" />
+                  </Button>
+                )}
               </form>
               {validationError && (
                 <p className="mt-1.5 text-[11px] text-destructive">
@@ -245,8 +216,9 @@ export function AiDiscoveryWidget() {
       </AnimatePresence>
 
       {/* Global Floating Trigger Button */}
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.96 }}
         aria-label={
           isOpen
             ? "Close AI Discovery Assistant"
@@ -256,7 +228,7 @@ export function AiDiscoveryWidget() {
         aria-controls="pixelmart-ai-assistant-panel"
         onClick={() => setIsOpen((prev) => !prev)}
         className={cn(
-          "fixed right-5 bottom-5 z-50 inline-flex h-12 items-center gap-2 rounded-full border border-primary/20 bg-primary px-4 text-sm font-medium text-primary-foreground shadow-lg transition-all hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:right-6 sm:bottom-6",
+          "fixed right-5 bottom-5 z-50 inline-flex h-12 items-center gap-2 rounded-full border border-primary/20 bg-primary px-4 text-sm font-medium text-primary-foreground shadow-lg transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:right-6 sm:bottom-6",
           isOpen && "w-12 justify-center px-0",
         )}
       >
@@ -268,7 +240,7 @@ export function AiDiscoveryWidget() {
             <span className="hidden sm:inline">AI Assistant</span>
           </>
         )}
-      </button>
+      </motion.button>
     </>
   );
 }

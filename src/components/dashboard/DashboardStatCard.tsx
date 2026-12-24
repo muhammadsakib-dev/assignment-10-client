@@ -1,5 +1,9 @@
+"use client";
+
 import { cn } from "cn";
+import { motion } from "framer-motion";
 import type { ComponentType } from "react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 
 interface DashboardStatCardProps {
   label: string;
@@ -17,9 +21,11 @@ export function DashboardStatCard({
   className,
 }: DashboardStatCardProps) {
   return (
-    <div
+    <motion.div
+      whileHover={{ y: -2 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
       className={cn(
-        "flex flex-col justify-between rounded-lg border border-border bg-card p-5",
+        "flex flex-col justify-between rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40",
         className,
       )}
     >
@@ -40,6 +46,6 @@ export function DashboardStatCard({
           <p className="mt-1 text-xs text-muted-foreground">{helper}</p>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

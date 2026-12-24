@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { motion } from "framer-motion";
 import { ArrowUpRight, LogOut, Menu, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,6 +17,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { signOut } from "@/lib/auth-client";
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from "@/lib/motion";
 import type { SessionUser } from "@/types";
 
 export interface DashboardNavItem {
@@ -46,6 +48,7 @@ function SidebarBody({
   profileHref,
   navItems,
   pathname,
+  indicatorLayoutId,
   isSigningOut,
   onNavigate,
   onSignOut,
@@ -55,6 +58,7 @@ function SidebarBody({
   profileHref: string;
   navItems: readonly DashboardNavItem[];
   pathname: string;
+  indicatorLayoutId?: string;
   isSigningOut: boolean;
   onNavigate?: () => void;
   onSignOut: () => void;
@@ -88,12 +92,20 @@ function SidebarBody({
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-primary"
-                />
-              )}
+              {active &&
+                (indicatorLayoutId ? (
+                  <motion.span
+                    layoutId={indicatorLayoutId}
+                    transition={MOTION_SPRING}
+                    aria-hidden="true"
+                    className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-primary"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-primary"
+                  />
+                ))}
               <Icon className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </Link>
@@ -189,6 +201,7 @@ export function DashboardShell({
           profileHref={profileHref}
           navItems={navItems}
           pathname={pathname}
+          indicatorLayoutId="dashboard-desktop-nav-accent"
           isSigningOut={isSigningOut}
           onSignOut={() => void handleSignOut()}
         />
@@ -271,7 +284,15 @@ export function DashboardShell({
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+            className="mx-auto w-full max-w-6xl"
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
     </div>

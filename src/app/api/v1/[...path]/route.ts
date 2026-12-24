@@ -121,6 +121,7 @@ async function proxyToExpress(
       method: request.method,
       headers: forwardHeaders,
       cache: "no-store",
+      signal: request.signal,
     };
 
     if (hasBody) {
@@ -147,13 +148,25 @@ async function proxyToExpress(
     if (retryAfter) {
       responseHeaders.set("retry-after", retryAfter);
     }
-    responseHeaders.set("cache-control", "private, no-store");
+    const isEventStream = Boolean(
+      upstreamContentType?.toLowerCase().includes("text/event-stream"),
+    );
+    if (isEventStream) {
+      responseHeaders.set("cache-control", "no-cache, no-transform");
+      responseHeaders.set("x-accel-buffering", "no");
+      responseHeaders.set("connection", "keep-alive");
+    } else {
+      responseHeaders.set("cache-control", "private, no-store");
+    }
 
     return new Response(upstream.body, {
       status: upstream.status,
       headers: responseHeaders,
     });
   } catch {
+    if (request.signal.aborted) {
+      return new Response(null, { status: 499 });
+    }
     return NextResponse.json(
       {
         success: false,
