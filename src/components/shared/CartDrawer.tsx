@@ -301,6 +301,17 @@ export function CartDrawer() {
                   </>
                 )}
               </Button>
+              <Link
+                href="/checkout"
+                onClick={() => setDrawerOpen(false)}
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "mt-2 h-9 w-full",
+                })}
+              >
+                Review Full Checkout
+              </Link>
             </SheetFooter>
           )}
         </SheetContent>

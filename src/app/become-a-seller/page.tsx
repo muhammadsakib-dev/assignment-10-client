@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 export default async function BecomeSellerPage() {
   const session = await getServerSession();
   if (!session) {
-    redirect("/login?callbackUrl=/become-a-seller");
+    return <BecomeSellerClient initialProfile={null} />;
   }
   if (session.accountStatus === "blocked") {
-    redirect("/unauthorized");
+    redirect("/unauthorized?reason=blocked");
   }
 
   const profileRes = await serverApiFetch<UserProfile>("/users/me", {

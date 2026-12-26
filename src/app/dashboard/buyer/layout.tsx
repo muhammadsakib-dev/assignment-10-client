@@ -14,7 +14,11 @@ export default async function BuyerDashboardLayout({
     redirect("/login?callbackUrl=/dashboard/buyer");
   }
 
-  if (session.accountStatus === "blocked" || session.role !== "buyer") {
+  if (session.accountStatus === "blocked") {
+    redirect("/unauthorized?reason=blocked");
+  }
+
+  if (session.role !== "buyer") {
     redirect("/unauthorized");
   }
 

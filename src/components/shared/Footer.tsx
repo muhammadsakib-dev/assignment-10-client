@@ -24,8 +24,6 @@ export function Footer() {
   const hideFooter =
     pathname === "/login" ||
     pathname === "/register" ||
-    pathname.startsWith("/forgot-password") ||
-    pathname.startsWith("/reset-password") ||
     pathname.startsWith("/dashboard");
   if (hideFooter) {
     return null;

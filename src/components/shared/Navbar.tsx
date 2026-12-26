@@ -35,8 +35,6 @@ export function Navbar() {
   const hideNavbar =
     pathname === "/login" ||
     pathname === "/register" ||
-    pathname.startsWith("/forgot-password") ||
-    pathname.startsWith("/reset-password") ||
     pathname.startsWith("/dashboard");
   if (hideNavbar) {
     return null;

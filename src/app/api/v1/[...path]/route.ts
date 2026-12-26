@@ -63,13 +63,6 @@ async function proxyToExpress(
   }
 
   const joinedPath = segments.join("/");
-  // Webhooks must hit Express directly with Stripe's raw-body signature, never via client proxy
-  if (joinedPath === "payments/webhook") {
-    return NextResponse.json(
-      { success: false, message: "Forbidden proxy path" },
-      { status: 403 },
-    );
-  }
 
   const env = getServerEnv();
   const allowedOrigins = Array.from(

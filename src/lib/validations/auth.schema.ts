@@ -29,20 +29,6 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-export const forgotPasswordSchema = z.object({
-  email: z.string().trim().email("Please enter a valid email address"),
-});
-
-export const resetPasswordSchema = z
-  .object({
-    newPassword: strongPasswordSchema,
-    confirmPassword: z.string().min(1, "Please confirm your new password"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match",
-  });
-
 export const registerSchema = z
   .object({
     name: z
@@ -103,8 +89,6 @@ export const registerSchema = z
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
-export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 
 export function getSafeCallbackUrl(raw: string | null): string | null {
   if (!raw) return null;
@@ -112,12 +96,7 @@ export function getSafeCallbackUrl(raw: string | null): string | null {
   if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
     return null;
   }
-  if (
-    trimmed.startsWith("/login") ||
-    trimmed.startsWith("/register") ||
-    trimmed.startsWith("/forgot-password") ||
-    trimmed.startsWith("/reset-password")
-  ) {
+  if (trimmed.startsWith("/login") || trimmed.startsWith("/register")) {
     return null;
   }
   return trimmed;

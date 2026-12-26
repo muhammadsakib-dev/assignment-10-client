@@ -164,19 +164,7 @@ export function LoginClient() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="login-password">Password</Label>
-              <Link
-                href={
-                  safeCallbackUrl
-                    ? `/forgot-password?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
-                    : "/forgot-password"
-                }
-                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Forgot password?
-              </Link>
-            </div>
+            <Label htmlFor="login-password">Password</Label>
             <PasswordInput
               id="login-password"
               autoComplete="current-password"

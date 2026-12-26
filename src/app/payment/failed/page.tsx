@@ -27,7 +27,7 @@ export default function PaymentFailedPage() {
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
-          href="/explore"
+          href="/checkout"
           className={buttonVariants({
             variant: "default",
             className:
@@ -35,11 +35,17 @@ export default function PaymentFailedPage() {
           })}
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Return to Checkout
+        </Link>
+        <Link
+          href="/explore"
+          className={buttonVariants({ variant: "outline", className: "h-9" })}
+        >
           Browse Catalog
         </Link>
         <Link
           href="/dashboard/buyer/purchases"
-          className={buttonVariants({ variant: "outline", className: "h-9" })}
+          className={buttonVariants({ variant: "ghost", className: "h-9" })}
         >
           Check Order History
         </Link>

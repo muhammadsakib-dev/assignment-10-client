@@ -24,8 +24,7 @@ This repository contains the **Next.js 16 (App Router) + TypeScript** frontend c
 - **Creator Storefronts & Informational Pages:** Public creator profiles (`/creators/[id]`), `/become-a-seller`, `/about`, `/contact`, `/privacy`, `/terms`, plus `/unauthorized`, `loading.tsx`, `error.tsx`, and `not-found.tsx`.
 
 ### Authentication & Role-Based Access Control (RBAC)
-- **Better Auth + MongoDB Adapter + JWT (`EdDSA / Ed25519`):** Persistent session handling across page reloads, password validation (minimum 6 characters with uppercase and lowercase), profile photo URL or magic-byte-validated image upload, and optional Google OAuth.
-- **Buyer & Seller Password Recovery (`/forgot-password`, `/reset-password`):** Self-service Better Auth password reset strictly scoped to active `buyer` and `seller` accounts (Admin and blocked accounts are blocked server-side at both token creation and submission), complete with 15-minute single-use tokens, session revocation on reset, and local development terminal/UI preview.
+- **Better Auth + MongoDB Adapter + JWT (`EdDSA / Ed25519`):** Persistent session handling across page reloads, password validation (minimum 6 characters with uppercase and lowercase), profile photo URL or magic-byte-validated image upload, and optional Google OAuth. Email verification and forgot-password flows are intentionally omitted per assignment specification.
 - **Split-Panel Auth Flow (`/login`, `/register`):** Animated transition between Login and Registration, including a **"Sign up to become a Seller"** switch requiring a Portfolio URL for Admin review.
 - **Strict 3-Role Model (`buyer`, `seller`, `admin`):** All new users default to `buyer`; role-aware navigation, `/dashboard` redirect routing, route-level protection in `src/proxy.ts`, and server-side verification protect every private route.
 
@@ -37,7 +36,7 @@ This repository contains the **Next.js 16 (App Router) + TypeScript** frontend c
 ### Security, Payments & AI Discovery
 - **Server-Only BFF Proxy (`/api/v1/[...path]`):** Streams JSON and multipart uploads between the Next.js server and Express backend while attaching short-lived Better Auth JWTs server-side.
 - **AI Discovery Assistant:** Global floating assistant (`AiDiscoveryWidget`) connecting to the backend AI recommendations endpoint.
-- **Checkout & Payment Result Routes:** Cart drawer (`CartDrawer`), order summary modal, and `/payment/success`, `/payment/failed`, and `/payment/cancelled` status routes integrated with Stripe verification hooks.
+- **Checkout & Payment Result Routes:** Dedicated protected `/checkout` page, `CartDrawer`, `ProductOrderSheet`, and server-verified Stripe `/payment/success`, `/payment/failed`, and `/payment/cancelled` status routes (with pending-order cancellation sync).
 - **Security Headers & Upload Validation:** Strict response headers in `next.config.ts` (`X-Frame-Options`, `X-Content-Type-Options`, CSP/Referrer policies) and magic-byte image checking in `/api/upload/avatar`.
 
 ---
@@ -96,10 +95,9 @@ client/
 └── src/
     ├── proxy.ts                # Cookie-based route guard for protected routes
     ├── app/
-    │   ├── (auth)/             # Split-panel /login, /register, /forgot-password, /reset-password
+    │   ├── (auth)/             # Split-panel /login, /register
     │   ├── api/
     │   │   ├── auth/[...all]/  # Better Auth handler
-    │   │   ├── password-reset/ # Rate-limited forgot-password endpoint
     │   │   ├── upload/avatar/  # Authenticated image upload endpoint
     │   │   └── v1/[...path]/   # Streaming BFF proxy attaching JWT server-side
     │   ├── dashboard/
@@ -109,8 +107,9 @@ client/
     │   ├── creators/[id]/      # Public creator storefront
     │   ├── explore/            # Filterable, sortable, paginated product catalog
     │   ├── products/[id]/      # Product details, cart, and verified reviews
+    │   ├── checkout/           # Protected checkout order review & Stripe initiation
     │   ├── payment/            # success, failed, cancelled pages
-    │   ├── become-a-seller/    # Seller application workflow
+    │   ├── become-a-seller/    # Public creator benefits page & Buyer application workflow
     │   └── about | contact | privacy | terms | unauthorized | profile
     ├── components/             # Shared UI, Navbar, Footer, Home sections, Dashboard & AI widget
     ├── hooks/                  # Custom React hooks

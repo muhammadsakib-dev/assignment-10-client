@@ -10,9 +10,19 @@ export const metadata: Metadata = {
   description: "You do not have permission to view the requested workspace.",
 };
 
-export default async function UnauthorizedPage() {
-  const session = await getServerSession();
-  const isBlocked = session?.accountStatus === "blocked";
+interface UnauthorizedPageProps {
+  searchParams: Promise<{ reason?: string }>;
+}
+
+export default async function UnauthorizedPage({
+  searchParams,
+}: UnauthorizedPageProps) {
+  const [session, resolvedParams] = await Promise.all([
+    getServerSession(),
+    searchParams,
+  ]);
+  const isBlocked =
+    session?.accountStatus === "blocked" || resolvedParams.reason === "blocked";
   const dashboardHref = session
     ? getDashboardPathForRole(session.role)
     : "/login";
