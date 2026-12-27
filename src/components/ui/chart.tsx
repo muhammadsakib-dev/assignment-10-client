@@ -1,7 +1,7 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
+import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 import type { TooltipValueType } from "recharts"
 
@@ -91,6 +91,7 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
   return (
     <style
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: static CSS theme tokens derived from ChartConfig
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(
@@ -205,7 +206,7 @@ function ChartTooltipContent({
 
             return (
               <div
-                key={index}
+                key={`${key}-${item.dataKey ?? item.name ?? index}`}
                 className={cn(
                   "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
                   indicator === "dot" && "items-center"
@@ -303,7 +304,7 @@ function ChartLegendContent({
 
           return (
             <div
-              key={index}
+              key={`${key}-${item.value ?? index}`}
               className={cn(
                 "flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
               )}

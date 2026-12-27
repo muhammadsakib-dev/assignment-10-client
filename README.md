@@ -4,8 +4,8 @@ A full-stack, multi-vendor digital product marketplace where independent creator
 
 | Resource | Link |
 |---|---|
-| **Live Frontend URL** | `https://your-pixelmart-client.vercel.app` *(update after Vercel deploy)* |
-| **Live Backend API** | `https://your-pixelmart-api.onrender.com` *(update after Render deploy)* |
+| **Live Frontend URL** | [https://assignment-10-client-sigma.vercel.app](https://assignment-10-client-sigma.vercel.app) |
+| **Live Backend API** | [https://assignment-10-server-chi-sage.vercel.app](https://assignment-10-server-chi-sage.vercel.app) |
 | **Client Repository** | [muhammadsakib-dev/assignment-10-client](https://github.com/muhammadsakib-dev/assignment-10-client) |
 | **Server Repository** | [muhammadsakib-dev/assignment-10-server](https://github.com/muhammadsakib-dev/assignment-10-server) |
 
@@ -170,9 +170,9 @@ Create `client/.env` using the minimal production-ready set below. During local 
 
 ```env
 # Core (Required)
-APP_URL=https://your-pixelmart-client.vercel.app
-API_URL=https://your-pixelmart-api.onrender.com/api
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>?retryWrites=true&w=majority
+APP_URL=https://assignment-10-client-sigma.vercel.app
+API_URL=https://assignment-10-server-chi-sage.vercel.app/api
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/pixelmart?retryWrites=true&w=majority
 BETTER_AUTH_SECRET=your_better_auth_secret_min_32_chars_matching_server
 
 # Optional Integrations
@@ -219,7 +219,7 @@ npm run dev
 
 1. Set all Production environment variables in **Vercel Project Settings** (no trailing slash needed; URLs are normalized automatically).
 2. Ensure `BETTER_AUTH_SECRET` and `MONGODB_URI` match the Express backend **exactly** so `EdDSA` JWT issuance and fallback `jwks` verification stay seamless.
-3. Point `API_URL` to your deployed backend `/api` URL (e.g., `https://your-pixelmart-api.onrender.com/api`).
+3. Point `API_URL` to your deployed backend `/api` URL (e.g., `https://assignment-10-server-chi-sage.vercel.app/api`).
 4. Add your deployed frontend HTTPS origin to `CLIENT_URL` on the backend server to prevent CORS errors.
 5. Add `https://<your-frontend-domain>/api/auth/callback/google` to **Authorized redirect URIs** in Google Cloud Console (if Google OAuth is enabled).
 6. Verify zero console/network errors, private route reloads (no unwanted `/login` redirects), and end-to-end Buyer/Seller/Admin flows after deploy.

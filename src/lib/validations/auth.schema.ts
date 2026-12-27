@@ -8,8 +8,10 @@ function isPrivateOrLocalHost(hostname: string): boolean {
     lower.endsWith(".localhost") ||
     lower.endsWith(".local") ||
     lower.endsWith(".internal") ||
+    lower === "::" ||
     lower === "::1" ||
     lower === "0:0:0:0:0:0:0:1" ||
+    lower.startsWith("::ffff:") ||
     lower.startsWith("fe80:") ||
     lower.startsWith("fc") ||
     lower.startsWith("fd")
@@ -103,7 +105,7 @@ export const registerSchema = z
 
     if (data.storeName.length < 2) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["storeName"],
         message: "Store / Studio name must be at least 2 characters",
       });
@@ -111,13 +113,13 @@ export const registerSchema = z
 
     if (data.portfolioUrl.length === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["portfolioUrl"],
         message: "Portfolio URL is required to sign up as a Seller",
       });
     } else if (!isValidPublicHttpUrl(data.portfolioUrl)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["portfolioUrl"],
         message: "Please provide a valid public http or https portfolio URL",
       });
@@ -125,7 +127,7 @@ export const registerSchema = z
 
     if (data.storeDescription.length < 10) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["storeDescription"],
         message: "Store description must be at least 10 characters",
       });
@@ -138,13 +140,31 @@ export type RegisterFormValues = z.infer<typeof registerSchema>;
 export function getSafeCallbackUrl(raw: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.includes("\\") ||
+    /[\u0000-\u001f\u007f]/.test(trimmed)
+  ) {
     return null;
   }
-  if (trimmed.startsWith("/login") || trimmed.startsWith("/register")) {
+  try {
+    const parsed = new URL(trimmed, "https://pixelmart.local");
+    if (
+      parsed.origin !== "https://pixelmart.local" ||
+      !parsed.pathname.startsWith("/")
+    ) {
+      return null;
+    }
+    if (
+      parsed.pathname.startsWith("/login") ||
+      parsed.pathname.startsWith("/register")
+    ) {
+      return null;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
     return null;
   }
-  return trimmed;
 }
 
 export function getDashboardPathForRole(role: unknown): string {

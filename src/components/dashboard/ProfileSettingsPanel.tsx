@@ -96,7 +96,7 @@ export function ProfileSettingsPanel({
     },
   });
 
-  const previewAvatar = watchedImage || profile.image || "";
+  const previewAvatar = watchedImage;
   const previewName = watchedName.trim() || profile.name;
 
   return (

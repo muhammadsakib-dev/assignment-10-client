@@ -86,6 +86,7 @@ export function ProductModerationDialogs({
             </DialogHeader>
 
             <Textarea
+              aria-label="Product rejection reason"
               value={rejectionReason}
               onChange={(e) => onRejectionReasonChange(e.target.value)}
               placeholder="Specify missing metadata, licensing, preview quality, or policy issues..."

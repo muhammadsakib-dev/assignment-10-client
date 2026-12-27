@@ -99,7 +99,9 @@ export function ProductReviewComposer({
           className="space-y-3.5"
         >
           <div className="flex items-center justify-between gap-2">
-            <Label className="text-sm font-semibold">Write a Review</Label>
+            <p className="text-sm font-semibold text-foreground">
+              Write a Review
+            </p>
             <StarRatingPicker
               value={ratingValue}
               disabled={isSubmitting}

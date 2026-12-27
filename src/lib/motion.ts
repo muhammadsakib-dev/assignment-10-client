@@ -21,20 +21,6 @@ export const MOTION_VIEWPORT = {
   amount: 0.15,
 } as const;
 
-export function createFadeUpVariants(y = 12): Variants {
-  return {
-    hidden: { opacity: 0, y },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: MOTION_DURATION.reveal,
-        ease: MOTION_EASE,
-      },
-    },
-  };
-}
-
 export const staggerContainerVariants: Variants = {
   hidden: {},
   visible: {

@@ -96,6 +96,8 @@ export function AdminReviewsClient({
       setModerateTarget(null);
       setModerationReason("");
       queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
+      queryClient.invalidateQueries({ queryKey: ["reviews", "featured"] });
     },
     onError: (err) => {
       toast.error(
@@ -326,6 +328,7 @@ export function AdminReviewsClient({
             </DialogHeader>
 
             <Textarea
+              aria-label="Reason for removing review"
               value={moderationReason}
               onChange={(e) => setModerationReason(e.target.value)}
               placeholder="Reason for moderation (e.g., spam links, abusive language, off-topic content)..."

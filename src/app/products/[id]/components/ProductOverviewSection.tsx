@@ -47,6 +47,16 @@ export function ProductOverviewSection({
       value: formatPublishedDate(product.createdAt),
       mono: false,
     },
+    ...(product.updatedAt
+      ? [
+          {
+            icon: Calendar,
+            label: "Last Updated",
+            value: formatPublishedDate(product.updatedAt),
+            mono: false,
+          } as const,
+        ]
+      : []),
   ] as const;
 
   return (

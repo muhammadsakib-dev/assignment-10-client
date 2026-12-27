@@ -121,6 +121,7 @@ export function EligibleProductRow({
             <Textarea
               rows={3}
               disabled={isSubmitting}
+              aria-label={`Review comment for ${item.productName}`}
               placeholder="Share your honest experience with this asset..."
               aria-invalid={Boolean(errors.comment)}
               {...register("comment")}

@@ -83,6 +83,11 @@ export function EditProductFormFields({
             </NativeSelectOption>
           ))}
         </NativeSelect>
+        {errors.categoryId && (
+          <p className="text-xs text-destructive">
+            {errors.categoryId.message}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -168,6 +173,25 @@ export function EditProductFormFields({
       </div>
 
       <div className="space-y-1">
+        <Label htmlFor="edit-prod-previews">
+          Preview Image URLs (comma or newline separated, optional)
+        </Label>
+        <Textarea
+          id="edit-prod-previews"
+          rows={2}
+          disabled={disabled}
+          placeholder="https://example.com/preview-1.png, https://example.com/preview-2.png"
+          className="bg-card"
+          {...register("previewImagesText")}
+        />
+        {errors.previewImagesText && (
+          <p className="text-xs text-destructive">
+            {errors.previewImagesText.message}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-1">
         <Label htmlFor="edit-prod-tags">Tags (comma separated)</Label>
         <Input
           id="edit-prod-tags"
@@ -175,6 +199,9 @@ export function EditProductFormFields({
           className="h-9 bg-card"
           {...register("tagsText")}
         />
+        {errors.tagsText && (
+          <p className="text-xs text-destructive">{errors.tagsText.message}</p>
+        )}
       </div>
 
       <div className="space-y-1.5 border-t border-border/70 pt-3">

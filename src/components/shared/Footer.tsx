@@ -163,7 +163,7 @@ export function Footer() {
                   className="size-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>Mon &ndash; Fri, 9:00 AM &ndash; 6:00 PM</span>
+                <span>Sun &ndash; Thu, 9:00 AM &ndash; 6:00 PM (BST)</span>
               </li>
             </ul>
           </div>

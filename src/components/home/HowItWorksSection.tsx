@@ -20,7 +20,7 @@ const WORKFLOW_STEPS = [
     icon: CreditCard,
     title: "Checkout & Download",
     description:
-      "Pay securely via Stripe with server-verified pricing and unlock lifetime private downloads.",
+      "Pay securely via Stripe or SSLCommerz with server-verified pricing and unlock lifetime private downloads.",
   },
   {
     step: "03",

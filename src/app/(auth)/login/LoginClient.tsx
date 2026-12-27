@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -48,6 +48,7 @@ export function LoginClient() {
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const { data: session } = useSession();
+  const isSubmittingRef = useRef(false);
 
   const {
     register,
@@ -59,6 +60,7 @@ export function LoginClient() {
   });
 
   useEffect(() => {
+    if (isSubmittingRef.current) return;
     const userRecord = session?.user as Record<string, unknown> | undefined;
     if (!userRecord) return;
 
@@ -76,6 +78,7 @@ export function LoginClient() {
   }, [session, safeCallbackUrl, router]);
 
   const onSubmit = async (values: LoginFormValues) => {
+    isSubmittingRef.current = true;
     try {
       const result = await signIn.email({
         email: values.email,
@@ -83,6 +86,7 @@ export function LoginClient() {
       });
 
       if (result.error) {
+        isSubmittingRef.current = false;
         toast.error(
           result.error.message ??
             "Invalid email or password. Please try again.",
@@ -97,6 +101,7 @@ export function LoginClient() {
 
       if (userRecord?.accountStatus === "blocked") {
         await signOut();
+        isSubmittingRef.current = false;
         toast.error(
           "Your account has been blocked by an administrator. Contact support.",
         );
@@ -107,6 +112,7 @@ export function LoginClient() {
       router.push(resolvePostLoginPath(userRecord?.role, safeCallbackUrl));
       router.refresh();
     } catch {
+      isSubmittingRef.current = false;
       toast.error("Unable to sign in right now. Please try again.");
     }
   };

@@ -9,11 +9,3 @@ export const authClient = createAuthClient({
 });
 
 export const { useSession, signIn, signUp, signOut } = authClient;
-
-export async function getClientJwtToken(): Promise<string | null> {
-  const response = await authClient.token();
-  if (response.error || !response.data?.token) {
-    return null;
-  }
-  return response.data.token;
-}

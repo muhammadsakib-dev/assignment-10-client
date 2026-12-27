@@ -3,9 +3,19 @@
 import { Calendar, Mail, Phone, Store, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { UserProfile } from "@/types";
 import { StatusBadge } from "./StatusBadge";
+
+function isRenderableHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 interface ProfileAccountSummaryProps {
   profile: UserProfile;
@@ -29,7 +39,13 @@ export function ProfileAccountSummary({
   previewAvatar,
   previewName,
 }: ProfileAccountSummaryProps) {
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null);
   const sellerAppStatus = profile.sellerApplication?.status ?? "none";
+  const trimmedAvatar = previewAvatar.trim();
+  const canRenderAvatar =
+    trimmedAvatar.length > 0 &&
+    isRenderableHttpUrl(trimmedAvatar) &&
+    failedAvatarSrc !== trimmedAvatar;
 
   return (
     <div className="space-y-5 lg:col-span-4">
@@ -39,13 +55,14 @@ export function ProfileAccountSummary({
       >
         <div className="flex flex-col items-center text-center">
           <div className="relative flex size-20 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-subtle">
-            {previewAvatar ? (
+            {canRenderAvatar ? (
               <Image
-                src={previewAvatar}
+                src={trimmedAvatar}
                 alt={previewName}
                 fill
                 unoptimized
                 sizes="80px"
+                onError={() => setFailedAvatarSrc(trimmedAvatar)}
                 className="object-cover"
               />
             ) : (

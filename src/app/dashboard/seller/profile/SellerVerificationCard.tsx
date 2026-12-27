@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -34,7 +34,17 @@ export function SellerVerificationCard({
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const verification = initialProfile.sellerVerification;
+  const { data: profile } = useQuery({
+    queryKey: ["user", "profile"],
+    queryFn: async () => {
+      const res = await apiFetch<UserProfile>("/users/me");
+      return res.data;
+    },
+    initialData: initialProfile,
+    staleTime: 30_000,
+  });
+
+  const verification = profile.sellerVerification;
   const status = verification?.status ?? "unverified";
 
   const {

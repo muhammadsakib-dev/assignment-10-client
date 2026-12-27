@@ -83,8 +83,8 @@ export const sellerProductSchema = z
       .refine((val) => {
         if (!val) return true;
         const num = Number(val);
-        return Number.isFinite(num) && num >= 0 && num <= 100_000;
-      }, "Discount price must be $0 or higher"),
+        return Number.isFinite(num) && num > 0 && num <= 100_000;
+      }, "Discount price must be greater than $0"),
     tagsText: z.string().trim().max(600),
     fileType: z
       .string()
@@ -105,7 +105,7 @@ export const sellerProductSchema = z
         discount >= regular
       ) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["discountPrice"],
           message: "Discount price must be strictly lower than regular price",
         });
@@ -115,13 +115,13 @@ export const sellerProductSchema = z
     const previewUrls = parseDelimitedList(data.previewImagesText);
     if (previewUrls.length > 10) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["previewImagesText"],
         message: "At most 10 preview image URLs are allowed",
       });
     } else if (previewUrls.some((url) => !isValidPublicHttpUrl(url))) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["previewImagesText"],
         message: "Each preview image must be a valid public http or https URL",
       });
@@ -130,13 +130,13 @@ export const sellerProductSchema = z
     const tags = parseDelimitedList(data.tagsText);
     if (tags.length > 15) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["tagsText"],
         message: "At most 15 tags are allowed",
       });
     } else if (tags.some((t) => t.length > 40)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["tagsText"],
         message: "Each tag must be at most 40 characters",
       });

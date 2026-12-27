@@ -1,9 +1,11 @@
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
+import { ObjectId } from "mongodb";
 import { getServerEnv, isGoogleOAuthConfigured } from "./env";
 import { getMongoClient, getMongoDb } from "./mongodb";
+import { isValidPublicHttpUrl } from "./validations/auth.schema";
 
 const env = getServerEnv();
 const mongoClient = getMongoClient();
@@ -14,7 +16,38 @@ const googleClientSecret = env.GOOGLE_CLIENT_SECRET;
 
 const normalizedAppUrl = new URL(env.APP_URL).origin;
 
-export const JWT_AUDIENCE = "pixelmart-api";
+const JWT_AUDIENCE = "pixelmart-api";
+
+function validateAuthProfileFields(
+  data: Record<string, unknown>,
+): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = { ...data };
+
+  if (typeof sanitized.name === "string") {
+    const trimmedName = sanitized.name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      throw new APIError("BAD_REQUEST", {
+        message: "Name must be between 2 and 120 characters.",
+      });
+    }
+    sanitized.name = trimmedName;
+  }
+
+  if (typeof sanitized.image === "string") {
+    const trimmedImage = sanitized.image.trim();
+    if (
+      trimmedImage.length > 0 &&
+      (trimmedImage.length > 500 || !isValidPublicHttpUrl(trimmedImage))
+    ) {
+      throw new APIError("BAD_REQUEST", {
+        message: "Please provide a valid public http or https image URL.",
+      });
+    }
+    sanitized.image = trimmedImage;
+  }
+
+  return sanitized;
+}
 
 export const auth = betterAuth({
   database: mongodbAdapter(mongoDb, {
@@ -79,17 +112,58 @@ export const auth = betterAuth({
       },
     },
   },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const userId = session.userId;
+          const userDoc = await mongoDb.collection("users").findOne<{
+            accountStatus?: string;
+          }>(
+            ObjectId.isValid(userId)
+              ? { _id: new ObjectId(userId) }
+              : { id: userId },
+            { projection: { accountStatus: 1 } },
+          );
+          if (userDoc?.accountStatus === "blocked") {
+            throw new APIError("FORBIDDEN", {
+              message: "Your account has been blocked by an administrator.",
+            });
+          }
+        },
+      },
+    },
+    user: {
+      create: {
+        before: async (user) => {
+          const data = validateAuthProfileFields(user);
+          return { data };
+        },
+      },
+      update: {
+        before: async (user, context) => {
+          const sessionUser = context?.context?.session?.user as
+            | Record<string, unknown>
+            | undefined;
+          if (sessionUser?.accountStatus === "blocked") {
+            throw new APIError("FORBIDDEN", {
+              message: "Blocked accounts cannot update profile details.",
+            });
+          }
+          const data = validateAuthProfileFields(user);
+          return { data };
+        },
+      },
+    },
+  },
   advanced: {
     useSecureCookies:
       process.env.NODE_ENV === "production" &&
       normalizedAppUrl.startsWith("https://"),
     ipAddress: {
-      ipAddressHeaders: [
-        "x-vercel-forwarded-for",
-        "cf-connecting-ip",
-        "x-real-ip",
-        "x-forwarded-for",
-      ],
+      ipAddressHeaders: process.env.VERCEL
+        ? ["x-vercel-forwarded-for", "x-forwarded-for"]
+        : ["x-forwarded-for"],
     },
   },
   plugins: [

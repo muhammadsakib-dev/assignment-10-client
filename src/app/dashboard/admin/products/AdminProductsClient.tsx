@@ -112,6 +112,9 @@ export function AdminProductsClient({
       setRejectionReason("");
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "overview"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["explore"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
     },
     onError: (err) => {
       toast.error(
@@ -141,6 +144,9 @@ export function AdminProductsClient({
       setDeleteTarget(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "overview"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["explore"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
     },
     onError: (err) => {
       toast.error(

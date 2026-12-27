@@ -115,7 +115,7 @@ export function getProductPricing(product: MarketplaceProduct): {
   const { regularPrice, discountPrice } = product;
   const hasDiscount =
     typeof discountPrice === "number" &&
-    discountPrice >= 0 &&
+    discountPrice > 0 &&
     discountPrice < regularPrice;
 
   const effectivePrice = hasDiscount ? discountPrice : regularPrice;

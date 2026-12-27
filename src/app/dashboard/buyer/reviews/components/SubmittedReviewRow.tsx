@@ -203,6 +203,7 @@ export function SubmittedReviewRow({
             <Textarea
               rows={3}
               disabled={isSaving}
+              aria-label={`Edit review comment for ${productName}`}
               aria-invalid={Boolean(errors.comment)}
               {...register("comment")}
             />

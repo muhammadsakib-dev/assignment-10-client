@@ -212,6 +212,8 @@ export function ProductDetailClient({
   const handleReviewsChanged = () => {
     void queryClient.invalidateQueries({ queryKey: ["product", product._id] });
     void queryClient.invalidateQueries({ queryKey: ["buyer", "reviews"] });
+    void queryClient.invalidateQueries({ queryKey: ["buyer", "overview"] });
+    void queryClient.invalidateQueries({ queryKey: ["reviews", "featured"] });
     router.refresh();
   };
 

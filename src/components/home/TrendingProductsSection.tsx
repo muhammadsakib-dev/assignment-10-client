@@ -16,8 +16,8 @@ import Link from "next/link";
 import { SectionHeading } from "@/components/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/motion";
 import { apiFetch } from "@/lib/api";
+import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/motion";
 import {
   formatPrice,
   getProductCategoryName,

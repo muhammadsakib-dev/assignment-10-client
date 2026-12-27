@@ -207,7 +207,13 @@ export function EditProductSheet({
         </SheetHeader>
 
         <form
-          onSubmit={handleSubmit((values) => updateMutation.mutate(values))}
+          onSubmit={handleSubmit(
+            (values) => updateMutation.mutate(values),
+            () =>
+              toast.error(
+                "Please fix the highlighted product fields before saving.",
+              ),
+          )}
           noValidate
           className="flex flex-1 flex-col overflow-hidden"
         >

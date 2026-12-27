@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import net from "node:net";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getServerEnv, isCloudinaryConfigured } from "@/lib/env";
@@ -106,17 +107,13 @@ function isAllowedUploadOrigin(request: NextRequest): boolean {
 }
 
 function extractTrustedClientIp(request: NextRequest): string {
-  const vercelIp = request.headers
-    .get("x-vercel-forwarded-for")
-    ?.split(",")[0]
-    ?.trim();
-  if (vercelIp && vercelIp.length <= 64) return vercelIp;
-
-  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp && cfIp.length <= 64) return cfIp;
-
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp && realIp.length <= 64) return realIp;
+  if (process.env.VERCEL) {
+    const vercelIp = request.headers
+      .get("x-vercel-forwarded-for")
+      ?.split(",")[0]
+      ?.trim();
+    if (vercelIp && net.isIP(vercelIp) !== 0) return vercelIp;
+  }
 
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -125,7 +122,7 @@ function extractTrustedClientIp(request: NextRequest): string {
       .map((part) => part.trim())
       .filter(Boolean);
     const rightmost = parts[parts.length - 1];
-    if (rightmost && rightmost.length <= 64) return rightmost;
+    if (rightmost && net.isIP(rightmost) !== 0) return rightmost;
   }
 
   return "unknown";
@@ -358,7 +355,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         {
           success: false,
           message:
-            payload?.error?.message ?? "Failed to upload photo to Cloudinary",
+            "Failed to upload profile photo. Please try again or paste an image URL.",
         },
         { status: 502 },
       );

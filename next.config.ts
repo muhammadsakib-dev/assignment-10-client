@@ -61,6 +61,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactCompiler: true,
   images: {
+    unoptimized: true,
     remotePatterns,
   },
   async headers() {

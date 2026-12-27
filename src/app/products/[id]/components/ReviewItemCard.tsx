@@ -244,6 +244,7 @@ export function ReviewItemCard({
             <Textarea
               rows={3}
               disabled={isSavingEdit}
+              aria-label="Edit review comment"
               aria-invalid={Boolean(errors.comment)}
               {...register("comment")}
             />

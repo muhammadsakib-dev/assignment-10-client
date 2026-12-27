@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import net from "node:net";
 import { type NextRequest, NextResponse } from "next/server";
 import { getServerEnv } from "@/lib/env";
 
@@ -29,14 +30,13 @@ function isSafeSegment(segment: string): boolean {
 }
 
 function extractClientIp(request: NextRequest): string | null {
-  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
-  if (vercelIp && vercelIp.length <= 64) return vercelIp;
-
-  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp && cfIp.length <= 64) return cfIp;
-
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp && realIp.length <= 64) return realIp;
+  if (process.env.VERCEL) {
+    const vercelIp = request.headers
+      .get("x-vercel-forwarded-for")
+      ?.split(",")[0]
+      ?.trim();
+    if (vercelIp && net.isIP(vercelIp) !== 0) return vercelIp;
+  }
 
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -45,7 +45,7 @@ function extractClientIp(request: NextRequest): string | null {
       .map((part) => part.trim())
       .filter(Boolean);
     const rightmost = parts[parts.length - 1];
-    if (rightmost && rightmost.length <= 64) return rightmost;
+    if (rightmost && net.isIP(rightmost) !== 0) return rightmost;
   }
 
   return null;
@@ -96,12 +96,13 @@ function isAllowedOrigin(
 }
 
 async function resolveBearerJwt(request: NextRequest): Promise<string | null> {
-  const explicitAuth = request.headers.get("authorization");
-  if (explicitAuth?.startsWith("Bearer ")) {
-    const token = explicitAuth.slice(7).trim();
-    if (token.length > 0) {
-      return token;
+  const rawAuthHeader = request.headers.get("authorization");
+  if (rawAuthHeader !== null) {
+    if (rawAuthHeader.startsWith("Bearer ")) {
+      const token = rawAuthHeader.slice(7).trim();
+      return token.length > 0 ? token : null;
     }
+    return null;
   }
 
   // Skip importing Better Auth / MongoDB for unauthenticated public catalog requests
@@ -131,12 +132,23 @@ async function proxyToExpress(
   }
 
   const joinedPath = segments.join("/");
+  if (
+    joinedPath === "payments/stripe/webhook" ||
+    joinedPath.startsWith("payments/sslcommerz/")
+  ) {
+    return NextResponse.json(
+      { success: false, message: "Gateway callback route cannot be proxied" },
+      { status: 403 },
+    );
+  }
 
   const env = getServerEnv();
   const allowedOrigins = [new URL(env.APP_URL).origin];
 
+  const rawAuthHeader = request.headers.get("authorization");
   const hasExplicitBearer = Boolean(
-    request.headers.get("authorization")?.startsWith("Bearer "),
+    rawAuthHeader?.startsWith("Bearer ") &&
+      rawAuthHeader.slice(7).trim().length > 0,
   );
   if (
     MUTATING_METHODS.has(request.method.toUpperCase()) &&
@@ -189,6 +201,7 @@ async function proxyToExpress(
       method: request.method,
       headers: forwardHeaders,
       cache: "no-store",
+      redirect: "manual",
       signal: request.signal,
     };
 

@@ -32,6 +32,8 @@ export function BuyerReviewsClient({ initialData }: BuyerReviewsClientProps) {
   const invalidateReviews = () => {
     void queryClient.invalidateQueries({ queryKey: ["buyer", "reviews"] });
     void queryClient.invalidateQueries({ queryKey: ["buyer", "overview"] });
+    void queryClient.invalidateQueries({ queryKey: ["product"] });
+    void queryClient.invalidateQueries({ queryKey: ["reviews", "featured"] });
     router.refresh();
   };
 

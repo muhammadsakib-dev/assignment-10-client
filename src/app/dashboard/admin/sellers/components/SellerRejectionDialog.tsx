@@ -61,6 +61,7 @@ export function SellerRejectionDialog({
 
           <div>
             <Textarea
+              aria-label="Rejection reason"
               value={reason}
               onChange={(e) => onReasonChange(e.target.value)}
               placeholder="Explain what needs to be improved before re-applying..."
