@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { type AdminPaymentRecord, formatPrice } from "@/types";
+import { type AdminPaymentRecord, formatCurrency } from "@/types";
 import { formatAdminDate, getOrderRefNumber } from "../../admin-utils";
 
 interface PaymentAuditSheetProps {
@@ -53,7 +53,8 @@ export function PaymentAuditSheet({
               <div>
                 <p className="text-xs text-muted-foreground">Amount</p>
                 <p className="mt-1 font-medium text-foreground">
-                  {formatPrice(payment.amount)} {payment.currency}
+                  {formatCurrency(payment.amount, payment.currency)}{" "}
+                  {payment.currency}
                 </p>
               </div>
               <div>

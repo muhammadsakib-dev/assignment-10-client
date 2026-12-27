@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type { ApiPaginationMeta, SellerSaleRow } from "@/types";
 import { SellerSalesClient } from "./SellerSalesClient";
 
@@ -16,6 +17,8 @@ const DEFAULT_META: ApiPaginationMeta = {
 };
 
 export default async function SellerSalesPage() {
+  await requireRoleSession("seller", "/dashboard/seller/sales");
+
   const res = await serverApiFetch<SellerSaleRow[]>(
     "/seller/sales?page=1&limit=10",
     { requireAuth: true },

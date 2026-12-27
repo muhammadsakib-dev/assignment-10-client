@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type {
   ApiPaginationMeta,
   ProductCategoryRef,
@@ -21,6 +22,8 @@ const DEFAULT_META: ApiPaginationMeta = {
 };
 
 export default async function SellerProductsPage() {
+  await requireRoleSession("seller", "/dashboard/seller/products");
+
   const [productsRes, categoriesRes] = await Promise.all([
     serverApiFetch<SellerProductRecord[]>("/seller/products?page=1&limit=10", {
       requireAuth: true,

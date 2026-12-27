@@ -4,14 +4,13 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   ImageOff,
-  Loader2,
   ShieldCheck,
   ShoppingBag,
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -24,19 +23,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ApiClientError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { calculateOrderTotals, useCartStore } from "@/stores";
 import { formatPrice } from "@/types";
 
 export function CartDrawer() {
-  const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
 
   const [mounted, setMounted] = useState(false);
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const items = useCartStore((state) => state.items);
   const isDrawerOpen = useCartStore((state) => state.isDrawerOpen);
@@ -55,15 +51,13 @@ export function CartDrawer() {
   const userRole =
     typeof userRecord?.role === "string" ? userRecord.role : undefined;
 
-  const handleCheckout = async () => {
+  const handleProceedToPayment = () => {
     if (items.length === 0) return;
 
     if (!session?.user) {
       setDrawerOpen(false);
-      toast.info("Please sign in as a Buyer to complete checkout.");
-      router.push(
-        `/login?callbackUrl=${encodeURIComponent(pathname || "/explore")}`,
-      );
+      toast.info("Please sign in as a Buyer to continue to payment.");
+      router.push("/login?callbackUrl=%2Fpayment");
       return;
     }
 
@@ -72,31 +66,8 @@ export function CartDrawer() {
       return;
     }
 
-    setIsCheckingOut(true);
-    try {
-      const response = await apiFetch<{ checkoutUrl: string | null }>(
-        "/orders/checkout",
-        {
-          method: "POST",
-          body: { items: items.map((item) => ({ productId: item.productId })) },
-        },
-      );
-
-      if (response.data.checkoutUrl) {
-        window.location.assign(response.data.checkoutUrl);
-        return;
-      }
-
-      toast.error("Payment checkout link could not be generated.");
-    } catch (error) {
-      const message =
-        error instanceof ApiClientError
-          ? error.message
-          : "Unable to initiate payment right now.";
-      toast.error(message);
-    } finally {
-      setIsCheckingOut(false);
-    }
+    setDrawerOpen(false);
+    router.push("/payment");
   };
 
   return (
@@ -148,7 +119,7 @@ export function CartDrawer() {
               )}
             </div>
             <SheetDescription className="text-xs text-muted-foreground">
-              Digital downloads unlock immediately after Stripe verification.
+              Digital downloads unlock immediately after payment verification.
             </SheetDescription>
           </SheetHeader>
 
@@ -282,24 +253,12 @@ export function CartDrawer() {
               <Button
                 type="button"
                 size="lg"
-                disabled={isCheckingOut}
-                onClick={() => void handleCheckout()}
+                onClick={handleProceedToPayment}
                 className="mt-2 h-10 w-full gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
               >
-                {isCheckingOut ? (
-                  <>
-                    <Loader2
-                      className="size-4 animate-spin"
-                      aria-hidden="true"
-                    />
-                    Redirecting to Stripe...
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="size-4" aria-hidden="true" />
-                    Proceed to Payment
-                  </>
-                )}
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                Proceed to Payment
+                <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
               <Link
                 href="/checkout"
@@ -310,7 +269,7 @@ export function CartDrawer() {
                   className: "mt-2 h-9 w-full",
                 })}
               >
-                Review Full Checkout
+                Review Order
               </Link>
             </SheetFooter>
           )}

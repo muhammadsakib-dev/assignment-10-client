@@ -12,8 +12,7 @@ const mongoDb = getMongoDb();
 const googleClientId = env.GOOGLE_CLIENT_ID;
 const googleClientSecret = env.GOOGLE_CLIENT_SECRET;
 
-const normalizedAppUrl = env.APP_URL.replace(/\/+$/, "");
-const normalizedAuthUrl = env.BETTER_AUTH_URL.replace(/\/+$/, "");
+const normalizedAppUrl = new URL(env.APP_URL).origin;
 
 export const JWT_AUDIENCE = "pixelmart-api";
 
@@ -22,8 +21,8 @@ export const auth = betterAuth({
     client: mongoClient,
   }),
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: normalizedAuthUrl,
-  trustedOrigins: Array.from(new Set([normalizedAppUrl, normalizedAuthUrl])),
+  baseURL: normalizedAppUrl,
+  trustedOrigins: [normalizedAppUrl],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
@@ -64,6 +63,35 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // refresh daily
   },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    storage: "database",
+    customRules: {
+      "/sign-in/email": {
+        window: 60,
+        max: 5,
+      },
+      "/sign-up/email": {
+        window: 300,
+        max: 5,
+      },
+    },
+  },
+  advanced: {
+    useSecureCookies:
+      process.env.NODE_ENV === "production" &&
+      normalizedAppUrl.startsWith("https://"),
+    ipAddress: {
+      ipAddressHeaders: [
+        "x-vercel-forwarded-for",
+        "cf-connecting-ip",
+        "x-real-ip",
+        "x-forwarded-for",
+      ],
+    },
+  },
   plugins: [
     jwt({
       jwks: {
@@ -73,7 +101,7 @@ export const auth = betterAuth({
         },
       },
       jwt: {
-        issuer: normalizedAuthUrl,
+        issuer: normalizedAppUrl,
         audience: JWT_AUDIENCE,
         expirationTime: "15m",
         definePayload: ({ user }) => ({

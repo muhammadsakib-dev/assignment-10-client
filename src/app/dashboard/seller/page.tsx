@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { serverApiFetch } from "@/lib/server-api";
 import { getServerSession } from "@/lib/session";
 import type { SellerOverviewData } from "@/types";
@@ -11,17 +12,26 @@ export const metadata: Metadata = {
 };
 
 export default async function SellerOverviewPage() {
-  const [session, overviewRes] = await Promise.all([
-    getServerSession(),
-    serverApiFetch<SellerOverviewData>("/seller/overview", {
-      requireAuth: true,
-    }),
-  ]);
+  const session = await getServerSession();
+  if (!session) {
+    redirect("/login?callbackUrl=/dashboard/seller");
+  }
+  if (session.accountStatus === "blocked") {
+    redirect("/unauthorized?reason=blocked");
+  }
+  if (session.role !== "seller") {
+    redirect("/unauthorized");
+  }
+
+  const overviewRes = await serverApiFetch<SellerOverviewData>(
+    "/seller/overview",
+    { requireAuth: true },
+  );
 
   return (
     <SellerOverviewClient
-      userId={session?.id ?? ""}
-      userName={session?.name ?? "Creator"}
+      userId={session.id}
+      userName={session.name}
       initialData={overviewRes.data}
     />
   );

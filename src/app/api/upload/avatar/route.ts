@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { getServerEnv, isCloudinaryConfigured } from "@/lib/env";
+import { getMongoDb } from "@/lib/mongodb";
+
+export const maxDuration = 30;
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -9,8 +13,11 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
-const UPLOAD_WINDOW_MS = 10 * 60_000;
-const MAX_UPLOADS_PER_WINDOW = 10;
+const AUTH_UPLOAD_WINDOW_MS = 10 * 60_000;
+const AUTH_MAX_UPLOADS = 10;
+const GUEST_UPLOAD_WINDOW_MS = 15 * 60_000;
+const GUEST_MAX_UPLOADS = 5;
+const RATE_LIMIT_COLLECTION = "upload_rate_limits";
 
 function detectImageMimeFromMagicBytes(bytes: Uint8Array): string | null {
   if (bytes.length < 12) return null;
@@ -65,18 +72,24 @@ function detectImageMimeFromMagicBytes(bytes: Uint8Array): string | null {
 
 const globalForAvatarLimit = globalThis as unknown as {
   __pixelmartAvatarRateLimit?: Map<string, { count: number; resetAt: number }>;
+  __pixelmartAvatarRateIndexReady?: boolean;
 };
 
-const uploadCounts =
+const fallbackUploadCounts =
   globalForAvatarLimit.__pixelmartAvatarRateLimit ??
   new Map<string, { count: number; resetAt: number }>();
 if (!globalForAvatarLimit.__pixelmartAvatarRateLimit) {
-  globalForAvatarLimit.__pixelmartAvatarRateLimit = uploadCounts;
+  globalForAvatarLimit.__pixelmartAvatarRateLimit = fallbackUploadCounts;
 }
 
 function isAllowedUploadOrigin(request: NextRequest): boolean {
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  if (secFetchSite && secFetchSite !== "same-origin") {
+    return false;
+  }
+
   const env = getServerEnv();
-  const allowed = [env.APP_URL, env.BETTER_AUTH_URL];
+  const allowed = [new URL(env.APP_URL).origin];
   const origin = request.headers.get("origin");
   if (origin) {
     return allowed.includes(origin);
@@ -92,21 +105,94 @@ function isAllowedUploadOrigin(request: NextRequest): boolean {
   return false;
 }
 
-function isRateLimited(clientIp: string): boolean {
+function extractTrustedClientIp(request: NextRequest): string {
+  const vercelIp = request.headers
+    .get("x-vercel-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  if (vercelIp && vercelIp.length <= 64) return vercelIp;
+
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && cfIp.length <= 64) return cfIp;
+
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp && realIp.length <= 64) return realIp;
+
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const rightmost = parts[parts.length - 1];
+    if (rightmost && rightmost.length <= 64) return rightmost;
+  }
+
+  return "unknown";
+}
+
+function isRateLimitedFallback(
+  bucketKey: string,
+  windowMs: number,
+  maxUploads: number,
+): boolean {
   const now = Date.now();
-  const entry = uploadCounts.get(clientIp);
+  const entry = fallbackUploadCounts.get(bucketKey);
   if (!entry || entry.resetAt <= now) {
-    if (uploadCounts.size >= 5000) {
-      uploadCounts.clear();
+    if (fallbackUploadCounts.size >= 5000) {
+      fallbackUploadCounts.clear();
     }
-    uploadCounts.set(clientIp, { count: 1, resetAt: now + UPLOAD_WINDOW_MS });
+    fallbackUploadCounts.set(bucketKey, { count: 1, resetAt: now + windowMs });
     return false;
   }
-  if (entry.count >= MAX_UPLOADS_PER_WINDOW) {
+  if (entry.count >= maxUploads) {
     return true;
   }
   entry.count += 1;
   return false;
+}
+
+async function isRateLimitedPersistent(
+  bucketKey: string,
+  windowMs: number,
+  maxUploads: number,
+): Promise<boolean> {
+  try {
+    const db = getMongoDb();
+    const collection = db.collection<{
+      key: string;
+      count: number;
+      expiresAt: Date;
+    }>(RATE_LIMIT_COLLECTION);
+
+    if (!globalForAvatarLimit.__pixelmartAvatarRateIndexReady) {
+      globalForAvatarLimit.__pixelmartAvatarRateIndexReady = true;
+      void collection
+        .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+        .catch(() => undefined);
+      void collection
+        .createIndex({ key: 1 }, { unique: true })
+        .catch(() => undefined);
+    }
+
+    const now = new Date();
+    const windowBucket = Math.floor(now.getTime() / windowMs);
+    const windowKey = `${bucketKey}:${windowBucket}`;
+    const expiresAt = new Date((windowBucket + 1) * windowMs + 60_000);
+
+    const updated = await collection.findOneAndUpdate(
+      { key: windowKey },
+      {
+        $inc: { count: 1 },
+        $setOnInsert: { key: windowKey, expiresAt },
+      },
+      { upsert: true, returnDocument: "after" },
+    );
+
+    return (updated?.count ?? 1) > maxUploads;
+  } catch {
+    return isRateLimitedFallback(bucketKey, windowMs, maxUploads);
+  }
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
@@ -117,9 +203,31 @@ export async function POST(request: NextRequest): Promise<Response> {
     );
   }
 
-  const clientIp =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (isRateLimited(clientIp)) {
+  let sessionUserId: string | null = null;
+  try {
+    const session = await auth.api.getSession({ headers: request.headers });
+    const rawUser = session?.user as Record<string, unknown> | undefined;
+    if (rawUser?.accountStatus === "blocked") {
+      return NextResponse.json(
+        { success: false, message: "Blocked accounts cannot upload files" },
+        { status: 403 },
+      );
+    }
+    if (session?.user?.id) {
+      sessionUserId = session.user.id;
+    }
+  } catch {
+    sessionUserId = null;
+  }
+
+  const clientIp = extractTrustedClientIp(request);
+  const bucketKey = sessionUserId ? `user:${sessionUserId}` : `ip:${clientIp}`;
+  const windowMs = sessionUserId
+    ? AUTH_UPLOAD_WINDOW_MS
+    : GUEST_UPLOAD_WINDOW_MS;
+  const maxUploads = sessionUserId ? AUTH_MAX_UPLOADS : GUEST_MAX_UPLOADS;
+
+  if (await isRateLimitedPersistent(bucketKey, windowMs, maxUploads)) {
     return NextResponse.json(
       {
         success: false,
@@ -211,7 +319,8 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const folder = "pixelmart/avatars";
-  const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const allowedFormats = "jpg,jpeg,png,webp,gif";
+  const signaturePayload = `allowed_formats=${allowedFormats}&folder=${folder}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto
     .createHash("sha1")
     .update(signaturePayload)
@@ -223,6 +332,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     new Blob([fileBuffer], { type: detectedMime }),
     file.name || "avatar",
   );
+  uploadBody.append("allowed_formats", allowedFormats);
   uploadBody.append("api_key", apiKey);
   uploadBody.append("timestamp", timestamp);
   uploadBody.append("folder", folder);
@@ -234,6 +344,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       {
         method: "POST",
         body: uploadBody,
+        signal: AbortSignal.timeout(15_000),
       },
     );
 

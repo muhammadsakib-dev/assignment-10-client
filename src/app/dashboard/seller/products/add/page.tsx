@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type { ProductCategoryRef } from "@/types";
 import { AddProductClient } from "./AddProductClient";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SellerAddProductPage() {
+  await requireRoleSession("seller", "/dashboard/seller/products/add");
+
   const categoriesRes = await serverApiFetch<ProductCategoryRef[]>(
     "/categories",
   ).catch(() => ({ data: [] as ProductCategoryRef[] }));

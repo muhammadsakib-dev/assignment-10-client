@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { getServerSession } from "@/lib/session";
 import { BuyerDashboardShell } from "./BuyerDashboardShell";
 
+export const dynamic = "force-dynamic";
+
 export default async function BuyerDashboardLayout({
   children,
 }: {

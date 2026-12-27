@@ -1,43 +1,87 @@
 # PixelMart — Digital Product Marketplace (Frontend Client)
 
-**Live URL:** `https://your-pixelmart-client.vercel.app` *(replace after production deployment)*  
-**Backend Repository:** [assignment-10-server](https://github.com/muhammadsakib-dev/assignment-10-server)  
-**Client Repository:** [assignment-10-client](https://github.com/muhammadsakib-dev/assignment-10-client)
+A full-stack, multi-vendor digital product marketplace where independent creators sell templates, UI kits, source code, graphics, illustrations, and e-books while buyers discover, purchase, review, and securely download verified assets.
+
+| Resource | Link |
+|---|---|
+| **Live Frontend URL** | `https://your-pixelmart-client.vercel.app` *(update after Vercel deploy)* |
+| **Live Backend API** | `https://your-pixelmart-api.onrender.com` *(update after Render deploy)* |
+| **Client Repository** | [muhammadsakib-dev/assignment-10-client](https://github.com/muhammadsakib-dev/assignment-10-client) |
+| **Server Repository** | [muhammadsakib-dev/assignment-10-server](https://github.com/muhammadsakib-dev/assignment-10-server) |
 
 ---
 
 ## Overview & Purpose
 
-**PixelMart** is a full-stack, multi-vendor digital product marketplace where independent creators publish and sell digital assets—including website templates, UI kits, source-code packages, graphics, illustrations, and e-books—while customers discover, purchase, review, and securely download verified assets.
+This repository contains the independent **Next.js 16 (App Router) + TypeScript** frontend client for **PixelMart** (Assignment-10). It deploys separately from the Express 5 REST API backend and keeps **all secrets, database credentials, and API base URLs strictly server-side** (zero `NEXT_PUBLIC_` configuration keys).
 
-This repository contains the **Next.js 16 (App Router) + TypeScript** frontend client deployed independently from the Express API backend. All environment secrets, database credentials, and API endpoints stay strictly server-side without exposing `NEXT_PUBLIC_` configuration keys.
+### Architecture & Request Flow
+
+```text
+Browser (Next.js UI + React Query + Zustand)
+  │
+  ├── /api/auth/[...all]      → Better Auth (MongoDB Adapter, EdDSA/Ed25519 JWT + JWKS)
+  ├── /api/upload/avatar      → Magic-byte validated image upload → Cloudinary
+  └── /api/v1/[...path]       → Server-only BFF Proxy (mints & attaches Bearer JWT)
+                                  │
+                                  ▼
+                    Express 5 REST API (server/)
+                      ├── MongoDB Atlas (6 collections + aggregations + indexes)
+                      ├── MongoDB GridFS (private_assets vault)
+                      ├── Stripe Hosted Checkout (USD, server-verified)
+                      ├── SSLCommerz Bangladesh (bKash, Nagad, Rocket, BD Cards · BDT)
+                      └── Google Gemini AI (structured & SSE streaming recommendations)
+```
 
 ---
 
 ## Key Features
 
 ### Public Marketplace Experience
-- **Editorial Storefront (`/`):** Features a marketplace Hero with asset showcase, unified live-suggest search bar, active category browsing, Featured Products (6 approved items), Trending Products, Why Choose PixelMart, Featured Creators, dynamic Customer Reviews, and How It Works—animated smoothly with `framer-motion` viewport transitions and subtle hover effects.
-- **Unified Live Search (`MarketplaceSearch`):** Reusable search component shared across the Hero banner, Desktop Navbar, Mobile Drawer, and Explore Products page with instant database-backed product suggestions.
-- **Explore Products (`/explore`):** Server-side search, category, min/max price, rating, and file-type filtering paired with backend sorting (*Price Low–High*, *Price High–Low*, *Recently Added*, *Best Selling*) and 6-per-page pagination synced to URL query parameters.
-- **Product Details (`/products/[id]`):** Gallery preview, pricing and discount breakdown, technical specifications, creator storefront link, related assets, wishlist toggle, Cart/Buy Now flow, and verified buyer reviews.
-- **Creator Storefronts & Informational Pages:** Public creator profiles (`/creators/[id]`), `/become-a-seller`, `/about`, `/contact`, `/privacy`, `/terms`, plus `/unauthorized`, `loading.tsx`, `error.tsx`, and `not-found.tsx`.
+- **Editorial Storefront (`/`):** 8 cohesive sections — Hero with live asset preview & reusable search, Category Browse, Featured Products (6 approved assets), Trending Products, Why Choose PixelMart, Featured Creators, dynamic Customer Reviews, and How It Works — animated smoothly with `framer-motion`.
+- **Unified Live Search (`MarketplaceSearch`):** Shared across the Hero banner, Desktop Navbar, Mobile Drawer, and Explore page with debounced database-backed autocomplete suggestions.
+- **Explore Products (`/explore`):** Combined server-side search (`name`, `description`, `tags`), filters (`category`, `minPrice`, `maxPrice`, `minRating`, `fileType`), sorting (*Price Low–High*, *Price High–Low*, *Recently Added*, *Best Selling*), and backend pagination synced to URL query parameters.
+- **Product Details (`/products/[id]`):** Multi-image gallery, regular/discount pricing, technical file specs, creator storefront link, related assets, Wishlist toggle, Cart/Buy Now flow, and verified buyer reviews (1 review per purchased product; edit/delete own; sellers blocked from self-review).
+- **Creator Storefronts & Info Pages:** `/creators/[id]`, guest-friendly `/become-a-seller` (benefits + 3-step onboarding + sign-in/register CTAs for guests, application form & status tracker for Buyers), `/about`, `/contact`, `/privacy`, `/terms`, `/unauthorized`, `not-found.tsx`, `loading.tsx`, and `error.tsx`.
 
 ### Authentication & Role-Based Access Control (RBAC)
-- **Better Auth + MongoDB Adapter + JWT (`EdDSA / Ed25519`):** Persistent session handling across page reloads, password validation (minimum 6 characters with uppercase and lowercase), profile photo URL or magic-byte-validated image upload, and optional Google OAuth. Email verification and forgot-password flows are intentionally omitted per assignment specification.
-- **Split-Panel Auth Flow (`/login`, `/register`):** Animated transition between Login and Registration, including a **"Sign up to become a Seller"** switch requiring a Portfolio URL for Admin review.
-- **Strict 3-Role Model (`buyer`, `seller`, `admin`):** All new users default to `buyer`; role-aware navigation, `/dashboard` redirect routing, route-level protection in `src/proxy.ts`, and server-side verification protect every private route.
+- **Better Auth + MongoDB Adapter + JWT (`EdDSA / Ed25519`):** Persistent sessions across browser reloads, password rules (min 6 chars, uppercase & lowercase required), profile photo URL or Cloudinary magic-byte-validated upload, and optional Google OAuth. Email verification and forgot-password flows are intentionally omitted per assignment specification.
+- **Split-Panel Auth (`/login`, `/register`):** Animated transition between Login and Registration, including a **"Sign up to become a Seller"** switch requiring store details and a Portfolio URL.
+- **Strict 3-Role Access (`buyer`, `seller`, `admin`):** All new signups default to `buyer`. `src/proxy.ts` performs optimistic cookie checks on private routes (`/dashboard/*`, `/checkout/*`, `/payment/*`, `/profile/*`) so reloads never falsely redirect authenticated users to Login, while Server Components and the Express API enforce live role and `accountStatus` verification.
 
-### Dedicated Role Dashboards
-- **Buyer Dashboard (`/dashboard/buyer`):** Real-time purchase KPIs, recent orders & downloads, My Purchases with authorized file downloads, My Reviews (create, update, delete verified reviews), Saved Wishlist *(Optional Feature 1)*, and Profile settings.
-- **Seller Dashboard (`/dashboard/seller`):** Overview metrics with monthly Recharts charts, Add Product (private digital asset upload routed through `/api/v1/[...path]`), My Products (with Admin rejection reasons, edit sheet, archive/delete), Sales ledger, Earnings breakdown (90% creator / 10% platform commission), Customer Reviews with filters, and Seller Profile with Seller Verification badge requests *(Optional Feature 4)*.
-- **Admin Dashboard (`/dashboard/admin`):** Platform Overview with Recharts analytics (monthly revenue, user registrations, category distribution), User Management (role changes, block/unblock with self-demotion & last-active-Admin safeguards), Seller Applications & Verification review, Product Moderation (approve, reject with reason, archive, delete), Order Management, Payment Management, Review Moderation, and Admin Profile.
+### Dedicated Role Dashboards (100% Real Database Data)
+- **Buyer (`/dashboard/buyer`):** Overview KPIs, `/purchases` (paginated order history table with payment & order statuses, Order Details & Transaction Info sheet, and authorized private downloads), `/reviews` (create/edit/delete verified reviews), `/wishlist` (saved items), and `/profile`.
+- **Seller (`/dashboard/seller`):** Overview with Recharts analytics, `/products/add` (private file upload routed through `/api/v1/[...path]`), `/products` (status tracking, Admin rejection reasons, edit sheet, archive/delete), `/sales`, `/earnings` (90% seller net / 10% platform commission), `/reviews` (read-only + filters), and `/profile` (profile editor, Seller Verification badge requests, and live approved product listings preview).
+- **Admin (`/dashboard/admin`):** Overview with Recharts charts (monthly revenue, user registrations, category distribution), `/users` (role change, block/unblock with self-demotion & last-active-Admin safeguards), `/sellers` (applications & verification reviews), `/products` (approve, reject with required reason, archive, delete), `/orders`, `/payments`, `/reviews` (moderation with required reason), and `/profile`.
 
-### Security, Payments & AI Discovery
-- **Server-Only BFF Proxy (`/api/v1/[...path]`):** Streams JSON and multipart uploads between the Next.js server and Express backend while attaching short-lived Better Auth JWTs server-side.
-- **AI Discovery Assistant:** Global floating assistant (`AiDiscoveryWidget`) connecting to the backend AI recommendations endpoint.
-- **Checkout & Payment Result Routes:** Dedicated protected `/checkout` page, `CartDrawer`, `ProductOrderSheet`, and server-verified Stripe `/payment/success`, `/payment/failed`, and `/payment/cancelled` status routes (with pending-order cancellation sync).
-- **Security Headers & Upload Validation:** Strict response headers in `next.config.ts` (`X-Frame-Options`, `X-Content-Type-Options`, CSP/Referrer policies) and magic-byte image checking in `/api/upload/avatar`.
+### Payments, Streaming AI & Security
+- **Dedicated Payment Selection Phase (`/payment`) & Dual-Gateway Payments (Stripe + SSLCommerz):** Order review (`/checkout`), `CartDrawer`, and `ProductOrderSheet` (Buy Now) route buyers to the dedicated protected `/payment` page (supporting both cart orders and `?productId=...` direct purchases) where buyers select **Stripe (International Cards · USD)** or **SSLCommerz (bKash, Nagad, Rocket & BD Cards · BDT)** using live authenticated gateway status (`GET /api/payments/gateways`). `/payment/success` verifies both gateways server-side and unlocks downloads; `/payment/failed` and `/payment/cancelled` provide clear recovery flows.
+- **Live Streaming AI Discovery Assistant:** Global floating `AiDiscoveryWidget` powered by Server-Sent Events (`useAiChatStream` + `lib/ai-stream.ts`) calling the backend Gemini AI streaming endpoint with clickable product cards and graceful abort/error states.
+- **Hardened Security Headers & Proxy (`next.config.ts`, `/api/v1/[...path]`):** `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, production `Strict-Transport-Security`, allowlisted `images.remotePatterns` (extensible via `ALLOWED_IMAGE_HOSTS`), database-backed Better Auth brute-force rate limiting, and HMAC-signed client-IP forwarding to Express.
+
+---
+
+## Role-Based Route Access Matrix
+
+| Route Group | Guest | Buyer | Seller | Admin | Blocked |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Public (`/`, `/explore`, `/products/[id]`, `/creators/[id]`, `/become-a-seller`, `/about`, `/contact`, `/privacy`, `/terms`) | ✅ | ✅ | ✅ | ✅ | ✅ *(public view only)* |
+| `/checkout`, `/payment`, `/payment/success` | Login redirect | ✅ | Role notice / restricted | Role notice / restricted | `/unauthorized?reason=blocked` |
+| `/dashboard/buyer/*` | Login redirect | ✅ | `/unauthorized` | `/unauthorized` | `/unauthorized?reason=blocked` |
+| `/dashboard/seller/*` | Login redirect | `/unauthorized` | ✅ | `/unauthorized` | `/unauthorized?reason=blocked` |
+| `/dashboard/admin/*` | Login redirect | `/unauthorized` | `/unauthorized` | ✅ | `/unauthorized?reason=blocked` |
+| `/dashboard`, `/profile` | Login redirect | Redirects to buyer | Redirects to seller | Redirects to admin | `/unauthorized?reason=blocked` |
+
+---
+
+## Mandatory Challenges Coverage (Client Side)
+
+| Challenge | Implementation in `client/` |
+|---|---|
+| **1. Server-Side Search, Filtering & Sorting** | `ExploreClient.tsx` + `explore.filters.ts` sync keyword, category, price range, rating, file type, and sort directly with URL query params and `/api/products`. |
+| **2. Backend Pagination** | `ExplorePagination.tsx` (`/explore`) plus paginated tables/lists across Buyer Purchases and Seller/Admin dashboards consume `{ totalCount, currentPage, totalPages, pageSize }`. |
+| **3. MongoDB Aggregation & Indexes** | Buyer, Seller, and Admin overview KPIs & Recharts charts render live aggregated metrics returned by Express (zero hardcoded/dummy stats). |
+| **4. JWT Verification & RBAC Middleware** | `/api/v1/[...path]/route.ts` and `src/lib/server-api.ts` mint short-lived Better Auth `EdDSA` JWTs server-side and send `Authorization: Bearer <jwt>` to Express on every API call. |
 
 ---
 
@@ -49,27 +93,27 @@ This repository contains the **Next.js 16 (App Router) + TypeScript** frontend c
 |---|---|---|
 | `next` | `16.5.1` | React full-stack framework with App Router and Server Components |
 | `react` / `react-dom` | `19.3.1` | Core UI rendering library |
-| `better-auth` | `^1.7.30` | Session management, authentication, OAuth, and JWT/JWKS issuance |
+| `better-auth` | `^1.7.30` | Authentication, sessions, Google OAuth, and JWT/JWKS issuance |
 | `mongodb` | `^7.10.0` | MongoDB driver adapter used by Better Auth |
-| `@tanstack/react-query` | `^5.108.7` | Asynchronous server-state caching, mutations, and invalidation |
-| `zustand` | `^5.1.0` | Lightweight client-side global state (cart, UI drawers) |
-| `react-hook-form` | `^7.93.0` | Form state management and submission lifecycle |
-| `@hookform/resolvers` | `^7.0.21` | Zod schema resolver integration for React Hook Form |
-| `zod` | `^4.6.7` | Schema validation and TypeScript type inference (forms & env) |
-| `framer-motion` | `^15.0.3` | Viewport reveal transitions and micro-interactions |
-| `recharts` | `^3.8.0` | Responsive Seller and Admin dashboard analytics charts |
-| `lucide-react` | `^1.92.0` | Crisp SVG icon system |
-| `sonner` | `^2.0.8` | Toast notifications across auth, forms, and mutations |
+| `@tanstack/react-query` | `^5.108.7` | Server-state fetching, caching, mutations, and invalidation |
+| `zustand` | `^5.1.0` | Client-side global UI state (cart, drawer, theme) |
+| `react-hook-form` | `^7.93.0` | Structured form state and submission handling |
+| `@hookform/resolvers` | `^7.0.21` | Zod resolver integration for React Hook Form |
+| `zod` | `^4.6.7` | Schema validation and inferred TypeScript types |
+| `framer-motion` | `^15.0.3` | Viewport-enter transitions and subtle hover interactions |
+| `recharts` | `^3.8.0` | Responsive Seller and Admin analytics charts |
+| `lucide-react` | `^1.92.0` | SVG icon system |
+| `sonner` | `^2.0.8` | Toast notifications |
 | `shadcn` / `@shadcn/react` | `^4.24.1` / `^0.3.1` | Accessible UI component system |
 | `@base-ui/react` | `^1.9.0` | Unstyled accessible UI primitives |
-| `class-variance-authority` | `^0.7.1` | Variant-driven component styling utilities |
-| `cn` | `^0.5.2` | Conditional class name helper |
+| `class-variance-authority` | `^0.7.1` | Variant-driven component styling |
+| `cn` | `^0.5.2` | Conditional class name utility |
 | `cmdk` | `^1.1.1` | Command/search UI primitives |
 | `date-fns` | `^4.4.0` | Date formatting utilities |
-| `embla-carousel-react` | `^8.6.0` | Touch-friendly carousel support |
-| `input-otp` | `^1.5.0` | OTP/code input primitives |
-| `react-day-picker` | `^10.0.3` | Date picker component primitives |
-| `react-resizable-panels` | `^4.27.4` | Resizable layout panels |
+| `embla-carousel-react` | `^8.6.0` | Carousel primitives |
+| `input-otp` | `^1.5.0` | OTP input primitives |
+| `react-day-picker` | `^10.0.3` | Date picker primitives |
+| `react-resizable-panels` | `^4.27.4` | Resizable panel primitives |
 | `shiki` | `^4.6.1` | Syntax highlighting support |
 | `tw-animate-css` | `^1.5.0` | Tailwind CSS animation utilities |
 
@@ -78,7 +122,7 @@ This repository contains the **Next.js 16 (App Router) + TypeScript** frontend c
 | Package | Version | Purpose |
 |---|---|---|
 | `tailwindcss` / `@tailwindcss/turbopack` | `4.3.3` | Utility-first CSS framework (v4) |
-| `typescript` | `^5` | Static type checking across application code |
+| `typescript` | `^5` | Strict static type checking |
 | `@biomejs/biome` | `2.4.2` | Fast linter and code formatter |
 | `babel-plugin-react-compiler` | `1.0.0` | React Compiler optimization plugin |
 | `@types/node` | `^20` | Node.js TypeScript definitions |
@@ -90,66 +134,51 @@ This repository contains the **Next.js 16 (App Router) + TypeScript** frontend c
 
 ```text
 client/
-├── next.config.ts              # Image config, React Compiler & security headers
+├── next.config.ts                  # Image config, React Compiler & security headers
 ├── package.json
 └── src/
-    ├── proxy.ts                # Cookie-based route guard for protected routes
+    ├── proxy.ts                    # Reload-safe cookie guard for protected routes
     ├── app/
-    │   ├── (auth)/             # Split-panel /login, /register
+    │   ├── (auth)/                 # Split-panel /login and /register
     │   ├── api/
-    │   │   ├── auth/[...all]/  # Better Auth handler
-    │   │   ├── upload/avatar/  # Authenticated image upload endpoint
-    │   │   └── v1/[...path]/   # Streaming BFF proxy attaching JWT server-side
+    │   │   ├── auth/[...all]/      # Better Auth handler
+    │   │   ├── upload/avatar/      # Magic-byte validated Cloudinary image upload
+    │   │   └── v1/[...path]/       # Streaming BFF proxy attaching EdDSA JWT server-side
     │   ├── dashboard/
-    │   │   ├── buyer/          # Overview, purchases, reviews, wishlist, profile
-    │   │   ├── seller/         # Overview, add product, products, sales, earnings, reviews, profile
-    │   │   └── admin/          # Overview, users, sellers, products, orders, payments, reviews, profile
-    │   ├── creators/[id]/      # Public creator storefront
-    │   ├── explore/            # Filterable, sortable, paginated product catalog
-    │   ├── products/[id]/      # Product details, cart, and verified reviews
-    │   ├── checkout/           # Protected checkout order review & Stripe initiation
-    │   ├── payment/            # success, failed, cancelled pages
-    │   ├── become-a-seller/    # Public creator benefits page & Buyer application workflow
+    │   │   ├── buyer/              # Overview, purchases, reviews, wishlist, profile
+    │   │   ├── seller/             # Overview, add product, products, sales, earnings, reviews, profile
+    │   │   └── admin/              # Overview, users, sellers, products, orders, payments, reviews, profile
+    │   ├── creators/[id]/          # Public creator storefront
+    │   ├── explore/                # URL-synced search, filter, sort & pagination
+    │   ├── products/[id]/          # Product details, gallery, order sheet & verified reviews
+    │   ├── checkout/               # Protected checkout order review
+    │   ├── payment/                # Dedicated payment selection (/payment) + success, failed, cancelled
+    │   ├── become-a-seller/        # Public benefits/onboarding & Buyer application form
     │   └── about | contact | privacy | terms | unauthorized | profile
-    ├── components/             # Shared UI, Navbar, Footer, Home sections, Dashboard & AI widget
-    ├── hooks/                  # Custom React hooks
-    ├── lib/                    # env.ts, auth.ts, mongodb.ts, api.ts, server-api.ts, validations.ts
-    ├── stores/                 # Zustand client stores
-    └── types/                  # Self-contained frontend TypeScript domain types
+    ├── components/                 # auth/, dashboard/, home/, motion/, providers/, shared/, ui/
+    ├── hooks/                      # use-debounced-value.ts, useAiChatStream.ts
+    ├── lib/                        # env.ts, auth.ts, auth-client.ts, mongodb.ts, api.ts, server-api.ts, session.ts, ai-stream.ts, validations/
+    ├── stores/                     # cart.store.ts, theme.store.ts
+    └── types/                      # Self-contained frontend TypeScript domain types
 ```
 
 ---
 
 ## Environment Variables Setup
 
-Create `client/.env` using safe placeholders below. All variables in `client/src/lib/env.ts` are strictly server-only (no `NEXT_PUBLIC_` keys are used). Keep the **Production** section commented out during local development.
+Create `client/.env` using the minimal production-ready set below. During local development (`npm run dev`), `src/lib/env.ts` automatically resolves `APP_URL` to `http://localhost:3000`, `API_URL` to `http://localhost:5000/api`, and derives `BETTER_AUTH_URL` from `APP_URL` — so you never need duplicate Dev/Prod blocks. All variables remain strictly server-only (zero `NEXT_PUBLIC_` keys).
 
 ```env
-# ==========================================
-# Development
-# ==========================================
-APP_URL=http://localhost:3000
-API_URL=http://localhost:5000/api
-BETTER_AUTH_URL=http://localhost:3000
-BETTER_AUTH_SECRET=your_dev_better_auth_secret_min_32_chars
+# Core (Required)
+APP_URL=https://your-pixelmart-client.vercel.app
+API_URL=https://your-pixelmart-api.onrender.com/api
 MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>?retryWrites=true&w=majority
+BETTER_AUTH_SECRET=your_better_auth_secret_min_32_chars_matching_server
 
-# Optional Integrations (Leave placeholder or blank to skip locally)
-GOOGLE_CLIENT_ID=your_dev_google_client_id
-GOOGLE_CLIENT_SECRET=your_dev_google_client_secret
-CLOUDINARY_URL=your_dev_cloudinary_url
-
-# ==========================================
-# Production (Uncomment and set on deployment)
-# ==========================================
-# APP_URL=https://your-pixelmart-client.vercel.app
-# API_URL=https://your-pixelmart-api.onrender.com/api
-# BETTER_AUTH_URL=https://your-pixelmart-client.vercel.app
-# BETTER_AUTH_SECRET=your_prod_better_auth_secret_min_32_chars_matching_server
-# MONGODB_URI=mongodb+srv://<prod_user>:<prod_password>@<prod_cluster>.mongodb.net/<prod_db>?retryWrites=true&w=majority
-# GOOGLE_CLIENT_ID=your_prod_google_client_id
-# GOOGLE_CLIENT_SECRET=your_prod_google_client_secret
-# CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
+# Optional Integrations
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
 ```
 
 ---
@@ -158,8 +187,8 @@ CLOUDINARY_URL=your_dev_cloudinary_url
 
 ### Prerequisites
 - **Node.js** `20+` and **npm**
-- Running **MongoDB** instance (Atlas or local)
-- Running **PixelMart Backend Server** (`API_URL`)
+- **MongoDB** cluster (Atlas or local) shared with `server/`
+- Running **PixelMart Backend API** (`API_URL`)
 
 ### Local Setup
 
@@ -167,9 +196,9 @@ CLOUDINARY_URL=your_dev_cloudinary_url
 # 1. Install dependencies
 npm install
 
-# 2. Configure environment variables in client/.env (see section above)
+# 2. Configure client/.env (see Environment Variables Setup above)
 
-# 3. Run the development server
+# 3. Start the development server
 npm run dev
 ```
 
@@ -180,13 +209,17 @@ npm run dev
 | `dev` | `next dev` | Start Next.js development server on port 3000 |
 | `build` | `next build` | Build production bundle |
 | `start` | `next start` | Start production server |
+| `typecheck` | `tsc --noEmit` | Run strict TypeScript type checks without emitting files |
 | `lint` | `biome check` | Run Biome lint & formatting checks |
-| `format` | `biome format --write` | Auto-format files with Biome |
+| `format` | `biome format --write` | Auto-format source files with Biome |
 
 ---
 
-## Production Deployment Notes
+## Production Deployment Checklist (Vercel)
 
-1. Ensure `BETTER_AUTH_SECRET` matches the exact secret configured in `server/.env` so EdDSA/JWT sessions and JWKS verification succeed seamlessly.
-2. Set `APP_URL` and `BETTER_AUTH_URL` to your deployed **HTTPS** frontend domain, and ensure `API_URL` points to your deployed Express backend `/api` base path.
-3. Add your deployed frontend domain to `CLIENT_URL` on the backend server so CORS allows credentialed requests without errors.
+1. Set all Production environment variables in **Vercel Project Settings** (no trailing slash needed; URLs are normalized automatically).
+2. Ensure `BETTER_AUTH_SECRET` and `MONGODB_URI` match the Express backend **exactly** so `EdDSA` JWT issuance and fallback `jwks` verification stay seamless.
+3. Point `API_URL` to your deployed backend `/api` URL (e.g., `https://your-pixelmart-api.onrender.com/api`).
+4. Add your deployed frontend HTTPS origin to `CLIENT_URL` on the backend server to prevent CORS errors.
+5. Add `https://<your-frontend-domain>/api/auth/callback/google` to **Authorized redirect URIs** in Google Cloud Console (if Google OAuth is enabled).
+6. Verify zero console/network errors, private route reloads (no unwanted `/login` redirects), and end-to-end Buyer/Seller/Admin flows after deploy.

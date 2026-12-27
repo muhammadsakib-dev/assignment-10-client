@@ -179,3 +179,49 @@
     @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-foreground;
   }
 }
+
+@keyframes pixelmart-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pixelmart-tile-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.28;
+    transform: scale(0.84);
+  }
+}
+
+.bg-studio-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.animate-studio-progress {
+  animation: pixelmart-progress 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-pixel-tile {
+  animation: pixelmart-tile-pulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-studio-progress,
+  .animate-pixel-tile {
+    animation: none;
+  }
+}

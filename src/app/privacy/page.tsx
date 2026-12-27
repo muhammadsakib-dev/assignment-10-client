@@ -32,9 +32,9 @@ export default function PrivacyPage() {
           2. Payments &amp; Financial Security
         </h2>
         <p>
-          Card details and checkout credentials are collected solely by Stripe.
-          PixelMart stores only non-sensitive transaction references, verified
-          payment status, and order receipts.
+          Card and mobile banking checkout credentials are collected solely by
+          Stripe and SSLCommerz. PixelMart stores only non-sensitive transaction
+          references, verified payment status, and order receipts.
         </p>
 
         <h2 className="pt-2 font-heading text-base font-semibold text-foreground">

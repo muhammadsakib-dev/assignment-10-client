@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type { ApiPaginationMeta, BuyerOrder } from "@/types";
 import { BuyerPurchasesClient } from "./BuyerPurchasesClient";
 
@@ -16,6 +17,8 @@ const DEFAULT_META: ApiPaginationMeta = {
 };
 
 export default async function BuyerPurchasesPage() {
+  await requireRoleSession("buyer", "/dashboard/buyer/purchases");
+
   const res = await serverApiFetch<BuyerOrder[]>(
     "/buyer/orders?page=1&limit=10",
     { requireAuth: true },

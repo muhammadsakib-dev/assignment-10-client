@@ -95,8 +95,8 @@ export function SellerEarningsClient({
               No verified earnings recorded yet
             </p>
             <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              Earnings entries appear automatically once buyers complete Stripe
-              checkout for your products.
+              Earnings entries appear automatically once buyers complete
+              verified checkout for your products.
             </p>
           </div>
         ) : (

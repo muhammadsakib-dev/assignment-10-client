@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProfileSettingsPanel } from "@/components/dashboard";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type { UserProfile } from "@/types";
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function BuyerProfilePage() {
+  await requireRoleSession("buyer", "/dashboard/buyer/profile");
+
   const res = await serverApiFetch<UserProfile>("/users/me", {
     requireAuth: true,
   });

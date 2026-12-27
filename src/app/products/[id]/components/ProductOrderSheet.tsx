@@ -1,9 +1,8 @@
 "use client";
 
-import { Download, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Download, ShieldCheck } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -14,7 +13,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ApiClientError, apiFetch } from "@/lib/api";
 import { calculateOrderTotals } from "@/stores";
 import {
   formatFileSize,
@@ -34,37 +32,14 @@ export function ProductOrderSheet({
   open,
   onOpenChange,
 }: ProductOrderSheetProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   const seller = getProductSellerInfo(product);
   const totals = calculateOrderTotals([product]);
 
-  const handleConfirmCheckout = async () => {
-    setIsSubmitting(true);
-    try {
-      const response = await apiFetch<{ checkoutUrl: string | null }>(
-        "/orders/checkout",
-        {
-          method: "POST",
-          body: { items: [{ productId: product._id }] },
-        },
-      );
-
-      if (response.data.checkoutUrl) {
-        window.location.assign(response.data.checkoutUrl);
-        return;
-      }
-
-      toast.error("Payment checkout link could not be generated.");
-    } catch (error) {
-      const message =
-        error instanceof ApiClientError
-          ? error.message
-          : "Unable to initiate Stripe checkout right now.";
-      toast.error(message);
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleContinueToPayment = () => {
+    onOpenChange(false);
+    router.push(`/payment?productId=${product._id}`);
   };
 
   return (
@@ -78,7 +53,8 @@ export function ProductOrderSheet({
             Order Summary
           </SheetTitle>
           <SheetDescription className="text-xs text-muted-foreground">
-            Review pricing before continuing to encrypted Stripe payment.
+            Review your order summary, then select Stripe or SSLCommerz on the
+            payment page.
           </SheetDescription>
         </SheetHeader>
 
@@ -139,8 +115,8 @@ export function ProductOrderSheet({
                 aria-hidden="true"
               />
               <span>
-                Amount is verified server-side against MongoDB before Stripe
-                Checkout starts.
+                You will select Stripe (USD) or SSLCommerz (BDT) on the next
+                dedicated payment page. Amount is always verified server-side.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
@@ -160,26 +136,15 @@ export function ProductOrderSheet({
           <Button
             type="button"
             size="lg"
-            disabled={isSubmitting}
-            onClick={() => void handleConfirmCheckout()}
+            onClick={handleContinueToPayment}
             className="h-10 w-full gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
           >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Initiating Stripe Checkout...
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="size-4" aria-hidden="true" />
-                Proceed to Stripe Payment · {formatPrice(totals.totalAmount)}
-              </>
-            )}
+            Continue to Payment
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Button>
           <Button
             type="button"
             variant="outline"
-            disabled={isSubmitting}
             onClick={() => onOpenChange(false)}
             className="h-9 w-full rounded-md"
           >

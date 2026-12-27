@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
+import { NotFoundView } from "@/components/shared";
+
+export const metadata: Metadata = {
+  title: "404 — Page Not Found | PixelMart",
+  description:
+    "The page or digital asset you requested could not be found on PixelMart.",
+};
+
 export default function NotFound() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="text-3xl font-bold">404</h1>
-      <p className="text-sm text-muted-foreground">Page not found.</p>
-    </div>
-  );
+  return <NotFoundView />;
 }

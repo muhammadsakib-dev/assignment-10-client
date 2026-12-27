@@ -1,21 +1,31 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "cn";
 import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Eye,
   ImageOff,
   ShoppingBag,
-  Star,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { StatusBadge } from "@/components/dashboard";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
 import { type ApiPaginationMeta, type BuyerOrder, formatPrice } from "@/types";
+import { BuyerOrderDetailsSheet } from "./components";
 
 interface BuyerPurchasesClientProps {
   initialOrders: BuyerOrder[];
@@ -24,7 +34,7 @@ interface BuyerPurchasesClientProps {
 
 function formatOrderDate(dateInput: string): string {
   const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
+  if (Number.isNaN(parsed.getTime())) return "—";
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -37,6 +47,7 @@ export function BuyerPurchasesClient({
   initialMeta,
 }: BuyerPurchasesClientProps) {
   const [page, setPage] = useState(1);
+  const [selectedOrder, setSelectedOrder] = useState<BuyerOrder | null>(null);
 
   const { data: result, isFetching } = useQuery({
     queryKey: ["buyer", "orders", page],
@@ -55,10 +66,11 @@ export function BuyerPurchasesClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-            Purchases & Downloads
+            Purchases &amp; Downloads
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Access your verified digital purchases and download files anytime.
+            Review your order history, inspect transaction details, and download
+            verified digital assets anytime.
           </p>
         </div>
 
@@ -77,8 +89,8 @@ export function BuyerPurchasesClient({
             No orders found
           </h3>
           <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-            When you purchase a digital asset, your order receipt and encrypted
-            download link appear here.
+            When you purchase a digital asset, your order receipt, transaction
+            details, and encrypted download link appear here.
           </p>
           <Link
             href="/explore"
@@ -93,174 +105,183 @@ export function BuyerPurchasesClient({
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {orders.map((order) => {
-            const isPaid = order.paymentStatus === "paid";
+        <section className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-surface-subtle/50">
+                  <TableHead>Order ID</TableHead>
+                  <TableHead>Purchase Date</TableHead>
+                  <TableHead>Purchased Products</TableHead>
+                  <TableHead className="text-right">Total Amount</TableHead>
+                  <TableHead>Payment Status</TableHead>
+                  <TableHead>Order Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className={cn(isFetching && "opacity-60")}>
+                {orders.map((order) => {
+                  const isPaid = order.paymentStatus === "paid";
+                  const primaryItem = order.items[0];
+                  const extraCount = Math.max(0, order.items.length - 1);
 
-            return (
-              <article
-                key={order._id}
-                className="overflow-hidden rounded-lg border border-border bg-card"
-              >
-                {/* Order Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-subtle/50 px-5 py-3.5">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <span className="font-mono text-xs font-semibold text-foreground">
-                      {order.orderNumber}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatOrderDate(order.paidAt || order.createdAt)}
-                    </span>
-                  </div>
+                  return (
+                    <TableRow key={order._id}>
+                      <TableCell className="font-mono text-xs font-semibold text-foreground">
+                        <div>{order.orderNumber}</div>
+                        <div className="mt-0.5 text-[10px] font-normal uppercase text-muted-foreground">
+                          {order.paymentGateway === "sslcommerz"
+                            ? "SSLCommerz"
+                            : "Stripe"}
+                        </div>
+                      </TableCell>
 
-                  <div className="flex flex-wrap items-center gap-3 tabular-nums">
-                    <StatusBadge status={order.paymentStatus} />
-                    <span className="font-heading text-sm font-semibold text-foreground">
-                      {formatPrice(order.totalAmount)}
-                    </span>
-                  </div>
-                </div>
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                        {formatOrderDate(order.paidAt || order.createdAt)}
+                      </TableCell>
 
-                {/* Order Line Items */}
-                <ul className="divide-y divide-border/70 px-5">
-                  {order.items.map((item) => (
-                    <li
-                      key={`${order._id}-${item.productId}`}
-                      className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <Link
-                          href={`/products/${item.productId}`}
-                          className="relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded border border-border bg-muted"
-                        >
-                          {item.thumbnail ? (
-                            <Image
-                              src={item.thumbnail}
-                              alt={item.productName}
-                              fill
-                              sizes="80px"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                              <ImageOff
-                                className="size-4 opacity-60"
+                      <TableCell className="min-w-56">
+                        {primaryItem ? (
+                          <div className="flex items-center gap-3">
+                            <Link
+                              href={`/products/${primaryItem.productId}`}
+                              className="relative aspect-[16/10] w-14 shrink-0 overflow-hidden rounded border border-border bg-muted"
+                            >
+                              {primaryItem.thumbnail ? (
+                                <Image
+                                  src={primaryItem.thumbnail}
+                                  alt={primaryItem.productName}
+                                  fill
+                                  sizes="56px"
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                  <ImageOff
+                                    className="size-3.5 opacity-60"
+                                    aria-hidden="true"
+                                  />
+                                </div>
+                              )}
+                            </Link>
+                            <div className="min-w-0">
+                              <Link
+                                href={`/products/${primaryItem.productId}`}
+                                className="line-clamp-1 font-heading text-sm font-medium text-foreground transition-colors hover:text-primary"
+                              >
+                                {primaryItem.productName}
+                              </Link>
+                              <p className="mt-0.5 text-xs text-muted-foreground">
+                                {extraCount > 0
+                                  ? `+${extraCount} more ${extraCount === 1 ? "product" : "products"}`
+                                  : "1 asset"}
+                              </p>
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+
+                      <TableCell className="text-right font-heading text-sm font-semibold text-foreground tabular-nums">
+                        {formatPrice(order.totalAmount)}
+                      </TableCell>
+
+                      <TableCell>
+                        <StatusBadge status={order.paymentStatus} />
+                      </TableCell>
+
+                      <TableCell>
+                        <StatusBadge status={order.orderStatus} />
+                      </TableCell>
+
+                      <TableCell className="text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setSelectedOrder(order)}
+                            className="h-8 gap-1 px-2.5 text-xs"
+                          >
+                            <Eye className="size-3.5" aria-hidden="true" />
+                            Details
+                          </Button>
+
+                          {isPaid && order.items.length === 1 && primaryItem && (
+                            <a
+                              href={`/api/v1/buyer/orders/${order._id}/download/${primaryItem.productId}`}
+                              className={buttonVariants({
+                                variant: "default",
+                                size: "sm",
+                                className:
+                                  "h-8 gap-1 bg-primary px-2.5 text-xs text-primary-foreground hover:bg-primary-hover",
+                              })}
+                            >
+                              <Download
+                                className="size-3.5"
                                 aria-hidden="true"
                               />
-                            </div>
+                              Download
+                            </a>
                           )}
-                        </Link>
-
-                        <div className="min-w-0">
-                          <Link
-                            href={`/products/${item.productId}`}
-                            className="line-clamp-1 font-heading text-sm font-semibold text-foreground transition-colors hover:text-primary"
-                          >
-                            {item.productName}
-                          </Link>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                            <span className="font-medium text-foreground">
-                              {formatPrice(item.effectivePrice)}
-                            </span>
-                            {item.effectivePrice < item.regularPrice && (
-                              <span className="line-through">
-                                {formatPrice(item.regularPrice)}
-                              </span>
-                            )}
-                            {item.lastDownloadedAt && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>
-                                  Last downloaded{" "}
-                                  {formatOrderDate(item.lastDownloadedAt)}
-                                </span>
-                              </>
-                            )}
-                          </div>
                         </div>
-                      </div>
-
-                      {isPaid && (
-                        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                          <Link
-                            href="/dashboard/buyer/reviews"
-                            className={buttonVariants({
-                              variant: "outline",
-                              size: "sm",
-                              className: "h-8 gap-1.5 text-xs",
-                            })}
-                          >
-                            <Star className="size-3.5" aria-hidden="true" />
-                            Review
-                          </Link>
-                          <a
-                            href={`/api/v1/buyer/orders/${order._id}/download/${item.productId}`}
-                            className={buttonVariants({
-                              variant: "default",
-                              size: "sm",
-                              className:
-                                "h-8 gap-1.5 bg-primary text-xs text-primary-foreground hover:bg-primary-hover",
-                            })}
-                          >
-                            <Download className="size-3.5" aria-hidden="true" />
-                            Download
-                          </a>
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Order Footer Summary */}
-                {order.discountAmount > 0 && (
-                  <div className="flex flex-wrap items-center justify-end gap-4 border-t border-border/70 bg-surface-subtle/30 px-5 py-2.5 text-xs text-muted-foreground tabular-nums">
-                    <span>Subtotal: {formatPrice(order.subtotal)}</span>
-                    <span className="text-success">
-                      Saved: -{formatPrice(order.discountAmount)}
-                    </span>
-                    <span className="font-semibold text-foreground">
-                      Paid: {formatPrice(order.totalAmount)}
-                    </span>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Backend Pagination Controls */}
-      {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-          <p className="text-xs text-muted-foreground tabular-nums">
-            Page {meta.currentPage} of {meta.totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={meta.currentPage <= 1 || isFetching}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="h-8 gap-1 text-xs"
-            >
-              <ChevronLeft className="size-3.5" aria-hidden="true" />
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={meta.currentPage >= meta.totalPages || isFetching}
-              onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
-              className="h-8 gap-1 text-xs"
-            >
-              Next
-              <ChevronRight className="size-3.5" aria-hidden="true" />
-            </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           </div>
-        </div>
+
+          {meta.totalPages > 1 && (
+            <div className="flex items-center justify-between gap-4 border-t border-border px-4 py-3">
+              <p className="text-xs text-muted-foreground tabular-nums">
+                Page{" "}
+                <span className="font-medium text-foreground">
+                  {meta.currentPage}
+                </span>{" "}
+                of{" "}
+                <span className="font-medium text-foreground">
+                  {meta.totalPages}
+                </span>{" "}
+                ({meta.totalCount} orders)
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={meta.currentPage <= 1 || isFetching}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="h-8 gap-1 text-xs"
+                >
+                  <ChevronLeft className="size-3.5" aria-hidden="true" />
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={meta.currentPage >= meta.totalPages || isFetching}
+                  onClick={() =>
+                    setPage((p) => Math.min(meta.totalPages, p + 1))
+                  }
+                  className="h-8 gap-1 text-xs"
+                >
+                  Next
+                  <ChevronRight className="size-3.5" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
       )}
+
+      <BuyerOrderDetailsSheet
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+      />
     </div>
   );
 }

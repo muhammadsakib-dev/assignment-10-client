@@ -9,24 +9,33 @@ import { apiFetch } from "@/lib/api";
 
 interface PaymentCancelledClientProps {
   orderNumber: string;
+  gateway?: string;
   canSyncCancel: boolean;
 }
 
 interface CancelOrderResponse {
   orderNumber: string;
-  status: "cancelled" | "paid" | "failed" | "refunded" | "pending";
+  status: "cancelled" | "paid" | "failed" | "pending";
   alreadyPaid: boolean;
 }
 
 const ORDER_NUMBER_REGEX = /^PM-\d{8}-[A-F0-9]{6}$/;
 
+function getGatewayLabel(gateway?: string): string {
+  if (gateway === "sslcommerz") return "SSLCommerz";
+  if (gateway === "stripe") return "Stripe";
+  return "the payment gateway";
+}
+
 export function PaymentCancelledClient({
   orderNumber,
+  gateway,
   canSyncCancel,
 }: PaymentCancelledClientProps) {
   const queryClient = useQueryClient();
   const syncedOrderRef = useRef<string | null>(null);
 
+  const gatewayLabel = getGatewayLabel(gateway);
   const shouldSync = canSyncCancel && ORDER_NUMBER_REGEX.test(orderNumber);
 
   const cancelMutation = useMutation({
@@ -65,8 +74,8 @@ export function PaymentCancelledClient({
           <span className="font-mono font-medium text-foreground">
             {orderNumber}
           </span>{" "}
-          was already paid and confirmed on Stripe. Your downloads are available
-          in My Purchases.
+          was already paid and confirmed via {gatewayLabel}. Your downloads are
+          available in My Purchases.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -102,8 +111,8 @@ export function PaymentCancelledClient({
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {orderNumber
-          ? `Checkout for order ${orderNumber} was cancelled. No payment was captured and your saved cart items remain untouched.`
-          : "Your Stripe checkout session was cancelled. No payment was captured and your saved cart items remain untouched."}
+          ? `Checkout for order ${orderNumber} on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`
+          : `Your checkout session on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`}
       </p>
 
       {shouldSync && cancelMutation.isPending && (
@@ -115,7 +124,7 @@ export function PaymentCancelledClient({
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
-          href="/checkout"
+          href="/payment"
           className={buttonVariants({
             variant: "default",
             className:
@@ -123,19 +132,19 @@ export function PaymentCancelledClient({
           })}
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
-          Return to Checkout
+          Try Payment Again
+        </Link>
+        <Link
+          href="/checkout"
+          className={buttonVariants({ variant: "outline", className: "h-9" })}
+        >
+          Review Cart
         </Link>
         <Link
           href="/explore"
-          className={buttonVariants({ variant: "outline", className: "h-9" })}
-        >
-          Return to Marketplace
-        </Link>
-        <Link
-          href="/dashboard/buyer/purchases"
           className={buttonVariants({ variant: "ghost", className: "h-9" })}
         >
-          View My Purchases
+          Return to Marketplace
         </Link>
       </div>
     </main>

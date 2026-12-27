@@ -1,10 +1,10 @@
 "use client";
 
+import { cn } from "cn";
 import {
   ArrowRight,
   Download,
   ImageOff,
-  Loader2,
   Lock,
   ShieldCheck,
   ShoppingBag,
@@ -13,10 +13,8 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ApiClientError, apiFetch } from "@/lib/api";
 import { getDashboardPathForRole } from "@/lib/validations";
 import { calculateOrderTotals, useCartStore } from "@/stores";
 import { formatPrice, type UserRole } from "@/types";
@@ -26,9 +24,14 @@ interface CheckoutClientProps {
   userEmail: string;
 }
 
+const CHECKOUT_STEPS = [
+  { number: 1, label: "Order Review", status: "active" as const },
+  { number: 2, label: "Payment Method", status: "upcoming" as const },
+  { number: 3, label: "Confirmation", status: "upcoming" as const },
+];
+
 export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
   const [mounted, setMounted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const items = useCartStore((state) => state.items);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -80,38 +83,6 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
   const visibleItems = mounted ? items : [];
   const totals = calculateOrderTotals(visibleItems);
 
-  const handleCheckout = async () => {
-    if (visibleItems.length === 0 || isSubmitting) return;
-
-    setIsSubmitting(true);
-    try {
-      const response = await apiFetch<{ checkoutUrl: string | null }>(
-        "/orders/checkout",
-        {
-          method: "POST",
-          body: {
-            items: visibleItems.map((item) => ({ productId: item.productId })),
-          },
-        },
-      );
-
-      if (response.data.checkoutUrl) {
-        window.location.assign(response.data.checkoutUrl);
-        return;
-      }
-
-      toast.error("Payment checkout link could not be generated.");
-    } catch (error) {
-      const message =
-        error instanceof ApiClientError
-          ? error.message
-          : "Unable to initiate Stripe payment right now.";
-      toast.error(message);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   if (mounted && visibleItems.length === 0) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-14 text-center">
@@ -123,7 +94,7 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
           Add templates, UI kits, source code packages, or e-books to your cart
-          before proceeding to Stripe checkout.
+          before proceeding to payment selection.
         </p>
         <Link
           href="/explore"
@@ -142,6 +113,42 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <nav aria-label="Checkout progress" className="mb-5">
+        <ol className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {CHECKOUT_STEPS.map((step, index) => (
+            <li key={step.number} className="flex items-center gap-2 sm:gap-3">
+              <div
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium",
+                  step.status === "active"
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-border bg-surface-subtle text-muted-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-4 items-center justify-center rounded-full font-mono text-[10px] font-semibold",
+                    step.status === "active"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {step.number}
+                </span>
+                <span>{step.label}</span>
+              </div>
+
+              {index < CHECKOUT_STEPS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="hidden h-px w-6 bg-border sm:inline-block"
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+
       <div className="max-w-2xl">
         <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
           Secure Checkout
@@ -150,9 +157,10 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
           Review your order
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Prices are verified directly against MongoDB before redirecting to
-          Stripe Hosted Checkout for{" "}
-          <span className="font-medium text-foreground">{userEmail}</span>.
+          Confirm the items below for{" "}
+          <span className="font-medium text-foreground">{userEmail}</span>. On
+          the next step, you will choose Stripe (USD) or SSLCommerz (BDT) to
+          complete payment.
         </p>
       </div>
 
@@ -242,7 +250,6 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    disabled={isSubmitting}
                     aria-label={`Remove ${item.name} from cart`}
                     onClick={() => removeItem(item.productId)}
                     className="shrink-0 text-muted-foreground hover:text-destructive"
@@ -284,28 +291,28 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
               </div>
             </div>
 
-            <Button
-              type="button"
-              size="lg"
-              disabled={!mounted || visibleItems.length === 0 || isSubmitting}
-              onClick={() => void handleCheckout()}
-              className="h-10 w-full gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2
-                    className="size-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                  Redirecting to Stripe...
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="size-4" aria-hidden="true" />
-                  Proceed to Stripe Payment · {formatPrice(totals.totalAmount)}
-                </>
-              )}
-            </Button>
+            {mounted && visibleItems.length > 0 ? (
+              <Link
+                href="/payment"
+                className={cn(
+                  buttonVariants({ variant: "default", size: "lg" }),
+                  "h-10 w-full gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover",
+                )}
+              >
+                Proceed to Payment
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <Button
+                type="button"
+                size="lg"
+                disabled
+                className="h-10 w-full gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground"
+              >
+                Proceed to Payment
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Button>
+            )}
 
             <div className="space-y-2.5 rounded-lg border border-border bg-surface-subtle/50 p-4 text-xs text-muted-foreground">
               <div className="flex items-start gap-2.5">
@@ -314,8 +321,8 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
                   aria-hidden="true"
                 />
                 <span>
-                  Card details are handled exclusively on Stripe&apos;s
-                  encrypted checkout page.
+                  Choose between Stripe (USD cards) and SSLCommerz (bKash,
+                  Nagad, Rocket &amp; BD cards) on the next step.
                 </span>
               </div>
               <div className="flex items-start gap-2.5">

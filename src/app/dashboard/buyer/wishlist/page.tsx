@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type { MarketplaceProduct } from "@/types";
 import { BuyerWishlistClient } from "./BuyerWishlistClient";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default async function BuyerWishlistPage() {
+  await requireRoleSession("buyer", "/dashboard/buyer/wishlist");
+
   const res = await serverApiFetch<MarketplaceProduct[]>("/buyer/wishlist", {
     requireAuth: true,
   });

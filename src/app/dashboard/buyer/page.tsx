@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { serverApiFetch } from "@/lib/server-api";
 import { getServerSession } from "@/lib/session";
 import type { BuyerOverviewData } from "@/types";
@@ -11,16 +12,25 @@ export const metadata: Metadata = {
 };
 
 export default async function BuyerOverviewPage() {
-  const [session, overviewRes] = await Promise.all([
-    getServerSession(),
-    serverApiFetch<BuyerOverviewData>("/buyer/overview", {
-      requireAuth: true,
-    }),
-  ]);
+  const session = await getServerSession();
+  if (!session) {
+    redirect("/login?callbackUrl=/dashboard/buyer");
+  }
+  if (session.accountStatus === "blocked") {
+    redirect("/unauthorized?reason=blocked");
+  }
+  if (session.role !== "buyer") {
+    redirect("/unauthorized");
+  }
+
+  const overviewRes = await serverApiFetch<BuyerOverviewData>(
+    "/buyer/overview",
+    { requireAuth: true },
+  );
 
   return (
     <BuyerOverviewClient
-      userName={session?.name ?? "Buyer"}
+      userName={session.name}
       initialData={overviewRes.data}
     />
   );

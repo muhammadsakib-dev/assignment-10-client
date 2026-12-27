@@ -1,5 +1,6 @@
 import type {
   AccountStatus,
+  PaymentGateway,
   SellerApplicationInfo,
   SellerProductStatus,
   SellerVerificationInfo,
@@ -155,6 +156,9 @@ export interface AdminOrderRecord {
   totalAmount: number;
   paymentStatus: OrderPaymentStatus;
   orderStatus: OrderLifecycleStatus;
+  paymentGateway?: PaymentGateway;
+  gatewayAmount?: number;
+  gatewayCurrency?: string;
   transactionId?: string;
   paidAt?: string;
   createdAt: string;

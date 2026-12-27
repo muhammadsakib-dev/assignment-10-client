@@ -6,7 +6,7 @@ import { CheckoutClient } from "./CheckoutClient";
 export const metadata: Metadata = {
   title: "Checkout — PixelMart",
   description:
-    "Review your cart items and complete server-verified Stripe payment on PixelMart.",
+    "Review your cart items and proceed to payment selection on PixelMart.",
 };
 
 export default async function CheckoutPage() {

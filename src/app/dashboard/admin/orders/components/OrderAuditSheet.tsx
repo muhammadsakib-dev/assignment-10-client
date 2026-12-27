@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { type AdminOrderRecord, formatPrice } from "@/types";
+import { type AdminOrderRecord, formatCurrency, formatPrice } from "@/types";
 import { formatAdminDate } from "../../admin-utils";
 
 interface OrderAuditSheetProps {
@@ -46,15 +46,21 @@ export function OrderAuditSheet({ order, onClose }: OrderAuditSheetProps) {
                 </div>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Transaction ID</p>
-                <p className="mt-1 truncate font-mono text-xs text-foreground">
-                  {order.transactionId || "—"}
+                <p className="text-xs text-muted-foreground">Payment Gateway</p>
+                <p className="mt-1 text-xs font-medium uppercase text-foreground">
+                  {order.paymentGateway || "stripe"}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Paid At</p>
                 <p className="mt-1 text-xs text-foreground">
                   {formatAdminDate(order.paidAt, true)}
+                </p>
+              </div>
+              <div className="col-span-2">
+                <p className="text-xs text-muted-foreground">Transaction ID</p>
+                <p className="mt-1 break-all font-mono text-xs text-foreground">
+                  {order.transactionId || "—"}
                 </p>
               </div>
             </div>
@@ -64,26 +70,34 @@ export function OrderAuditSheet({ order, onClose }: OrderAuditSheetProps) {
                 Line Items &amp; Commission Split
               </p>
               <div className="space-y-2.5">
-                {order.items.map((item, idx) => (
-                  <div
-                    key={`${item.productName}-${idx}`}
-                    className="rounded-lg border border-border p-3"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-medium text-foreground">
-                        {item.productName}
-                      </p>
-                      <span className="font-medium text-foreground">
-                        {formatPrice(item.grossSale)}
-                      </span>
+                {order.items.map((item) => {
+                  const itemKey =
+                    typeof item.productId === "string"
+                      ? item.productId
+                      : item.productId._id;
+                  return (
+                    <div
+                      key={itemKey}
+                      className="rounded-lg border border-border p-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="font-medium text-foreground">
+                          {item.productName}
+                        </p>
+                        <span className="font-medium text-foreground">
+                          {formatPrice(item.grossSale)}
+                        </span>
+                      </div>
+                      <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                        <span>Qty: {item.quantity}</span>
+                        <span>Fee (10%): {formatPrice(item.commission)}</span>
+                        <span>
+                          Seller (90%): {formatPrice(item.netEarnings)}
+                        </span>
+                      </div>
                     </div>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                      <span>Qty: {item.quantity}</span>
-                      <span>Fee (10%): {formatPrice(item.commission)}</span>
-                      <span>Seller (90%): {formatPrice(item.netEarnings)}</span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -100,6 +114,15 @@ export function OrderAuditSheet({ order, onClose }: OrderAuditSheetProps) {
                 <span>Total Charged</span>
                 <span>{formatPrice(order.totalAmount)}</span>
               </div>
+              {order.gatewayCurrency === "BDT" &&
+                typeof order.gatewayAmount === "number" && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Gateway Charge (BDT)</span>
+                    <span className="font-mono font-medium text-primary">
+                      {formatCurrency(order.gatewayAmount, "BDT")} BDT
+                    </span>
+                  </div>
+                )}
             </div>
           </div>
         ) : null}

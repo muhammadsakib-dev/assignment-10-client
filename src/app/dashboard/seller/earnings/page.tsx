@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { serverApiFetch } from "@/lib/server-api";
+import { requireRoleSession } from "@/lib/session";
 import type { SellerEarningsData } from "@/types";
 import { SellerEarningsClient } from "./SellerEarningsClient";
 
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SellerEarningsPage() {
+  await requireRoleSession("seller", "/dashboard/seller/earnings");
+
   const res = await serverApiFetch<SellerEarningsData>("/seller/earnings", {
     requireAuth: true,
   });

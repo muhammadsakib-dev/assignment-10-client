@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { getServerSession } from "@/lib/session";
 import { AdminDashboardShell } from "./AdminDashboardShell";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboardLayout({
   children,
 }: {

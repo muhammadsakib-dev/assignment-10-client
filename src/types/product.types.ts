@@ -136,6 +136,17 @@ export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
 
+export function formatCurrency(amount: number, currency = "USD"): string {
+  const normalized = currency.trim().toUpperCase();
+  if (normalized === "BDT") {
+    return `৳${amount.toFixed(2)}`;
+  }
+  if (normalized === "USD") {
+    return `$${amount.toFixed(2)}`;
+  }
+  return `${normalized} ${amount.toFixed(2)}`;
+}
+
 export function formatFileSize(size: string | number | undefined): string {
   if (size === undefined || size === null || size === "") {
     return "Digital File";

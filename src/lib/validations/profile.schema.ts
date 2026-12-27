@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidPublicHttpUrl } from "./auth.schema";
 
 export const profileFormSchema = z.object({
   name: z
@@ -10,15 +11,10 @@ export const profileFormSchema = z.object({
     .string()
     .trim()
     .max(500, "Image URL must be at most 500 characters")
-    .refine((val) => {
-      if (!val) return true;
-      try {
-        const parsed = new URL(val);
-        return parsed.protocol === "http:" || parsed.protocol === "https:";
-      } catch {
-        return false;
-      }
-    }, "Please provide a valid http or https image URL"),
+    .refine(
+      (val) => !val || isValidPublicHttpUrl(val),
+      "Please provide a valid public http or https image URL",
+    ),
   phone: z.string().trim().max(30, "Phone number cannot exceed 30 characters"),
   bio: z.string().trim().max(600, "Bio cannot exceed 600 characters"),
 });

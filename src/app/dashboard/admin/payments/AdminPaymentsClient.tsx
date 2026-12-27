@@ -29,7 +29,7 @@ import { apiFetch } from "@/lib/api";
 import {
   type AdminPaymentRecord,
   type ApiPaginationMeta,
-  formatPrice,
+  formatCurrency,
   type OrderPaymentStatus,
 } from "@/types";
 import {
@@ -232,7 +232,7 @@ export function AdminPaymentsClient({
                         {payment.gateway}
                       </TableCell>
                       <TableCell className="font-medium text-foreground">
-                        {formatPrice(payment.amount)}{" "}
+                        {formatCurrency(payment.amount, payment.currency)}{" "}
                         <span className="text-[11px] font-normal text-muted-foreground">
                           {payment.currency}
                         </span>

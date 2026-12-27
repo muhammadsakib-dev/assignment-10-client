@@ -86,6 +86,20 @@ export interface BuyerOrderItem {
   lastDownloadedAt?: string;
 }
 
+export type PaymentGateway = "stripe" | "sslcommerz";
+
+export interface PaymentGatewayStatus {
+  enabled: boolean;
+  mode: "test" | "sandbox" | "live" | "unconfigured";
+  currency: string;
+  usdToBdtRate?: number;
+}
+
+export interface PaymentGatewaysResponse {
+  stripe: PaymentGatewayStatus;
+  sslcommerz: PaymentGatewayStatus;
+}
+
 export interface BuyerOrder {
   _id: string;
   orderNumber: string;
@@ -97,6 +111,9 @@ export interface BuyerOrder {
   totalAmount: number;
   paymentStatus: "pending" | "paid" | "failed" | "cancelled";
   orderStatus: "pending" | "completed" | "cancelled";
+  paymentGateway?: PaymentGateway;
+  gatewayAmount?: number;
+  gatewayCurrency?: string;
   transactionId?: string;
   paidAt?: string;
   createdAt: string;

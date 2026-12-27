@@ -1,18 +1,10 @@
 import { z } from "zod";
+import { isValidPublicHttpUrl } from "./auth.schema";
 
 export const ALLOWED_DIGITAL_FILE_ACCEPT =
   ".zip,.rar,.7z,.pdf,.epub,.fig,.psd,.ai,.sketch,.xd,.pptx,.svg,.png,.jpg,.jpeg,.webp,.json";
 
 export const MAX_DIGITAL_FILE_BYTES = 50 * 1024 * 1024;
-
-function isValidHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 export function parseDelimitedList(raw: string): string[] {
   return raw
@@ -26,7 +18,7 @@ const requiredHttpUrl = z
   .trim()
   .min(1, "URL is required")
   .max(500, "URL must be at most 500 characters")
-  .refine(isValidHttpUrl, "Must be a valid http or https URL");
+  .refine(isValidPublicHttpUrl, "Must be a valid public http or https URL");
 
 export const sellerApplicationSchema = z.object({
   storeName: z
@@ -127,11 +119,11 @@ export const sellerProductSchema = z
         path: ["previewImagesText"],
         message: "At most 10 preview image URLs are allowed",
       });
-    } else if (previewUrls.some((url) => !isValidHttpUrl(url))) {
+    } else if (previewUrls.some((url) => !isValidPublicHttpUrl(url))) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["previewImagesText"],
-        message: "Each preview image must be a valid http or https URL",
+        message: "Each preview image must be a valid public http or https URL",
       });
     }
 

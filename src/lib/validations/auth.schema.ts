@@ -1,9 +1,51 @@
 import { z } from "zod";
 import type { UserRole } from "@/types";
 
-function isValidHttpUrl(value: string): boolean {
+function isPrivateOrLocalHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (
+    lower === "localhost" ||
+    lower.endsWith(".localhost") ||
+    lower.endsWith(".local") ||
+    lower.endsWith(".internal") ||
+    lower === "::1" ||
+    lower === "0:0:0:0:0:0:0:1" ||
+    lower.startsWith("fe80:") ||
+    lower.startsWith("fc") ||
+    lower.startsWith("fd")
+  ) {
+    return true;
+  }
+
+  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(lower);
+  if (ipv4Match) {
+    const a = Number(ipv4Match[1]);
+    const b = Number(ipv4Match[2]);
+    if (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function isValidPublicHttpUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
+    if (parsed.username || parsed.password) {
+      return false;
+    }
+    if (isPrivateOrLocalHost(parsed.hostname)) {
+      return false;
+    }
     return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
@@ -15,7 +57,10 @@ export const safeImageUrlSchema = z
   .trim()
   .min(1, "Profile photo is required (upload a file or paste an image URL)")
   .max(500, "Image URL must be at most 500 characters")
-  .refine(isValidHttpUrl, "Please provide a valid http or https image URL");
+  .refine(
+    isValidPublicHttpUrl,
+    "Please provide a valid public http or https image URL",
+  );
 
 export const strongPasswordSchema = z
   .string()
@@ -70,11 +115,11 @@ export const registerSchema = z
         path: ["portfolioUrl"],
         message: "Portfolio URL is required to sign up as a Seller",
       });
-    } else if (!isValidHttpUrl(data.portfolioUrl)) {
+    } else if (!isValidPublicHttpUrl(data.portfolioUrl)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["portfolioUrl"],
-        message: "Please provide a valid http or https portfolio URL",
+        message: "Please provide a valid public http or https portfolio URL",
       });
     }
 

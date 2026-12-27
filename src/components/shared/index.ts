@@ -4,6 +4,7 @@ export { CartDrawer } from "./CartDrawer";
 export { Footer } from "./Footer";
 export { MarketplaceSearch } from "./MarketplaceSearch";
 export { Navbar } from "./Navbar";
+export { NotFoundView } from "./NotFoundView";
 export { ProductCard } from "./ProductCard";
 export { ProductCardSkeleton } from "./ProductCardSkeleton";
 export { SectionHeading } from "./SectionHeading";

@@ -1,23 +1,79 @@
+import crypto from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getServerEnv } from "@/lib/env";
 
+// Allow up to 60s on Vercel so cold-starting backend hosts do not trigger 504 timeouts
+export const maxDuration = 60;
+
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function isSafeSegment(segment: string): boolean {
+  const lower = segment.toLowerCase();
   return (
     segment.length > 0 &&
     segment !== "." &&
     segment !== ".." &&
     !segment.includes("\\") &&
-    !segment.includes("://")
+    !segment.includes("://") &&
+    !lower.includes("%2e") &&
+    !lower.includes("%2f") &&
+    !lower.includes("%5c")
   );
+}
+
+function extractClientIp(request: NextRequest): string | null {
+  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp && vercelIp.length <= 64) return vercelIp;
+
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && cfIp.length <= 64) return cfIp;
+
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp && realIp.length <= 64) return realIp;
+
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const rightmost = parts[parts.length - 1];
+    if (rightmost && rightmost.length <= 64) return rightmost;
+  }
+
+  return null;
+}
+
+function attachSignedClientIpHeaders(
+  headers: Headers,
+  clientIp: string,
+  secret: string,
+): void {
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const derivedKey = crypto
+    .createHmac("sha256", secret)
+    .update("pixelmart-proxy-ip-v1")
+    .digest();
+  const signature = crypto
+    .createHmac("sha256", derivedKey)
+    .update(`${clientIp}:${timestamp}`)
+    .digest("hex");
+
+  headers.set("x-pixelmart-client-ip", clientIp);
+  headers.set("x-pixelmart-client-ts", timestamp);
+  headers.set("x-pixelmart-client-sig", signature);
 }
 
 function isAllowedOrigin(
   request: NextRequest,
   allowedOrigins: string[],
 ): boolean {
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  if (secFetchSite && secFetchSite !== "same-origin") {
+    return false;
+  }
+
   const origin = request.headers.get("origin");
   if (origin) {
     return allowedOrigins.includes(origin);
@@ -65,9 +121,7 @@ async function proxyToExpress(
   const joinedPath = segments.join("/");
 
   const env = getServerEnv();
-  const allowedOrigins = Array.from(
-    new Set([env.APP_URL, env.BETTER_AUTH_URL]),
-  );
+  const allowedOrigins = [new URL(env.APP_URL).origin];
 
   const hasExplicitBearer = Boolean(
     request.headers.get("authorization")?.startsWith("Bearer "),
@@ -101,6 +155,15 @@ async function proxyToExpress(
     forwardHeaders.set("authorization", `Bearer ${jwtToken}`);
   }
 
+  const clientIp = extractClientIp(request);
+  if (clientIp) {
+    attachSignedClientIpHeaders(
+      forwardHeaders,
+      clientIp,
+      env.BETTER_AUTH_SECRET,
+    );
+  }
+
   const hasBody =
     request.method !== "GET" &&
     request.method !== "HEAD" &&
@@ -129,6 +192,7 @@ async function proxyToExpress(
     const upstream = await fetch(targetUrl, fetchOptions);
 
     const responseHeaders = new Headers();
+    responseHeaders.set("x-content-type-options", "nosniff");
     const upstreamContentType = upstream.headers.get("content-type");
     if (upstreamContentType) {
       responseHeaders.set("content-type", upstreamContentType);

@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import type { AccountStatus, SessionUser, UserRole } from "@/types";
 import { auth } from "./auth";
 
@@ -14,8 +15,9 @@ function parseAccountStatus(value: unknown): AccountStatus {
 }
 
 export async function getServerSession(): Promise<SessionUser | null> {
+  // Keep headers() outside try/catch so Next.js detects dynamic rendering during `next build`
+  const reqHeaders = await headers();
   try {
-    const reqHeaders = await headers();
     const session = await auth.api.getSession({ headers: reqHeaders });
     if (!session?.user) {
       return null;
@@ -36,11 +38,29 @@ export async function getServerSession(): Promise<SessionUser | null> {
 }
 
 export async function getServerJwtToken(): Promise<string | null> {
+  // Keep headers() outside try/catch so Next.js detects dynamic rendering during `next build`
+  const reqHeaders = await headers();
   try {
-    const reqHeaders = await headers();
     const result = await auth.api.getToken({ headers: reqHeaders });
     return result?.token ?? null;
   } catch {
     return null;
   }
+}
+
+export async function requireRoleSession(
+  requiredRole: UserRole,
+  callbackPath: string,
+): Promise<SessionUser> {
+  const session = await getServerSession();
+  if (!session) {
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackPath)}`);
+  }
+  if (session.accountStatus === "blocked") {
+    redirect("/unauthorized?reason=blocked");
+  }
+  if (session.role !== requiredRole) {
+    redirect("/unauthorized");
+  }
+  return session;
 }
