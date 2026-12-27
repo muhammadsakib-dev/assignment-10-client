@@ -10,9 +10,7 @@ const globalForMongo = globalThis as unknown as {
 };
 
 const cache: MongoGlobalCache = globalForMongo.__pixelmartMongo ?? {};
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.__pixelmartMongo = cache;
-}
+globalForMongo.__pixelmartMongo = cache;
 
 export function getMongoClient(): MongoClient {
   if (!cache.client) {

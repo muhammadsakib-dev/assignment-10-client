@@ -36,6 +36,27 @@ const isHttpsOrLocalLoopback = (rawUrl: string): boolean => {
   }
 };
 
+const isPublicHttpsUrl = (rawUrl: string): boolean => {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname !== "localhost" &&
+      parsed.hostname !== "127.0.0.1" &&
+      parsed.hostname !== "::1"
+    );
+  } catch {
+    return false;
+  }
+};
+
+const normalizeApiUrl = (rawUrl: string): string => {
+  const parsed = new URL(rawUrl);
+  const trimmedPath = parsed.pathname.replace(/\/+$/, "");
+  parsed.pathname = trimmedPath === "" ? "/api" : trimmedPath;
+  return parsed.toString().replace(/\/+$/, "");
+};
+
 const rawEnvSchema = z.object({
   APP_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   API_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
@@ -84,31 +105,54 @@ export function getServerEnv(): ServerEnv {
     }
 
     const isProduction = process.env.NODE_ENV === "production";
+    const isVercel = Boolean(process.env.VERCEL);
+    const vercelHost =
+      process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+      process.env.VERCEL_URL?.trim();
+    const fallbackProdAppUrl = vercelHost
+      ? `https://${vercelHost.replace(/^https?:\/\//i, "")}`
+      : DEV_APP_URL;
+
     // Local development always uses localhost URLs so .env stays production-ready
     const resolvedAppUrl = isProduction
-      ? (parsed.data.APP_URL ?? DEV_APP_URL)
+      ? (parsed.data.APP_URL ?? (isVercel ? fallbackProdAppUrl : DEV_APP_URL))
       : DEV_APP_URL;
+
+    if (isProduction && isVercel && !parsed.data.API_URL) {
+      throw new Error(
+        "Invalid client server environment: API_URL is required in Vercel production (e.g. https://your-api.vercel.app/api)",
+      );
+    }
+
     const resolvedApiUrl = isProduction
       ? (parsed.data.API_URL ?? DEV_API_URL)
       : DEV_API_URL;
 
     if (isProduction) {
+      const validateProdUrl = isVercel
+        ? isPublicHttpsUrl
+        : isHttpsOrLocalLoopback;
       for (const [field, value] of [
         ["APP_URL", resolvedAppUrl],
         ["API_URL", resolvedApiUrl],
       ] as const) {
-        if (!isHttpsOrLocalLoopback(value) || isPlaceholder(value)) {
+        if (!validateProdUrl(value) || isPlaceholder(value)) {
           throw new Error(
-            `Invalid client server environment: ${field} must be a valid non-placeholder https:// URL in production`,
+            isVercel
+              ? `Invalid client server environment: ${field} must be a valid public non-placeholder https:// URL on Vercel`
+              : `Invalid client server environment: ${field} must be a valid non-placeholder https:// URL in production`,
           );
         }
       }
     }
 
+    const normalizedAppOrigin = new URL(resolvedAppUrl).origin;
+    const normalizedApiUrl = normalizeApiUrl(resolvedApiUrl);
+
     cachedEnv = {
-      APP_URL: resolvedAppUrl,
-      API_URL: resolvedApiUrl,
-      BETTER_AUTH_URL: resolvedAppUrl,
+      APP_URL: normalizedAppOrigin,
+      API_URL: normalizedApiUrl,
+      BETTER_AUTH_URL: normalizedAppOrigin,
       BETTER_AUTH_SECRET: parsed.data.BETTER_AUTH_SECRET,
       MONGODB_URI: parsed.data.MONGODB_URI,
       GOOGLE_CLIENT_ID: parsed.data.GOOGLE_CLIENT_ID,

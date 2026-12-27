@@ -1,12 +1,18 @@
 import crypto from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { getServerEnv } from "@/lib/env";
 
 // Allow up to 60s on Vercel so cold-starting backend hosts do not trigger 504 timeouts
 export const maxDuration = 60;
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+function hasBetterAuthSessionCookie(request: NextRequest): boolean {
+  return Boolean(
+    request.cookies.get("__Secure-better-auth.session_token")?.value ||
+      request.cookies.get("better-auth.session_token")?.value,
+  );
+}
 
 function isSafeSegment(segment: string): boolean {
   const lower = segment.toLowerCase();
@@ -98,7 +104,13 @@ async function resolveBearerJwt(request: NextRequest): Promise<string | null> {
     }
   }
 
+  // Skip importing Better Auth / MongoDB for unauthenticated public catalog requests
+  if (!hasBetterAuthSessionCookie(request)) {
+    return null;
+  }
+
   try {
+    const { auth } = await import("@/lib/auth");
     const minted = await auth.api.getToken({ headers: request.headers });
     return minted?.token ?? null;
   } catch {

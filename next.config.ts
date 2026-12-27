@@ -10,6 +10,7 @@ const TRUSTED_IMAGE_HOSTS = [
   "i.ibb.co",
   "i.ibb.co.com",
   "images.unsplash.com",
+  "plus.unsplash.com",
   "images.pexels.com",
   "cdn.pixabay.com",
   "avatars.githubusercontent.com",
@@ -18,6 +19,7 @@ const TRUSTED_IMAGE_HOSTS = [
   "cdn.dribbble.com",
   "picsum.photos",
   "fastly.picsum.photos",
+  "placehold.co",
   "*.vercel-storage.com",
 ];
 
