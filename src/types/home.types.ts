@@ -33,9 +33,3 @@ export interface AiRecommendationEntry {
   product: MarketplaceProduct;
   reason: string;
 }
-
-export interface AiRecommendationResponse {
-  query: string;
-  summary: string;
-  recommendations: AiRecommendationEntry[];
-}

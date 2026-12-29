@@ -5,8 +5,4 @@ export {
   toCartItem,
   useCartStore,
 } from "./cart.store";
-export {
-  type ResolvedTheme,
-  type ThemeMode,
-  useThemeStore,
-} from "./theme.store";
+export { useThemeStore } from "./theme.store";
