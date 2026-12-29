@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import { getDashboardPathForRole } from "@/lib/validations";
 import { calculateOrderTotals, toCartItem, useCartStore } from "@/stores";
@@ -334,6 +335,24 @@ export function PaymentClient({
     }
   }
 
+  if (isCartMode && !mounted) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <Skeleton className="h-7 w-60" />
+        <Skeleton className="mt-3 h-4 w-96 max-w-full" />
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <Skeleton className="h-44 w-full rounded-xl" />
+            <Skeleton className="h-44 w-full rounded-xl" />
+          </div>
+          <div className="lg:col-span-5">
+            <Skeleton className="h-80 w-full rounded-xl" />
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   if (isCartMode && mounted && checkoutItems.length === 0) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-14 text-center">
@@ -471,6 +490,7 @@ export function PaymentClient({
             gateway={gateway}
             usdToBdtRate={usdToBdtRate}
             ownedProductIds={ownedProductIds}
+            hasOwnedItemInCart={hasOwnedItemInCart}
             isCartMode={isCartMode}
             backHref={backHref}
             backLabel={backLabel}

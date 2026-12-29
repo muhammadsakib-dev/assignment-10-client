@@ -84,7 +84,7 @@ export function BecomeSellerClient({
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: profile } = useQuery({
+  const { data: queriedProfile } = useQuery({
     queryKey: ["user", "profile"],
     queryFn: async () => {
       const res = await apiFetch<UserProfile>("/users/me");
@@ -94,6 +94,9 @@ export function BecomeSellerClient({
     initialData: initialProfile ?? undefined,
     staleTime: 30_000,
   });
+
+  // Never show cached authenticated profile when rendered for a logged-out guest
+  const profile = initialProfile ? queriedProfile : null;
 
   const app = profile?.sellerApplication;
   const appStatus = app?.status ?? "none";
@@ -143,7 +146,7 @@ export function BecomeSellerClient({
     appStatus === "pending";
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <MotionReveal mode="mount" y={10} className="max-w-2xl">
         <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
           Creator Onboarding
@@ -363,6 +366,6 @@ export function BecomeSellerClient({
           )}
         </div>
       </MotionReveal>
-    </div>
+    </main>
   );
 }

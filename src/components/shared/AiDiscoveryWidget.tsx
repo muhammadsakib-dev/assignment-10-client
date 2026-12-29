@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, RotateCcw, SendHorizontal, Square, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import {
   type FormEvent,
   useCallback,
@@ -16,6 +17,7 @@ import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { AiChatThread } from "./AiChatThread";
 
 export function AiDiscoveryWidget() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [queryInput, setQueryInput] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -91,6 +93,17 @@ export function AiDiscoveryWidget() {
     setValidationError(null);
     inputRef.current?.focus();
   };
+
+  // Keep auth, checkout/payment, and dashboard workspaces uncluttered by the floating widget
+  const hideWidget =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/payment");
+  if (hideWidget) {
+    return null;
+  }
 
   return (
     <>

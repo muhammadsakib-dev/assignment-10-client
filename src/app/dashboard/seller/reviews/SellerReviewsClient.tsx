@@ -82,7 +82,7 @@ export function SellerReviewsClient({
             aria-label="Filter reviews by product"
             value={selectedProductId}
             onChange={(e) => setSelectedProductId(e.target.value)}
-            className="bg-card"
+            className="max-w-full bg-card [&_select]:max-w-full"
           >
             <NativeSelectOption value="">All Products</NativeSelectOption>
             {products.map((prod) => (
@@ -205,9 +205,9 @@ export function SellerReviewsClient({
                 {productObj && (
                   <Link
                     href={`/products/${productObj._id}`}
-                    className="mt-4 inline-flex items-center gap-2.5 rounded-md border border-border bg-surface-subtle/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    className="mt-4 inline-flex max-w-full items-center gap-2.5 rounded-md border border-border bg-surface-subtle/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                   >
-                    <div className="relative aspect-[16/10] w-8 overflow-hidden rounded border border-border bg-muted">
+                    <div className="relative aspect-[16/10] w-8 shrink-0 overflow-hidden rounded border border-border bg-muted">
                       {productObj.thumbnail ? (
                         <Image
                           src={productObj.thumbnail}
@@ -217,10 +217,12 @@ export function SellerReviewsClient({
                           className="object-cover"
                         />
                       ) : (
-                        <ImageOff className="size-3" aria-hidden="true" />
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                          <ImageOff className="size-3" aria-hidden="true" />
+                        </div>
                       )}
                     </div>
-                    <span>{productObj.name}</span>
+                    <span className="truncate">{productObj.name}</span>
                   </Link>
                 )}
               </article>

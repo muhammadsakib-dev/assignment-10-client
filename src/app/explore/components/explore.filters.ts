@@ -51,10 +51,15 @@ function readParam(
   return typeof value === "string" ? value.trim() : "";
 }
 
-function parseNonNegativeNumberString(raw: string): string {
+const MAX_FILTER_PRICE = 100_000;
+
+function parseNonNegativeNumberString(
+  raw: string,
+  maxValue = MAX_FILTER_PRICE,
+): string {
   if (!raw) return "";
   const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 0) return "";
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > maxValue) return "";
   return String(parsed);
 }
 

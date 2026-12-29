@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { motion } from "framer-motion";
 import { LayoutDashboard, LogOut } from "lucide-react";
@@ -12,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { signOut, useSession } from "@/lib/auth-client";
 import { MOTION_SPRING } from "@/lib/motion";
 import { getDashboardPathForRole } from "@/lib/validations";
+import { useCartStore } from "@/stores";
 import { BrandLogo } from "./BrandLogo";
 import { CartDrawer } from "./CartDrawer";
 import { MarketplaceSearch } from "./MarketplaceSearch";
@@ -27,6 +29,7 @@ const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -55,6 +58,8 @@ export function Navbar() {
     setIsLoggingOut(true);
     try {
       await signOut();
+      queryClient.clear();
+      useCartStore.getState().setDrawerOpen(false);
       setMobileOpen(false);
       toast.success("Signed out successfully");
       router.push("/");

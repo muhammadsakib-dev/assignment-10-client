@@ -9,6 +9,7 @@ export type SellerProductStatus =
 export interface SellerProductRecord extends MarketplaceProduct {
   status: SellerProductStatus;
   rejectionReason?: string;
+  hasDeliverableFile?: boolean;
 }
 
 export interface SellerOverviewStats {

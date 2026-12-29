@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { motion } from "framer-motion";
 import { ArrowUpRight, LogOut, Menu, User } from "lucide-react";
@@ -8,7 +9,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, type ReactNode, useState } from "react";
 import { toast } from "sonner";
-import { BrandLogo, ThemeToggle } from "@/components/shared";
+import { BrandLogo, CartDrawer, ThemeToggle } from "@/components/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/sheet";
 import { signOut } from "@/lib/auth-client";
 import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from "@/lib/motion";
+import { useCartStore } from "@/stores";
 import type { SessionUser } from "@/types";
 
 export interface DashboardNavItem {
@@ -50,6 +52,7 @@ function SidebarBody({
   pathname,
   indicatorLayoutId,
   isSigningOut,
+  inDrawer = false,
   onNavigate,
   onSignOut,
 }: {
@@ -60,12 +63,18 @@ function SidebarBody({
   pathname: string;
   indicatorLayoutId?: string;
   isSigningOut: boolean;
+  inDrawer?: boolean;
   onNavigate?: () => void;
   onSignOut: () => void;
 }) {
   return (
     <div className="flex h-full flex-col bg-card">
-      <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-5">
+      <div
+        className={cn(
+          "flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-5",
+          inDrawer && "pr-12",
+        )}
+      >
         <BrandLogo />
         <span className="rounded-sm border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
           {roleLabel}
@@ -170,6 +179,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -180,6 +190,8 @@ export function DashboardShell({
     setIsSigningOut(true);
     try {
       await signOut();
+      queryClient.clear();
+      useCartStore.getState().setDrawerOpen(false);
       setMobileOpen(false);
       toast.success("Signed out successfully");
       router.push("/");
@@ -209,7 +221,7 @@ export function DashboardShell({
 
       {/* Mobile / Tablet Navigation Drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" showCloseButton={false} className="w-72 p-0">
+        <SheetContent side="left" className="w-72 p-0">
           <SheetHeader className="sr-only">
             <SheetTitle>{roleLabel} Navigation</SheetTitle>
           </SheetHeader>
@@ -220,6 +232,7 @@ export function DashboardShell({
             navItems={navItems}
             pathname={pathname}
             isSigningOut={isSigningOut}
+            inDrawer
             onNavigate={() => setMobileOpen(false)}
             onSignOut={() => void handleSignOut()}
           />
@@ -247,6 +260,8 @@ export function DashboardShell({
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            {roleLabel === "Buyer" && <CartDrawer />}
+
             <Link
               href="/"
               className={cn(

@@ -55,15 +55,15 @@ export function SellerApplicationsSection({
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-heading text-base font-semibold text-foreground">
+                    <div className="min-w-0">
+                      <h3 className="break-words font-heading text-base font-semibold text-foreground">
                         {label}
                       </h3>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="break-words text-xs text-muted-foreground">
                         Applicant: {applicant.name} ({applicant.email})
                       </p>
                     </div>
-                    <StatusBadge status={app.status} />
+                    <StatusBadge status={app.status} className="shrink-0" />
                   </div>
 
                   {app.storeDescription ? (
@@ -112,7 +112,7 @@ export function SellerApplicationsSection({
                       size="sm"
                       disabled={isSubmitting}
                       onClick={() => onReject(applicant._id, label)}
-                      className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive-subtle"
+                      className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive-subtle hover:text-destructive dark:border-destructive/40 dark:hover:bg-destructive-subtle"
                     >
                       <XCircle className="size-3.5" aria-hidden="true" />
                       Reject

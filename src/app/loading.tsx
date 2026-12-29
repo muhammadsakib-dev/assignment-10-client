@@ -14,7 +14,7 @@ export default function Loading() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-border/60"
       >
-        <div className="animate-studio-progress h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent" />
+        <div className="animate-studio-progress h-full w-1/2 rounded-full bg-linear-to-r from-transparent via-primary to-transparent" />
       </div>
 
       {/* Architectural Grid + Soft Evergreen Studio Glow */}

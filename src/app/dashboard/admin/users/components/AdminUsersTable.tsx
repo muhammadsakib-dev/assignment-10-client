@@ -173,7 +173,7 @@ export function AdminUsersTable({
                           className={cn(
                             "h-8 gap-1 px-2.5 text-xs",
                             user.accountStatus === "active"
-                              ? "border-destructive/30 text-destructive hover:bg-destructive-subtle"
+                              ? "border-destructive/30 text-destructive hover:bg-destructive-subtle hover:text-destructive dark:border-destructive/40 dark:hover:bg-destructive-subtle"
                               : "",
                           )}
                         >

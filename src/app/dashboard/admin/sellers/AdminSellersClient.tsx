@@ -197,32 +197,32 @@ export function AdminSellersClient({
             </p>
           </div>
 
-          <div className="inline-flex rounded-lg border border-border bg-surface-subtle p-1">
+          <div className="grid w-full grid-cols-2 rounded-lg border border-border bg-surface-subtle p-1 sm:inline-flex sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveSection("applications")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                 activeSection === "applications"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Store className="size-3.5" aria-hidden="true" />
-              Seller Applications
+              <Store className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Seller Applications</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveSection("verifications")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                 activeSection === "verifications"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <BadgeCheck className="size-3.5" aria-hidden="true" />
-              Creator Verifications
+              <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Creator Verifications</span>
             </button>
           </div>
         </div>

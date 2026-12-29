@@ -100,6 +100,7 @@ export function AdminProductsTable({
                 const categoryName = getCategoryRefName(product.categoryId);
                 const hasDiscount =
                   typeof product.discountPrice === "number" &&
+                  product.discountPrice > 0 &&
                   product.discountPrice < product.regularPrice;
                 const effectivePrice = hasDiscount
                   ? (product.discountPrice ?? product.regularPrice)
@@ -107,7 +108,7 @@ export function AdminProductsTable({
 
                 return (
                   <TableRow key={product._id}>
-                    <TableCell className="min-w-60">
+                    <TableCell className="min-w-60 max-w-72">
                       <div className="flex items-start gap-3">
                         <div className="relative aspect-[16/10] w-14 shrink-0 overflow-hidden rounded border border-border bg-muted">
                           {product.thumbnail ? (
@@ -217,7 +218,7 @@ export function AdminProductsTable({
                             size="sm"
                             disabled={isStatusPending}
                             onClick={() => onReject(product)}
-                            className="h-8 gap-1 border-destructive/30 px-2 text-xs text-destructive hover:bg-destructive-subtle"
+                            className="h-8 gap-1 border-destructive/30 px-2 text-xs text-destructive hover:bg-destructive-subtle hover:text-destructive dark:border-destructive/40 dark:hover:bg-destructive-subtle"
                           >
                             <XCircle className="size-3.5" aria-hidden="true" />
                             Reject

@@ -25,7 +25,7 @@ export function OrderAuditSheet({ order, onClose }: OrderAuditSheetProps) {
       }}
     >
       <SheetContent className="overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
+        <SheetHeader className="pr-12">
           <SheetTitle>Order {order?.orderNumber}</SheetTitle>
           <SheetDescription>{order?.buyerEmail}</SheetDescription>
         </SheetHeader>
@@ -88,7 +88,7 @@ export function OrderAuditSheet({ order, onClose }: OrderAuditSheetProps) {
                           {formatPrice(item.grossSale)}
                         </span>
                       </div>
-                      <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span>Qty: {item.quantity}</span>
                         <span>Fee (10%): {formatPrice(item.commission)}</span>
                         <span>

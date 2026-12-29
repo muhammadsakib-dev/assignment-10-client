@@ -24,6 +24,8 @@ const FAILURE_REASON_MESSAGES: Readonly<Record<string, string>> = {
     "We could not match this payment callback to an active order. Please return to the payment page to start a new checkout.",
 };
 
+const ORDER_NUMBER_REGEX = /^PM-\d{8}-[A-F0-9]{6}$/;
+
 function getGatewayLabel(gateway?: string): string | null {
   if (gateway === "sslcommerz") return "SSLCommerz";
   if (gateway === "stripe") return "Stripe";
@@ -34,8 +36,9 @@ export default async function PaymentFailedPage({
   searchParams,
 }: PaymentFailedPageProps) {
   const resolved = await searchParams;
-  const orderNumber =
+  const rawOrder =
     typeof resolved.order === "string" ? resolved.order.trim() : "";
+  const orderNumber = ORDER_NUMBER_REGEX.test(rawOrder) ? rawOrder : "";
   const gatewayLabel = getGatewayLabel(
     typeof resolved.gateway === "string" ? resolved.gateway.trim() : undefined,
   );

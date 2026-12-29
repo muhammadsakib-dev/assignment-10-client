@@ -56,15 +56,18 @@ export function SellerVerificationsSection({
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-heading text-base font-semibold text-foreground">
+                    <div className="min-w-0">
+                      <h3 className="break-words font-heading text-base font-semibold text-foreground">
                         {storeTitle}
                       </h3>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="break-words text-xs text-muted-foreground">
                         Creator: {seller.name} ({seller.email})
                       </p>
                     </div>
-                    <StatusBadge status={verification.status} />
+                    <StatusBadge
+                      status={verification.status}
+                      className="shrink-0"
+                    />
                   </div>
 
                   {verification.notes ? (
@@ -115,7 +118,7 @@ export function SellerVerificationsSection({
                       size="sm"
                       disabled={isSubmitting}
                       onClick={() => onReject(seller._id, storeTitle)}
-                      className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive-subtle"
+                      className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive-subtle hover:text-destructive dark:border-destructive/40 dark:hover:bg-destructive-subtle"
                     >
                       <XCircle className="size-3.5" aria-hidden="true" />
                       Reject

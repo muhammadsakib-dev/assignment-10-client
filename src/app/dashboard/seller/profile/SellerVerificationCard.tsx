@@ -130,13 +130,15 @@ export function SellerVerificationCard({
             className="mt-0.5 size-5 shrink-0 text-warning"
             aria-hidden="true"
           />
-          <div>
+          <div className="min-w-0">
             <p className="font-heading font-semibold text-foreground">
               Verification Request Pending
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               An administrator is reviewing your submitted verification link:{" "}
-              <span className="font-mono">{verification?.documentUrl}</span>
+              <span className="break-all font-mono">
+                {verification?.documentUrl}
+              </span>
             </p>
           </div>
         </div>

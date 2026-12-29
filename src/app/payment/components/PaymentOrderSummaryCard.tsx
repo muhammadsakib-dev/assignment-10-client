@@ -22,6 +22,7 @@ interface PaymentOrderSummaryCardProps {
   gateway: PaymentGateway;
   usdToBdtRate: number;
   ownedProductIds: Set<string>;
+  hasOwnedItemInCart?: boolean;
   isCartMode: boolean;
   backHref: string;
   backLabel: string;
@@ -39,6 +40,7 @@ export function PaymentOrderSummaryCard({
   gateway,
   usdToBdtRate,
   ownedProductIds,
+  hasOwnedItemInCart = false,
   isCartMode,
   backHref,
   backLabel,
@@ -80,7 +82,7 @@ export function PaymentOrderSummaryCard({
         {items.map((item) => {
           const hasDiscount =
             typeof item.discountPrice === "number" &&
-            item.discountPrice >= 0 &&
+            item.discountPrice > 0 &&
             item.discountPrice < item.regularPrice;
           const effectivePrice = hasDiscount
             ? (item.discountPrice as number)
@@ -130,7 +132,7 @@ export function PaymentOrderSummaryCard({
                     </span>
                   )}
                   {isOwned && (
-                    <span className="rounded bg-warning-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-warning">
+                    <span className="rounded bg-warning-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-warning-foreground">
                       Already Purchased
                     </span>
                   )}
@@ -183,6 +185,23 @@ export function PaymentOrderSummaryCard({
           </div>
         )}
       </div>
+
+      {/* Owned Item Warning */}
+      {hasOwnedItemInCart && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-subtle p-3.5 text-xs text-foreground"
+        >
+          <AlertTriangle
+            className="mt-0.5 size-4 shrink-0 text-warning-foreground"
+            aria-hidden="true"
+          />
+          <p className="leading-relaxed">
+            Remove items marked <strong>Already Purchased</strong> from your
+            cart above to continue with checkout.
+          </p>
+        </div>
+      )}
 
       {/* Inline Submit Error */}
       {submitError && (

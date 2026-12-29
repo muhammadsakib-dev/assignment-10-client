@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardPathForRole } from "@/lib/validations";
 import { calculateOrderTotals, useCartStore } from "@/stores";
 import { formatPrice, type UserRole } from "@/types";
@@ -80,10 +81,28 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
     );
   }
 
-  const visibleItems = mounted ? items : [];
+  if (!mounted) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="mt-3 h-4 w-80 max-w-full" />
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-7">
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+          </div>
+          <div className="lg:col-span-5">
+            <Skeleton className="h-72 w-full rounded-xl" />
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const visibleItems = items;
   const totals = calculateOrderTotals(visibleItems);
 
-  if (mounted && visibleItems.length === 0) {
+  if (visibleItems.length === 0) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-14 text-center">
         <div className="flex size-12 items-center justify-center rounded-full border border-border bg-surface-subtle text-muted-foreground">
@@ -189,7 +208,7 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
             {visibleItems.map((item) => {
               const hasDiscount =
                 typeof item.discountPrice === "number" &&
-                item.discountPrice >= 0 &&
+                item.discountPrice > 0 &&
                 item.discountPrice < item.regularPrice;
               const effectivePrice = hasDiscount
                 ? (item.discountPrice as number)

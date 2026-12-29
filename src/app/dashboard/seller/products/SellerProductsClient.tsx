@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -75,6 +75,12 @@ export function SellerProductsClient({
 
   const products = result?.data ?? [];
   const meta = result?.meta ?? initialMeta;
+
+  useEffect(() => {
+    if (!isFetching && meta.totalPages >= 1 && page > meta.totalPages) {
+      setPage(meta.totalPages);
+    }
+  }, [isFetching, meta.totalPages, page]);
 
   const deleteMutation = useMutation({
     mutationFn: (productId: string) =>

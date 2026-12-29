@@ -56,10 +56,12 @@ export function ExploreFilterPanel({
     const maxNum = cleanMax ? Number(cleanMax) : undefined;
 
     if (
-      (minNum !== undefined && (!Number.isFinite(minNum) || minNum < 0)) ||
-      (maxNum !== undefined && (!Number.isFinite(maxNum) || maxNum < 0))
+      (minNum !== undefined &&
+        (!Number.isFinite(minNum) || minNum < 0 || minNum > 100_000)) ||
+      (maxNum !== undefined &&
+        (!Number.isFinite(maxNum) || maxNum < 0 || maxNum > 100_000))
     ) {
-      setPriceError("Enter valid non-negative amounts.");
+      setPriceError("Enter valid amounts between $0 and $100,000.");
       return;
     }
 
@@ -161,6 +163,7 @@ export function ExploreFilterPanel({
           <Input
             type="number"
             min={0}
+            max={100000}
             inputMode="decimal"
             placeholder="Min $"
             aria-label="Minimum price"
@@ -177,6 +180,7 @@ export function ExploreFilterPanel({
           <Input
             type="number"
             min={0}
+            max={100000}
             inputMode="decimal"
             placeholder="Max $"
             aria-label="Maximum price"

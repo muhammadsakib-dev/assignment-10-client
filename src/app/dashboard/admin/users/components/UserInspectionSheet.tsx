@@ -92,7 +92,7 @@ export function UserInspectionSheet({
         }}
       >
         <SheetContent className="overflow-y-auto sm:max-w-md">
-          <SheetHeader>
+          <SheetHeader className="pr-12">
             <SheetTitle>{inspectUser?.name ?? "User Account"}</SheetTitle>
             <SheetDescription>{inspectUser?.email}</SheetDescription>
           </SheetHeader>

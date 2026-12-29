@@ -2,7 +2,7 @@
 
 import { FileArchive, Upload, X } from "lucide-react";
 import type { ChangeEvent, RefObject } from "react";
-import type { UseFormRegister } from "react-hook-form";
+import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ interface DigitalFileDropzoneProps {
   fileInputRef: RefObject<HTMLInputElement | null>;
   selectedFile: File | null;
   fileError: string | null;
+  errors: FieldErrors<SellerProductFormValues>;
   disabled: boolean;
   register: UseFormRegister<SellerProductFormValues>;
   onFilePick: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -26,6 +27,7 @@ export function DigitalFileDropzone({
   fileInputRef,
   selectedFile,
   fileError,
+  errors,
   disabled,
   register,
   onFilePick,
@@ -44,7 +46,7 @@ export function DigitalFileDropzone({
           accept={ALLOWED_DIGITAL_FILE_ACCEPT}
           disabled={disabled}
           onChange={onFilePick}
-          className="sr-only"
+          className="peer sr-only"
         />
 
         {selectedFile ? (
@@ -76,7 +78,7 @@ export function DigitalFileDropzone({
         ) : (
           <label
             htmlFor="prod-file-upload"
-            className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-input bg-surface-subtle/40 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-muted"
+            className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-input bg-surface-subtle/40 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-muted peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
           >
             <Upload className="size-5 text-primary" aria-hidden="true" />
             <span className="text-sm font-medium text-foreground">
@@ -97,9 +99,15 @@ export function DigitalFileDropzone({
             id="prod-filetype"
             placeholder="Auto-detected (e.g. ZIP, PDF)"
             disabled={disabled}
+            aria-invalid={Boolean(errors.fileType)}
             className="h-10 bg-card font-mono uppercase"
             {...register("fileType")}
           />
+          {errors.fileType && (
+            <p className="text-xs text-destructive">
+              {errors.fileType.message}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
@@ -108,9 +116,15 @@ export function DigitalFileDropzone({
             id="prod-filesize"
             placeholder="Auto-detected (e.g. 24.5 MB)"
             disabled={disabled}
+            aria-invalid={Boolean(errors.fileSize)}
             className="h-10 bg-card font-mono"
             {...register("fileSize")}
           />
+          {errors.fileSize && (
+            <p className="text-xs text-destructive">
+              {errors.fileSize.message}
+            </p>
+          )}
         </div>
       </div>
     </div>

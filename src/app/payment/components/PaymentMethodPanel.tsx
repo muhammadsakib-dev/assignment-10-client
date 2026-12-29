@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
@@ -51,6 +52,9 @@ export function PaymentMethodPanel({
   totalUsd,
   disabled = false,
 }: PaymentMethodPanelProps) {
+  const radioButtonRefs = useRef<
+    Partial<Record<PaymentGateway, HTMLButtonElement | null>>
+  >({});
   const usdToBdtRate = gateways?.sslcommerz.usdToBdtRate ?? 120;
   const estimatedBdt = Math.round(totalUsd * usdToBdtRate * 100) / 100;
 
@@ -117,7 +121,10 @@ export function PaymentMethodPanel({
     gateways && !stripeEnabled && !sslcommerzEnabled,
   );
   const belowSslMin =
-    value === "sslcommerz" && sslcommerzEnabled && estimatedBdt < 10;
+    totalUsd > 0 &&
+    value === "sslcommerz" &&
+    sslcommerzEnabled &&
+    estimatedBdt < 10;
 
   const options: Array<{
     id: PaymentGateway;
@@ -199,18 +206,54 @@ export function PaymentMethodPanel({
           const selected = value === opt.id && opt.enabled;
           const badge = getBadgeLabel(opt.enabled, opt.mode);
           const isOptionDisabled = disabled || !opt.enabled;
+          const enabledOptions = options.filter((item) => item.enabled);
+          const isFocusable =
+            selected ||
+            (!options.some((item) => value === item.id && item.enabled) &&
+              enabledOptions[0]?.id === opt.id);
 
           return (
             <motion.button
               key={opt.id}
+              ref={(el) => {
+                radioButtonRefs.current[opt.id] = el;
+              }}
               type="button"
               role="radio"
               aria-checked={selected}
+              tabIndex={isOptionDisabled ? -1 : isFocusable ? 0 : -1}
               disabled={isOptionDisabled}
               whileHover={isOptionDisabled ? undefined : { y: -1 }}
               whileTap={isOptionDisabled ? undefined : { scale: 0.995 }}
               transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
               onClick={() => onChange(opt.id)}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "ArrowDown" ||
+                  event.key === "ArrowRight" ||
+                  event.key === "ArrowUp" ||
+                  event.key === "ArrowLeft"
+                ) {
+                  event.preventDefault();
+                  if (enabledOptions.length <= 1) return;
+                  const idx = enabledOptions.findIndex(
+                    (item) => item.id === opt.id,
+                  );
+                  const step =
+                    event.key === "ArrowDown" || event.key === "ArrowRight"
+                      ? 1
+                      : -1;
+                  const next =
+                    enabledOptions[
+                      (idx + step + enabledOptions.length) %
+                        enabledOptions.length
+                    ];
+                  if (next) {
+                    onChange(next.id);
+                    radioButtonRefs.current[next.id]?.focus();
+                  }
+                }
+              }}
               className={cn(
                 "flex w-full items-start gap-4 rounded-xl border p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
                 selected

@@ -5,6 +5,7 @@ export {
   loginSchema,
   type RegisterFormValues,
   registerSchema,
+  resolvePostLoginPath,
   safeImageUrlSchema,
   strongPasswordSchema,
 } from "./auth.schema";

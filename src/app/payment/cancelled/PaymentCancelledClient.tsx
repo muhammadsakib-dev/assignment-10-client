@@ -36,7 +36,10 @@ export function PaymentCancelledClient({
   const syncedOrderRef = useRef<string | null>(null);
 
   const gatewayLabel = getGatewayLabel(gateway);
-  const shouldSync = canSyncCancel && ORDER_NUMBER_REGEX.test(orderNumber);
+  const validOrderNumber = ORDER_NUMBER_REGEX.test(orderNumber)
+    ? orderNumber
+    : "";
+  const shouldSync = canSyncCancel && Boolean(validOrderNumber);
 
   const cancelMutation = useMutation({
     mutationFn: async (targetOrderNumber: string) => {
@@ -110,8 +113,8 @@ export function PaymentCancelledClient({
         Checkout cancelled
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {orderNumber
-          ? `Checkout for order ${orderNumber} on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`
+        {validOrderNumber
+          ? `Checkout for order ${validOrderNumber} on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`
           : `Your checkout session on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`}
       </p>
 

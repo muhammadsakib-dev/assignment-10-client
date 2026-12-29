@@ -109,19 +109,19 @@ export function SellerApplicationStatusCard({
           </dd>
         </div>
         {application?.portfolioUrl && (
-          <div>
+          <div className="min-w-0">
             <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               Portfolio
             </dt>
-            <dd className="mt-1 truncate">
+            <dd className="mt-1 min-w-0">
               <a
                 href={application.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-primary hover:underline"
+                className="inline-flex max-w-full items-center gap-1 text-primary hover:underline"
               >
-                <Globe className="size-3.5" aria-hidden="true" />
-                <span>{application.portfolioUrl}</span>
+                <Globe className="size-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{application.portfolioUrl}</span>
               </a>
             </dd>
           </div>

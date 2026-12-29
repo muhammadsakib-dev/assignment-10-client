@@ -82,7 +82,7 @@ export function PaymentSuccessClient({
 
   if (!verificationKey) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-12 text-center">
+      <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-12 text-center">
         <div className="flex size-12 items-center justify-center rounded-full border border-border bg-warning-subtle text-warning">
           <AlertTriangle className="size-5" aria-hidden="true" />
         </div>
@@ -111,7 +111,7 @@ export function PaymentSuccessClient({
             Explore Catalog
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -120,7 +120,7 @@ export function PaymentSuccessClient({
     (!verifyMutation.data && !verifyMutation.isError)
   ) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 py-12 text-center">
+      <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 py-12 text-center">
         <div className="flex size-12 items-center justify-center rounded-full border border-border bg-surface-subtle text-primary">
           <Loader2 className="size-5 animate-spin" aria-hidden="true" />
         </div>
@@ -132,7 +132,7 @@ export function PaymentSuccessClient({
         <p className="mt-2 text-sm text-muted-foreground">
           Confirming your order amount and unlocking private digital downloads.
         </p>
-      </div>
+      </main>
     );
   }
 
@@ -143,7 +143,7 @@ export function PaymentSuccessClient({
         : "We could not verify your payment right now.";
 
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-12 text-center">
+      <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-12 text-center">
         <div className="flex size-12 items-center justify-center rounded-full border border-border bg-destructive-subtle text-destructive">
           <AlertTriangle className="size-5" aria-hidden="true" />
         </div>
@@ -169,7 +169,7 @@ export function PaymentSuccessClient({
             View My Purchases
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -178,7 +178,7 @@ export function PaymentSuccessClient({
     order.gatewayCurrency === "BDT" && typeof order.gatewayAmount === "number";
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
         <div className="flex items-start gap-3.5 border-b border-border pb-6">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-subtle text-success">
@@ -266,6 +266,6 @@ export function PaymentSuccessClient({
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

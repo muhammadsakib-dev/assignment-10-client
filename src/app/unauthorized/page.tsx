@@ -28,7 +28,7 @@ export default async function UnauthorizedPage({
     : "/login";
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-4 py-16 text-center">
+    <main className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-4 py-16 text-center">
       <div className="flex size-12 items-center justify-center rounded-full border border-border bg-destructive-subtle text-destructive">
         <ShieldAlert className="size-5" aria-hidden="true" />
       </div>
@@ -68,6 +68,6 @@ export default async function UnauthorizedPage({
           Back to Marketplace
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Check, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -22,20 +23,22 @@ import { Separator } from "@/components/ui/separator";
 import { ApiClientError, apiFetch } from "@/lib/api";
 import { signUp, useSession } from "@/lib/auth-client";
 import {
-  getDashboardPathForRole,
   getSafeCallbackUrl,
   type RegisterFormValues,
   registerSchema,
+  resolvePostLoginPath,
 } from "@/lib/validations";
 
 export function RegisterClient() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const initialSellerMode = searchParams.get("seller") === "1";
   const { data: session } = useSession();
   const isSubmittingRef = useRef(false);
+  const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
   const {
     register,
@@ -74,7 +77,7 @@ export function RegisterClient() {
     if (!userRecord || userRecord.accountStatus === "blocked") {
       return;
     }
-    const target = safeCallbackUrl ?? getDashboardPathForRole(userRecord.role);
+    const target = resolvePostLoginPath(userRecord.role, safeCallbackUrl);
     router.replace(target);
   }, [session, safeCallbackUrl, router]);
 
@@ -95,6 +98,8 @@ export function RegisterClient() {
         );
         return;
       }
+
+      queryClient.clear();
 
       if (values.becomeSeller) {
         try {
@@ -122,7 +127,7 @@ export function RegisterClient() {
       }
 
       toast.success("Account created successfully! Welcome to PixelMart.");
-      router.push(safeCallbackUrl ?? "/dashboard/buyer");
+      router.push(resolvePostLoginPath("buyer", safeCallbackUrl));
       router.refresh();
     } catch {
       isSubmittingRef.current = false;
@@ -230,6 +235,7 @@ export function RegisterClient() {
                 shouldDirty: true,
               })
             }
+            onUploadingChange={setIsAvatarUploading}
             error={errors.image?.message}
             disabled={isSubmitting}
           />
@@ -279,7 +285,7 @@ export function RegisterClient() {
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isAvatarUploading}
             className="h-9 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
           >
             {isSubmitting ? (

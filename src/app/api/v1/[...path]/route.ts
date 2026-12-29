@@ -15,17 +15,16 @@ function hasBetterAuthSessionCookie(request: NextRequest): boolean {
   );
 }
 
+const SAFE_SEGMENT_PATTERN = /^[a-zA-Z0-9._-]+$/;
+
 function isSafeSegment(segment: string): boolean {
-  const lower = segment.toLowerCase();
   return (
     segment.length > 0 &&
+    segment.length <= 128 &&
     segment !== "." &&
     segment !== ".." &&
-    !segment.includes("\\") &&
-    !segment.includes("://") &&
-    !lower.includes("%2e") &&
-    !lower.includes("%2f") &&
-    !lower.includes("%5c")
+    !segment.includes("..") &&
+    SAFE_SEGMENT_PATTERN.test(segment)
   );
 }
 
@@ -131,10 +130,29 @@ async function proxyToExpress(
     );
   }
 
-  const joinedPath = segments.join("/");
+  const encodedPath = segments.map(encodeURIComponent).join("/");
+  const env = getServerEnv();
+  const baseUrl = env.API_URL.replace(/\/+$/, "");
+  const baseParsed = new URL(`${baseUrl}/`);
+  const resolvedTarget = new URL(encodedPath, baseParsed);
+  const basePathname = baseParsed.pathname.replace(/\/+$/, "");
+
   if (
-    joinedPath === "payments/stripe/webhook" ||
-    joinedPath.startsWith("payments/sslcommerz/")
+    resolvedTarget.origin !== baseParsed.origin ||
+    !resolvedTarget.pathname.startsWith(`${basePathname}/`)
+  ) {
+    return NextResponse.json(
+      { success: false, message: "Invalid API path" },
+      { status: 400 },
+    );
+  }
+
+  const relativeLowerPath = resolvedTarget.pathname
+    .slice(basePathname.length + 1)
+    .toLowerCase();
+  if (
+    relativeLowerPath === "payments/stripe/webhook" ||
+    relativeLowerPath.startsWith("payments/sslcommerz/")
   ) {
     return NextResponse.json(
       { success: false, message: "Gateway callback route cannot be proxied" },
@@ -142,7 +160,6 @@ async function proxyToExpress(
     );
   }
 
-  const env = getServerEnv();
   const allowedOrigins = [new URL(env.APP_URL).origin];
 
   const rawAuthHeader = request.headers.get("authorization");
@@ -161,8 +178,8 @@ async function proxyToExpress(
     );
   }
 
-  const baseUrl = env.API_URL.replace(/\/+$/, "");
-  const targetUrl = `${baseUrl}/${joinedPath}${request.nextUrl.search}`;
+  resolvedTarget.search = request.nextUrl.search;
+  const targetUrl = resolvedTarget.toString();
 
   const forwardHeaders = new Headers();
   const contentType = request.headers.get("content-type");

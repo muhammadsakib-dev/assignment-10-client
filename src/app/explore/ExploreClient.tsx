@@ -3,7 +3,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { motion } from "framer-motion";
-import { Loader2, SearchX, SlidersHorizontal } from "lucide-react";
+import {
+  AlertTriangle,
+  Loader2,
+  RotateCcw,
+  SearchX,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -72,17 +78,18 @@ export function ExploreClient({
   const initialApiQuery = buildApiQueryString(initialFilters);
   const apiQuery = buildApiQueryString(filters);
 
-  const { data, isLoading, isFetching, isPlaceholderData } = useQuery({
-    queryKey: ["explore", "products", apiQuery],
-    queryFn: async () =>
-      apiFetch<MarketplaceProduct[]>(`/products?${apiQuery}`),
-    initialData:
-      apiQuery === initialApiQuery
-        ? { data: initialProducts, meta: initialMeta }
-        : undefined,
-    placeholderData: keepPreviousData,
-    staleTime: 30_000,
-  });
+  const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+    useQuery({
+      queryKey: ["explore", "products", apiQuery],
+      queryFn: async () =>
+        apiFetch<MarketplaceProduct[]>(`/products?${apiQuery}`),
+      initialData:
+        apiQuery === initialApiQuery
+          ? { data: initialProducts, meta: initialMeta }
+          : undefined,
+      placeholderData: keepPreviousData,
+      staleTime: 30_000,
+    });
 
   const products = data?.data ?? [];
   const meta = data?.meta ?? FALLBACK_META;
@@ -110,7 +117,7 @@ export function ExploreClient({
   };
 
   return (
-    <div>
+    <main>
       {/* Editorial Catalog Header Band */}
       <section className="relative z-20 border-b border-border bg-surface-subtle/40">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -262,6 +269,33 @@ export function ExploreClient({
               onResetAll={resetAllFilters}
             />
 
+            {isError && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive-subtle px-4 py-3 text-xs text-foreground"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertTriangle
+                    className="size-4 shrink-0 text-destructive"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Unable to load products right now. Please try again.
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void refetch()}
+                  className="h-8 gap-1.5 bg-card text-xs"
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  Retry
+                </Button>
+              </div>
+            )}
+
             {/* Product Grid (6 items per page) */}
             {isLoading && products.length === 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -323,6 +357,6 @@ export function ExploreClient({
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

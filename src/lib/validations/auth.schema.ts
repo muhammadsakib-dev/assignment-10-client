@@ -12,9 +12,8 @@ function isPrivateOrLocalHost(hostname: string): boolean {
     lower === "::1" ||
     lower === "0:0:0:0:0:0:0:1" ||
     lower.startsWith("::ffff:") ||
-    lower.startsWith("fe80:") ||
-    lower.startsWith("fc") ||
-    lower.startsWith("fd")
+    /^fe[89ab][0-9a-f]:/.test(lower) ||
+    /^f[cd][0-9a-f]{2}:/.test(lower)
   ) {
     return true;
   }
@@ -171,4 +170,22 @@ export function getDashboardPathForRole(role: unknown): string {
   const normalized: UserRole =
     role === "admin" || role === "seller" ? role : "buyer";
   return `/dashboard/${normalized}`;
+}
+
+export function resolvePostLoginPath(
+  role: unknown,
+  safeCallbackUrl: string | null,
+): string {
+  const roleHome = getDashboardPathForRole(role);
+  if (!safeCallbackUrl) {
+    return roleHome;
+  }
+  if (
+    safeCallbackUrl === "/dashboard" ||
+    !safeCallbackUrl.startsWith("/dashboard") ||
+    safeCallbackUrl.startsWith(roleHome)
+  ) {
+    return safeCallbackUrl;
+  }
+  return roleHome;
 }

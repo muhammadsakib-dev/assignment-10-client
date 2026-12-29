@@ -180,7 +180,7 @@ export function AdminReviewsClient({
                   const buyer = getUserRefInfo(review.buyerId);
                   return (
                     <TableRow key={review._id}>
-                      <TableCell className="max-w-44">
+                      <TableCell className="max-w-44 whitespace-normal">
                         {product.id ? (
                           <Link
                             href={`/products/${product.id}`}
@@ -207,18 +207,18 @@ export function AdminReviewsClient({
                       <TableCell>
                         <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-foreground">
                           <Star
-                            className="size-3.5 fill-amber-500 text-amber-500"
+                            className="size-3.5 fill-warning text-warning"
                             aria-hidden="true"
                           />
                           {review.rating}/5
                         </span>
                       </TableCell>
-                      <TableCell className="max-w-xs">
-                        <p className="line-clamp-2 text-xs leading-relaxed text-foreground">
+                      <TableCell className="max-w-xs whitespace-normal">
+                        <p className="line-clamp-2 break-words text-xs leading-relaxed text-foreground">
                           {review.comment}
                         </p>
                         {review.isRemoved && review.moderationReason ? (
-                          <p className="mt-1 text-[11px] text-destructive">
+                          <p className="mt-1 break-words text-[11px] text-destructive">
                             Removed: {review.moderationReason}
                           </p>
                         ) : null}
@@ -250,7 +250,7 @@ export function AdminReviewsClient({
                               setModerationReason("");
                               setModerateTarget(review);
                             }}
-                            className="h-8 gap-1 border-destructive/30 px-2.5 text-xs text-destructive hover:bg-destructive-subtle"
+                            className="h-8 gap-1 border-destructive/30 px-2.5 text-xs text-destructive hover:bg-destructive-subtle hover:text-destructive dark:border-destructive/40 dark:hover:bg-destructive-subtle"
                           >
                             <Trash2 className="size-3.5" aria-hidden="true" />
                             Remove

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,6 +77,12 @@ export function AdminProductsClient({
 
   const products = result?.items ?? [];
   const meta = result?.meta ?? initialMeta;
+
+  useEffect(() => {
+    if (!isFetching && meta.totalPages >= 1 && page > meta.totalPages) {
+      setPage(meta.totalPages);
+    }
+  }, [isFetching, meta.totalPages, page]);
 
   const statusMutation = useMutation({
     mutationFn: async ({

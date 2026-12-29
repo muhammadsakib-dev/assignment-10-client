@@ -224,7 +224,7 @@ export function SellerOverviewClient({
               {bestSellingProducts.map((item) => {
                 const effectivePrice =
                   typeof item.discountPrice === "number" &&
-                  item.discountPrice >= 0 &&
+                  item.discountPrice > 0 &&
                   item.discountPrice < item.regularPrice
                     ? item.discountPrice
                     : item.regularPrice;

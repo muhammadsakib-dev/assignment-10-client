@@ -39,7 +39,7 @@ export function CreatorProfileView({ data }: CreatorProfileViewProps) {
   const portfolioUrl = seller.sellerApplication?.portfolioUrl;
 
   return (
-    <div>
+    <main>
       {/* Creator Header Band */}
       <section className="border-b border-border bg-surface-subtle/50">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -168,6 +168,6 @@ export function CreatorProfileView({ data }: CreatorProfileViewProps) {
           </MotionStagger>
         )}
       </section>
-    </div>
+    </main>
   );
 }

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AvatarUploadField } from "@/components/auth";
@@ -36,6 +36,7 @@ export function ProfileSettingsPanel({
 }: ProfileSettingsPanelProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
   const { data: profile } = useQuery({
     queryKey: ["user", "profile"],
@@ -138,6 +139,7 @@ export function ProfileSettingsPanel({
                 shouldDirty: true,
               })
             }
+            onUploadingChange={setIsAvatarUploading}
             error={errors.image?.message}
             disabled={updateMutation.isPending}
           />
@@ -227,7 +229,9 @@ export function ProfileSettingsPanel({
             </Button>
             <Button
               type="submit"
-              disabled={!isDirty || updateMutation.isPending}
+              disabled={
+                !isDirty || updateMutation.isPending || isAvatarUploading
+              }
               className="h-9 gap-2 bg-primary text-primary-foreground hover:bg-primary-hover"
             >
               {updateMutation.isPending && (

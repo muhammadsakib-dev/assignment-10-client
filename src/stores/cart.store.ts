@@ -40,7 +40,7 @@ export function calculateOrderTotals(
   for (const item of items) {
     const hasDiscount =
       typeof item.discountPrice === "number" &&
-      item.discountPrice >= 0 &&
+      item.discountPrice > 0 &&
       item.discountPrice < item.regularPrice;
 
     const effectivePrice = hasDiscount

@@ -3,6 +3,7 @@
 import { AlertTriangle } from "lucide-react";
 import type { ChangeEvent } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import { ImageUploadField } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,10 +22,15 @@ import {
 } from "@/types";
 
 interface EditProductFormFieldsProps {
+  productId: string | null;
   productStatus?: SellerProductStatus;
+  requiresFileUpload: boolean;
   categories: ProductCategoryRef[];
   register: UseFormRegister<SellerProductFormValues>;
   errors: FieldErrors<SellerProductFormValues>;
+  thumbnailValue: string;
+  onThumbnailChange: (url: string) => void;
+  onThumbnailUploadingChange?: (uploading: boolean) => void;
   disabled: boolean;
   replacementFile: File | null;
   fileError: string | null;
@@ -32,10 +38,15 @@ interface EditProductFormFieldsProps {
 }
 
 export function EditProductFormFields({
+  productId,
   productStatus,
+  requiresFileUpload,
   categories,
   register,
   errors,
+  thumbnailValue,
+  onThumbnailChange,
+  onThumbnailUploadingChange,
   disabled,
   replacementFile,
   fileError,
@@ -52,6 +63,20 @@ export function EditProductFormFields({
           <span>
             Updating storefront-visible fields returns this listing to{" "}
             <strong>Pending</strong> status for Admin re-approval.
+          </span>
+        </div>
+      )}
+
+      {requiresFileUpload && (
+        <div className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs text-foreground">
+          <AlertTriangle
+            className="mt-0.5 size-4 shrink-0 text-destructive"
+            aria-hidden="true"
+          />
+          <span>
+            The previously rejected deliverable file was deleted from private
+            storage. Upload a new digital product file below to resubmit for
+            Admin review.
           </span>
         </div>
       )}
@@ -158,19 +183,17 @@ export function EditProductFormFields({
         )}
       </div>
 
-      <div className="space-y-1">
-        <Label htmlFor="edit-prod-thumb">Thumbnail URL</Label>
-        <Input
-          id="edit-prod-thumb"
-          type="url"
-          disabled={disabled}
-          className="h-9 bg-card"
-          {...register("thumbnail")}
-        />
-        {errors.thumbnail && (
-          <p className="text-xs text-destructive">{errors.thumbnail.message}</p>
-        )}
-      </div>
+      <ImageUploadField
+        idPrefix="edit-prod-thumb"
+        label="Product Thumbnail"
+        value={thumbnailValue}
+        onChange={onThumbnailChange}
+        onUploadingChange={onThumbnailUploadingChange}
+        error={errors.thumbnail?.message}
+        disabled={disabled}
+        resetKey={productId}
+        compact
+      />
 
       <div className="space-y-1">
         <Label htmlFor="edit-prod-previews">
@@ -206,7 +229,9 @@ export function EditProductFormFields({
 
       <div className="space-y-1.5 border-t border-border/70 pt-3">
         <Label htmlFor="edit-prod-file">
-          Replace Deliverable File (Optional, max 50 MB)
+          {requiresFileUpload
+            ? "Upload New Deliverable File (Required, max 50 MB)"
+            : "Replace Deliverable File (Optional, max 50 MB)"}
         </Label>
         <Input
           id="edit-prod-file"

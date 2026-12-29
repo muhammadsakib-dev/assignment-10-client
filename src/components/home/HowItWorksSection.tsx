@@ -106,7 +106,7 @@ export function HowItWorksSection() {
                 variant: "outline",
                 size: "lg",
                 className:
-                  "h-10 rounded-md border-primary-foreground/35 bg-transparent px-5 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10",
+                  "h-10 rounded-md border-primary-foreground/35 bg-transparent px-5 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground dark:border-primary-foreground/35 dark:bg-transparent dark:hover:bg-primary-foreground/10",
               })}
             >
               Become a Seller

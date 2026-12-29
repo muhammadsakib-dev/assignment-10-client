@@ -57,7 +57,7 @@ export function BuyerOrderDetailsSheet({
       }}
     >
       <SheetContent className="overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
+        <SheetHeader className="pr-12">
           <SheetTitle className="flex items-center gap-2 font-heading">
             <Receipt className="size-4 text-primary" aria-hidden="true" />
             Order {order?.orderNumber}

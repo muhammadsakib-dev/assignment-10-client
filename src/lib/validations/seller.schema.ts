@@ -119,11 +119,14 @@ export const sellerProductSchema = z
         path: ["previewImagesText"],
         message: "At most 10 preview image URLs are allowed",
       });
-    } else if (previewUrls.some((url) => !isValidPublicHttpUrl(url))) {
+    } else if (
+      previewUrls.some((url) => url.length > 500 || !isValidPublicHttpUrl(url))
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["previewImagesText"],
-        message: "Each preview image must be a valid public http or https URL",
+        message:
+          "Each preview image must be a valid public http or https URL (max 500 characters)",
       });
     }
 

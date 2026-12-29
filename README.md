@@ -22,12 +22,13 @@ Browser (Next.js UI + React Query + Zustand)
   │
   ├── /api/auth/[...all]      → Better Auth (MongoDB Adapter, EdDSA/Ed25519 JWT + JWKS)
   ├── /api/upload/avatar      → Magic-byte validated image upload → Cloudinary
+  ├── /api/upload/product-image → Seller/Admin RBAC thumbnail upload → Cloudinary
   └── /api/v1/[...path]       → Server-only BFF Proxy (mints & attaches Bearer JWT)
                                   │
                                   ▼
                     Express 5 REST API (server/)
                       ├── MongoDB Atlas (6 collections + aggregations + indexes)
-                      ├── MongoDB GridFS (private_assets vault)
+                      ├── Google Drive API v3 (Private Vault — auto-deletes rejected assets)
                       ├── Stripe Hosted Checkout (USD, server-verified)
                       ├── SSLCommerz Bangladesh (bKash, Nagad, Rocket, BD Cards · BDT)
                       └── Google Gemini AI (structured & SSE streaming recommendations)
@@ -142,7 +143,8 @@ client/
     │   ├── (auth)/                 # Split-panel /login and /register
     │   ├── api/
     │   │   ├── auth/[...all]/      # Better Auth handler
-    │   │   ├── upload/avatar/      # Magic-byte validated Cloudinary image upload
+    │   │   ├── upload/avatar/      # Magic-byte validated Cloudinary avatar upload
+    │   │   ├── upload/product-image/ # Seller/Admin RBAC Cloudinary thumbnail upload
     │   │   └── v1/[...path]/       # Streaming BFF proxy attaching EdDSA JWT server-side
     │   ├── dashboard/
     │   │   ├── buyer/              # Overview, purchases, reviews, wishlist, profile

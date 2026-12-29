@@ -122,18 +122,29 @@ export function AdminOverviewCharts({
                 tickMargin={8}
               />
               <YAxis
+                yAxisId="revenue"
                 tickLine={false}
                 axisLine={false}
                 width={50}
                 tickFormatter={(value: number) => `$${value}`}
               />
+              <YAxis
+                yAxisId="orders"
+                orientation="right"
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+                width={32}
+              />
               <ChartTooltip content={<ChartTooltipContent />} />
               <Bar
+                yAxisId="revenue"
                 dataKey="revenue"
                 fill="var(--color-revenue)"
                 radius={[4, 4, 0, 0]}
               />
               <Bar
+                yAxisId="orders"
                 dataKey="orders"
                 fill="var(--color-orders)"
                 radius={[4, 4, 0, 0]}

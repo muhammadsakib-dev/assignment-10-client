@@ -5,6 +5,7 @@ import {
   ArrowRight,
   DollarSign,
   Download,
+  ImageOff,
   ShoppingBag,
   Star,
   UserCog,
@@ -246,7 +247,7 @@ export function BuyerOverviewClient({
                   className="flex items-center gap-3 py-3.5 first:pt-4 last:pb-0"
                 >
                   <div className="relative aspect-[16/10] w-14 shrink-0 overflow-hidden rounded border border-border bg-muted">
-                    {item.thumbnail && (
+                    {item.thumbnail ? (
                       <Image
                         src={item.thumbnail}
                         alt={item.productName}
@@ -254,6 +255,10 @@ export function BuyerOverviewClient({
                         sizes="56px"
                         className="object-cover"
                       />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                        <ImageOff className="size-3.5" aria-hidden="true" />
+                      </div>
                     )}
                   </div>
 

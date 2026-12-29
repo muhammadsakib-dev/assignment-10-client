@@ -109,7 +109,7 @@ export function SellerProductsTable({
 
               return (
                 <TableRow key={product._id}>
-                  <TableCell className="min-w-[240px]">
+                  <TableCell className="min-w-[240px] max-w-72">
                     <div className="flex items-start gap-3">
                       <div className="relative aspect-[16/10] w-14 shrink-0 overflow-hidden rounded border border-border bg-muted">
                         {product.thumbnail ? (

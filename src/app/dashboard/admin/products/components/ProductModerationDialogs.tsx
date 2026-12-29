@@ -154,7 +154,7 @@ export function ProductModerationDialogs({
         }}
       >
         <SheetContent className="overflow-y-auto sm:max-w-lg">
-          <SheetHeader>
+          <SheetHeader className="pr-12">
             <SheetTitle>{inspectProduct?.name ?? "Product Details"}</SheetTitle>
             <SheetDescription>
               {inspectProduct
@@ -182,8 +182,12 @@ export function ProductModerationDialogs({
                 <div className="text-right">
                   <span className="font-heading text-base font-semibold text-foreground">
                     {formatPrice(
-                      inspectProduct.discountPrice ??
-                        inspectProduct.regularPrice,
+                      typeof inspectProduct.discountPrice === "number" &&
+                        inspectProduct.discountPrice > 0 &&
+                        inspectProduct.discountPrice <
+                          inspectProduct.regularPrice
+                        ? inspectProduct.discountPrice
+                        : inspectProduct.regularPrice,
                     )}
                   </span>
                   {inspectProduct.status === "approved" ? (

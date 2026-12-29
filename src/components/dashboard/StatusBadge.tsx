@@ -26,9 +26,9 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   const normalized = status.trim().toLowerCase();
 
   const toneClass = SUCCESS_STATUSES.has(normalized)
-    ? "bg-success-subtle text-success"
+    ? "bg-success-subtle text-success-foreground"
     : WARNING_STATUSES.has(normalized)
-      ? "bg-warning-subtle text-warning"
+      ? "bg-warning-subtle text-warning-foreground"
       : DESTRUCTIVE_STATUSES.has(normalized)
         ? "bg-destructive-subtle text-destructive"
         : "bg-muted text-muted-foreground";

@@ -154,7 +154,7 @@ export function CartDrawer() {
                 {items.map((item) => {
                   const hasDiscount =
                     typeof item.discountPrice === "number" &&
-                    item.discountPrice >= 0 &&
+                    item.discountPrice > 0 &&
                     item.discountPrice < item.regularPrice;
                   const effectivePrice = hasDiscount
                     ? (item.discountPrice as number)

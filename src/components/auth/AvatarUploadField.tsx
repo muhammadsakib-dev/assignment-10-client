@@ -3,14 +3,23 @@
 import { cn } from "cn";
 import { Link2, Loader2, Upload, User, X } from "lucide-react";
 import Image from "next/image";
-import { type ChangeEvent, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const ALLOWED_AVATAR_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
+
 interface AvatarUploadFieldProps {
   value: string;
   onChange: (url: string) => void;
+  onUploadingChange?: (uploading: boolean) => void;
   error?: string;
   disabled?: boolean;
 }
@@ -27,22 +36,57 @@ function isValidPreviewUrl(url: string): boolean {
 export function AvatarUploadField({
   value,
   onChange,
+  onUploadingChange,
   error,
   disabled = false,
 }: AvatarUploadFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const uploadSeqRef = useRef(0);
+
   const [mode, setMode] = useState<"upload" | "url">("upload");
   const [isUploading, setIsUploading] = useState(false);
-  const [previewError, setPreviewError] = useState(false);
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
 
-  const showPreview = isValidPreviewUrl(value) && !previewError;
+  const trimmedValue = value.trim();
+  const showPreview =
+    isValidPreviewUrl(trimmedValue) && failedPreviewUrl !== trimmedValue;
+
+  useEffect(() => {
+    onUploadingChange?.(isUploading);
+  }, [isUploading, onUploadingChange]);
+
+  useEffect(() => {
+    return () => {
+      uploadSeqRef.current += 1;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+    };
+  }, []);
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile) return;
 
+    if (!ALLOWED_AVATAR_MIME_TYPES.has(selectedFile.type)) {
+      toast.error("Only JPEG, PNG, WebP, or GIF images are allowed.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (selectedFile.size > MAX_AVATAR_BYTES) {
+      toast.error("Profile photo must be 5 MB or smaller.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const currentSeq = ++uploadSeqRef.current;
+
     setIsUploading(true);
-    setPreviewError(false);
+    setFailedPreviewUrl(null);
 
     try {
       const formData = new FormData();
@@ -51,7 +95,10 @@ export function AvatarUploadField({
       const response = await fetch("/api/upload/avatar", {
         method: "POST",
         body: formData,
+        signal: controller.signal,
       });
+
+      if (currentSeq !== uploadSeqRef.current) return;
 
       const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
@@ -66,12 +113,21 @@ export function AvatarUploadField({
 
       onChange(payload.data.url);
       toast.success("Profile photo uploaded");
-    } catch {
+    } catch (err) {
+      if (
+        (err instanceof DOMException && err.name === "AbortError") ||
+        currentSeq !== uploadSeqRef.current
+      ) {
+        return;
+      }
       toast.error(
         "Photo upload failed. You can also paste a direct image URL.",
       );
     } finally {
-      setIsUploading(false);
+      if (currentSeq === uploadSeqRef.current) {
+        setIsUploading(false);
+        abortControllerRef.current = null;
+      }
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -80,7 +136,7 @@ export function AvatarUploadField({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Label
           htmlFor={mode === "url" ? "avatar-url-input" : "avatar-file-input"}
         >
@@ -127,13 +183,13 @@ export function AvatarUploadField({
             </button>
           </div>
 
-          {value.trim().length > 0 && (
+          {trimmedValue.length > 0 && (
             <button
               type="button"
               disabled={disabled || isUploading}
               onClick={() => {
                 onChange("");
-                setPreviewError(false);
+                setFailedPreviewUrl(null);
               }}
               className="inline-flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -148,12 +204,12 @@ export function AvatarUploadField({
         <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card">
           {showPreview ? (
             <Image
-              src={value}
+              src={trimmedValue}
               alt="Profile photo preview"
               fill
               unoptimized
               sizes="36px"
-              onError={() => setPreviewError(true)}
+              onError={() => setFailedPreviewUrl(trimmedValue)}
               className="object-cover"
             />
           ) : (
@@ -170,17 +226,20 @@ export function AvatarUploadField({
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 disabled={disabled || isUploading}
                 onChange={(event) => void handleFileChange(event)}
-                className="sr-only"
+                className="peer sr-only"
                 id="avatar-file-input"
               />
               <label
                 htmlFor="avatar-file-input"
-                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input bg-card px-3 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/50 hover:bg-muted"
+                className={cn(
+                  "flex min-h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input bg-card px-3 py-1.5 text-center text-xs font-medium text-foreground/85 transition-colors hover:border-primary/50 hover:bg-muted peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+                  (disabled || isUploading) && "pointer-events-none opacity-60",
+                )}
               >
                 {isUploading ? (
                   <>
                     <Loader2
-                      className="size-3.5 animate-spin text-primary"
+                      className="size-3.5 shrink-0 animate-spin text-primary"
                       aria-hidden="true"
                     />
                     <span>Uploading photo...</span>
@@ -188,7 +247,7 @@ export function AvatarUploadField({
                 ) : (
                   <>
                     <Upload
-                      className="size-3.5 text-primary"
+                      className="size-3.5 shrink-0 text-primary"
                       aria-hidden="true"
                     />
                     <span>
@@ -207,7 +266,7 @@ export function AvatarUploadField({
               value={value}
               disabled={disabled || isUploading}
               onChange={(event) => {
-                setPreviewError(false);
+                setFailedPreviewUrl(null);
                 onChange(event.target.value);
               }}
               placeholder="https://example.com/your-photo.jpg"

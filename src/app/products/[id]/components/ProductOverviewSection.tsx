@@ -83,12 +83,13 @@ export function ProductOverviewSection({
           Package specifications
         </h2>
         <dl className="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
-          {specs.map((spec) => {
+          {specs.map((spec, idx) => {
             const Icon = spec.icon;
+            const spanFull = idx === specs.length - 1 && specs.length % 2 === 1;
             return (
               <div
                 key={spec.label}
-                className="flex items-center justify-between gap-3 bg-card px-4 py-3.5"
+                className={`flex items-center justify-between gap-3 bg-card px-4 py-3.5${spanFull ? " sm:col-span-2" : ""}`}
               >
                 <dt className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <Icon className="size-4 text-primary" aria-hidden="true" />

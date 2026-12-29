@@ -62,6 +62,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* Architectural Paper & Deep Studio Evergreen (Light Theme) */
   --background: oklch(0.985 0.004 90);
   --surface-subtle: oklch(0.962 0.005 90);
@@ -118,6 +119,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Studio Warm Charcoal & Muted Sage (Dark Theme) */
   --background: oklch(0.155 0.004 80);
   --surface-subtle: oklch(0.185 0.005 80);
@@ -144,7 +146,7 @@
   --warning: oklch(0.78 0.14 75);
   --warning-subtle: oklch(0.26 0.045 72);
   --warning-foreground: oklch(0.88 0.1 78);
-  --destructive: oklch(0.68 0.18 24);
+  --destructive: oklch(0.55 0.19 24);
   --destructive-foreground: oklch(0.98 0.005 90);
   --destructive-subtle: oklch(0.26 0.05 24);
   --info: oklch(0.7 0.11 240);

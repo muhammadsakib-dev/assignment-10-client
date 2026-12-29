@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -18,32 +19,15 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { authClient, signIn, signOut, useSession } from "@/lib/auth-client";
 import {
-  getDashboardPathForRole,
   getSafeCallbackUrl,
   type LoginFormValues,
   loginSchema,
+  resolvePostLoginPath,
 } from "@/lib/validations";
-
-function resolvePostLoginPath(
-  role: unknown,
-  safeCallbackUrl: string | null,
-): string {
-  const roleHome = getDashboardPathForRole(role);
-  if (!safeCallbackUrl) {
-    return roleHome;
-  }
-  if (
-    safeCallbackUrl === "/dashboard" ||
-    !safeCallbackUrl.startsWith("/dashboard") ||
-    safeCallbackUrl.startsWith(roleHome)
-  ) {
-    return safeCallbackUrl;
-  }
-  return roleHome;
-}
 
 export function LoginClient() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
@@ -108,6 +92,7 @@ export function LoginClient() {
         return;
       }
 
+      queryClient.clear();
       toast.success("Signed in successfully");
       router.push(resolvePostLoginPath(userRecord?.role, safeCallbackUrl));
       router.refresh();

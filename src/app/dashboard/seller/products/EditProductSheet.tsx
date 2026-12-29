@@ -89,6 +89,8 @@ export function EditProductSheet({
 }: EditProductSheetProps) {
   const [replacementFile, setReplacementFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isThumbnailUploading, setIsThumbnailUploading] = useState(false);
+  const requiresFileUpload = product?.hasDeliverableFile === false;
 
   const fallbackCategoryId = categories[0]?._id ?? "";
 
@@ -96,12 +98,15 @@ export function EditProductSheet({
     register,
     reset,
     setValue,
+    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<SellerProductFormValues>({
     resolver: zodResolver(sellerProductSchema),
     defaultValues: toEditFormValues(product, fallbackCategoryId),
   });
+
+  const thumbnailValue = watch("thumbnail");
 
   useEffect(() => {
     reset(toEditFormValues(product, fallbackCategoryId));
@@ -180,6 +185,7 @@ export function EditProductSheet({
     if (file.size > MAX_DIGITAL_FILE_BYTES) {
       setFileError("Replacement file must not exceed 50 MB.");
       setReplacementFile(null);
+      event.target.value = "";
       return;
     }
     setFileError(null);
@@ -208,7 +214,16 @@ export function EditProductSheet({
 
         <form
           onSubmit={handleSubmit(
-            (values) => updateMutation.mutate(values),
+            (values) => {
+              if (requiresFileUpload && !replacementFile) {
+                const msg =
+                  "Please upload a new digital product file — the previously rejected file was deleted from storage.";
+                setFileError(msg);
+                toast.error(msg);
+                return;
+              }
+              updateMutation.mutate(values);
+            },
             () =>
               toast.error(
                 "Please fix the highlighted product fields before saving.",
@@ -218,10 +233,20 @@ export function EditProductSheet({
           className="flex flex-1 flex-col overflow-hidden"
         >
           <EditProductFormFields
+            productId={product?._id ?? null}
             productStatus={product?.status}
+            requiresFileUpload={requiresFileUpload}
             categories={categories}
             register={register}
             errors={errors}
+            thumbnailValue={thumbnailValue}
+            onThumbnailChange={(url) =>
+              setValue("thumbnail", url, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }
+            onThumbnailUploadingChange={setIsThumbnailUploading}
             disabled={updateMutation.isPending}
             replacementFile={replacementFile}
             fileError={fileError}
@@ -241,7 +266,7 @@ export function EditProductSheet({
               </Button>
               <Button
                 type="submit"
-                disabled={updateMutation.isPending}
+                disabled={updateMutation.isPending || isThumbnailUploading}
                 className="h-9 flex-1 gap-1.5 bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {updateMutation.isPending && (

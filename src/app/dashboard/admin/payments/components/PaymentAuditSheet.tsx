@@ -28,7 +28,7 @@ export function PaymentAuditSheet({
       }}
     >
       <SheetContent className="overflow-y-auto sm:max-w-md">
-        <SheetHeader>
+        <SheetHeader className="pr-12">
           <SheetTitle>Gateway Verification Summary</SheetTitle>
           <SheetDescription className="break-all font-mono text-xs">
             {payment?.transactionId}
@@ -70,28 +70,34 @@ export function PaymentAuditSheet({
                 Non-Sensitive Gateway Metadata
               </p>
               <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">
+                <span className="shrink-0 text-muted-foreground">
                   Payment Intent / Session
                 </span>
-                <span className="truncate font-mono text-foreground">
+                <span className="min-w-0 truncate font-mono text-foreground">
                   {payment.gatewaySummary?.paymentIntentId || "—"}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">Method Type</span>
-                <span className="capitalize text-foreground">
+                <span className="shrink-0 text-muted-foreground">
+                  Method Type
+                </span>
+                <span className="min-w-0 truncate capitalize text-foreground">
                   {payment.gatewaySummary?.paymentMethodType || "—"}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">Gateway Status</span>
-                <span className="capitalize text-foreground">
+                <span className="shrink-0 text-muted-foreground">
+                  Gateway Status
+                </span>
+                <span className="min-w-0 truncate capitalize text-foreground">
                   {payment.gatewaySummary?.gatewayStatus || "—"}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">Validated At</span>
-                <span className="text-foreground">
+                <span className="shrink-0 text-muted-foreground">
+                  Validated At
+                </span>
+                <span className="min-w-0 truncate text-foreground">
                   {formatAdminDate(payment.validatedAt, true)}
                 </span>
               </div>

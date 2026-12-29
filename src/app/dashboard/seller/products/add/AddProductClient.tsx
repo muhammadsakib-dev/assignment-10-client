@@ -37,6 +37,7 @@ export function AddProductClient({ categories }: AddProductClientProps) {
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isThumbnailUploading, setIsThumbnailUploading] = useState(false);
 
   const {
     register,
@@ -123,6 +124,7 @@ export function AddProductClient({ categories }: AddProductClientProps) {
     if (file.size > MAX_DIGITAL_FILE_BYTES) {
       setFileError("File size must not exceed 50 MB.");
       setSelectedFile(null);
+      event.target.value = "";
       return;
     }
 
@@ -185,9 +187,12 @@ export function AddProductClient({ categories }: AddProductClientProps) {
       </div>
 
       <form
-        onSubmit={handleSubmit(onSubmit, () =>
-          toast.error("Please fix the highlighted fields before submitting."),
-        )}
+        onSubmit={handleSubmit(onSubmit, () => {
+          if (!selectedFile) {
+            setFileError("Please select your digital product archive or file.");
+          }
+          toast.error("Please fix the highlighted fields before submitting.");
+        })}
         noValidate
         className="space-y-6 rounded-lg border border-border bg-card p-6"
       >
@@ -336,6 +341,13 @@ export function AddProductClient({ categories }: AddProductClientProps) {
           register={register}
           errors={errors}
           thumbnailValue={thumbnailValue}
+          onThumbnailChange={(url) =>
+            setValue("thumbnail", url, {
+              shouldValidate: true,
+              shouldDirty: true,
+            })
+          }
+          onThumbnailUploadingChange={setIsThumbnailUploading}
           disabled={createMutation.isPending}
         />
 
@@ -343,11 +355,14 @@ export function AddProductClient({ categories }: AddProductClientProps) {
           fileInputRef={fileInputRef}
           selectedFile={selectedFile}
           fileError={fileError}
+          errors={errors}
           disabled={createMutation.isPending}
           register={register}
           onFilePick={handleFilePick}
           onClearFile={() => {
             setSelectedFile(null);
+            setValue("fileType", "");
+            setValue("fileSize", "");
             if (fileInputRef.current) fileInputRef.current.value = "";
           }}
         />
@@ -365,7 +380,7 @@ export function AddProductClient({ categories }: AddProductClientProps) {
           <Button
             type="submit"
             size="lg"
-            disabled={createMutation.isPending}
+            disabled={createMutation.isPending || isThumbnailUploading}
             className="h-10 gap-2 bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
           >
             {createMutation.isPending && (

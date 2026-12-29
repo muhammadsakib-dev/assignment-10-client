@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Download, ShieldCheck } from "lucide-react";
+import { ArrowRight, Download, ImageOff, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,7 @@ export function ProductOrderSheet({
           {/* Selected Digital Product */}
           <div className="flex items-start gap-3.5 rounded-lg border border-border bg-card p-3.5">
             <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded border border-border bg-muted">
-              {product.thumbnail && (
+              {product.thumbnail ? (
                 <Image
                   src={product.thumbnail}
                   alt={product.name}
@@ -70,6 +70,10 @@ export function ProductOrderSheet({
                   sizes="96px"
                   className="object-cover"
                 />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                  <ImageOff className="size-4" aria-hidden="true" />
+                </div>
               )}
             </div>
 
