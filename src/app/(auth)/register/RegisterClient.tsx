@@ -5,8 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Check, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ApiClientError, apiFetch } from "@/lib/api";
-import { signUp, useSession } from "@/lib/auth-client";
+import { authClient, signUp } from "@/lib/auth-client";
 import {
   getSafeCallbackUrl,
   type RegisterFormValues,
@@ -30,15 +30,13 @@ import {
 } from "@/lib/validations";
 
 export function RegisterClient() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const initialSellerMode = searchParams.get("seller") === "1";
-  const { data: session } = useSession();
-  const isSubmittingRef = useRef(false);
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const {
     register,
@@ -64,6 +62,7 @@ export function RegisterClient() {
   const passwordValue = watch("password");
   const avatarValue = watch("image");
   const becomeSeller = watch("becomeSeller");
+  const isBusy = isSubmitting || isRedirecting;
 
   const passwordChecks = [
     { label: "6+ chars", met: passwordValue.length >= 6 },
@@ -71,18 +70,7 @@ export function RegisterClient() {
     { label: "Lowercase (a-z)", met: /[a-z]/.test(passwordValue) },
   ];
 
-  useEffect(() => {
-    if (isSubmittingRef.current) return;
-    const userRecord = session?.user as Record<string, unknown> | undefined;
-    if (!userRecord || userRecord.accountStatus === "blocked") {
-      return;
-    }
-    const target = resolvePostLoginPath(userRecord.role, safeCallbackUrl);
-    router.replace(target);
-  }, [session, safeCallbackUrl, router]);
-
   const onSubmit = async (values: RegisterFormValues) => {
-    isSubmittingRef.current = true;
     try {
       const result = await signUp.email({
         name: values.name,
@@ -92,10 +80,19 @@ export function RegisterClient() {
       });
 
       if (result.error) {
-        isSubmittingRef.current = false;
         toast.error(
           result.error.message ?? "Could not create account. Please try again.",
         );
+        return;
+      }
+
+      const freshSession = await authClient.getSession();
+      if (!freshSession.data?.user) {
+        toast.error(
+          "Account created, but your session cookie could not be verified. Please log in with your new credentials.",
+        );
+        setIsRedirecting(true);
+        window.location.assign("/login");
         return;
       }
 
@@ -121,16 +118,17 @@ export function RegisterClient() {
               : "Account created, but your seller application could not be sent. Please submit your portfolio below.",
           );
         }
-        router.push("/become-a-seller");
-        router.refresh();
+        setIsRedirecting(true);
+        window.location.assign("/become-a-seller");
         return;
       }
 
       toast.success("Account created successfully! Welcome to PixelMart.");
-      router.push(resolvePostLoginPath("buyer", safeCallbackUrl));
-      router.refresh();
+      setIsRedirecting(true);
+      // Use a full navigation so the browser sends the fresh HttpOnly session cookie without stale RSC router cache
+      window.location.assign(resolvePostLoginPath("buyer", safeCallbackUrl));
     } catch {
-      isSubmittingRef.current = false;
+      setIsRedirecting(false);
       toast.error("Registration failed. Please try again.");
     }
   };
@@ -154,8 +152,8 @@ export function RegisterClient() {
           <>
             <GoogleAuthButton
               label="Sign up with Google"
-              callbackURL={safeCallbackUrl ?? "/login"}
-              disabled={isSubmitting}
+              callbackURL={safeCallbackUrl ?? "/dashboard"}
+              disabled={isBusy}
               className="h-9"
             />
 
@@ -184,7 +182,7 @@ export function RegisterClient() {
             }}
             register={register}
             errors={errors}
-            disabled={isSubmitting}
+            disabled={isBusy}
           />
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -196,7 +194,7 @@ export function RegisterClient() {
                 autoComplete="name"
                 placeholder="Sakib Rahman"
                 aria-invalid={Boolean(errors.name)}
-                disabled={isSubmitting}
+                disabled={isBusy}
                 className="h-9 bg-card"
                 {...register("name")}
               />
@@ -215,7 +213,7 @@ export function RegisterClient() {
                 autoComplete="email"
                 placeholder="you@example.com"
                 aria-invalid={Boolean(errors.email)}
-                disabled={isSubmitting}
+                disabled={isBusy}
                 className="h-9 bg-card"
                 {...register("email")}
               />
@@ -237,7 +235,7 @@ export function RegisterClient() {
             }
             onUploadingChange={setIsAvatarUploading}
             error={errors.image?.message}
-            disabled={isSubmitting}
+            disabled={isBusy}
           />
 
           <div className="space-y-1">
@@ -247,7 +245,7 @@ export function RegisterClient() {
               autoComplete="new-password"
               placeholder="Create a strong password"
               aria-invalid={Boolean(errors.password)}
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="h-9"
               {...register("password")}
             />
@@ -285,10 +283,10 @@ export function RegisterClient() {
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting || isAvatarUploading}
+            disabled={isBusy || isAvatarUploading}
             className="h-9 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
           >
-            {isSubmitting ? (
+            {isBusy ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 {becomeSeller

@@ -168,6 +168,7 @@ export const auth = betterAuth({
   },
   plugins: [
     jwt({
+      disableSettingJwtHeader: true,
       jwks: {
         keyPairConfig: {
           alg: "EdDSA",

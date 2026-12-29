@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { authClient, signIn, signOut, useSession } from "@/lib/auth-client";
+import { authClient, signIn, signOut } from "@/lib/auth-client";
 import {
   getSafeCallbackUrl,
   type LoginFormValues,
@@ -26,13 +26,11 @@ import {
 } from "@/lib/validations";
 
 export function LoginClient() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
-  const { data: session } = useSession();
-  const isSubmittingRef = useRef(false);
 
   const {
     register,
@@ -43,24 +41,9 @@ export function LoginClient() {
     defaultValues: { email: "", password: "" },
   });
 
-  useEffect(() => {
-    if (isSubmittingRef.current) return;
-    const userRecord = session?.user as Record<string, unknown> | undefined;
-    if (!userRecord) return;
-
-    if (userRecord.accountStatus === "blocked") {
-      void signOut().then(() => {
-        router.replace("/unauthorized?reason=blocked");
-      });
-      return;
-    }
-
-    const target = resolvePostLoginPath(userRecord.role, safeCallbackUrl);
-    router.replace(target);
-  }, [session, safeCallbackUrl, router]);
+  const isBusy = isSubmitting || isRedirecting;
 
   const onSubmit = async (values: LoginFormValues) => {
-    isSubmittingRef.current = true;
     try {
       const result = await signIn.email({
         email: values.email,
@@ -68,12 +51,12 @@ export function LoginClient() {
       });
 
       if (result.error) {
-        isSubmittingRef.current = false;
         if (
           result.error.status === 403 ||
           result.error.message?.toLowerCase().includes("blocked")
         ) {
-          router.replace("/unauthorized?reason=blocked");
+          setIsRedirecting(true);
+          window.location.assign("/unauthorized?reason=blocked");
           return;
         }
         toast.error(
@@ -88,19 +71,29 @@ export function LoginClient() {
         | Record<string, unknown>
         | undefined;
 
-      if (userRecord?.accountStatus === "blocked") {
+      if (!userRecord) {
+        toast.error(
+          "Sign-in succeeded, but the session cookie could not be verified. Please allow cookies and try again.",
+        );
+        return;
+      }
+
+      if (userRecord.accountStatus === "blocked") {
         await signOut();
-        isSubmittingRef.current = false;
-        router.replace("/unauthorized?reason=blocked");
+        setIsRedirecting(true);
+        window.location.assign("/unauthorized?reason=blocked");
         return;
       }
 
       queryClient.clear();
       toast.success("Signed in successfully");
-      router.push(resolvePostLoginPath(userRecord?.role, safeCallbackUrl));
-      router.refresh();
+      setIsRedirecting(true);
+      // Use a full navigation so the browser sends the fresh HttpOnly session cookie without stale RSC router cache
+      window.location.assign(
+        resolvePostLoginPath(userRecord.role, safeCallbackUrl),
+      );
     } catch {
-      isSubmittingRef.current = false;
+      setIsRedirecting(false);
       toast.error("Unable to sign in right now. Please try again.");
     }
   };
@@ -121,8 +114,8 @@ export function LoginClient() {
       <div className="space-y-5">
         <GoogleAuthButton
           label="Continue with Google"
-          callbackURL={safeCallbackUrl ?? "/login"}
-          disabled={isSubmitting}
+          callbackURL={safeCallbackUrl ?? "/dashboard"}
+          disabled={isBusy}
         />
 
         <div className="relative flex items-center py-1">
@@ -148,7 +141,7 @@ export function LoginClient() {
               autoComplete="email"
               placeholder="you@example.com"
               aria-invalid={Boolean(errors.email)}
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="h-10 bg-card"
               {...register("email")}
             />
@@ -164,7 +157,7 @@ export function LoginClient() {
               autoComplete="current-password"
               placeholder="Enter your password"
               aria-invalid={Boolean(errors.password)}
-              disabled={isSubmitting}
+              disabled={isBusy}
               {...register("password")}
             />
             {errors.password && (
@@ -177,10 +170,10 @@ export function LoginClient() {
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting}
+            disabled={isBusy}
             className="h-10 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
           >
-            {isSubmitting ? (
+            {isBusy ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 Signing in...

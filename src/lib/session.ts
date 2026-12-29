@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import type { AccountStatus, SessionUser, UserRole } from "@/types";
 import { auth } from "./auth";
 
@@ -22,14 +23,17 @@ function hasSessionCookieHeader(reqHeaders: Headers): boolean {
   );
 }
 
-export async function getServerSession(): Promise<SessionUser | null> {
+export const getServerSession = cache(async (): Promise<SessionUser | null> => {
   // Keep headers() outside try/catch so Next.js detects dynamic rendering during `next build`
   const reqHeaders = await headers();
   if (!hasSessionCookieHeader(reqHeaders)) {
     return null;
   }
   try {
-    const session = await auth.api.getSession({ headers: reqHeaders });
+    const session = await auth.api.getSession({
+      headers: reqHeaders,
+      query: { disableRefresh: true },
+    });
     if (!session?.user) {
       return null;
     }
@@ -43,12 +47,16 @@ export async function getServerSession(): Promise<SessionUser | null> {
       role: parseRole(rawUser.role),
       accountStatus: parseAccountStatus(rawUser.accountStatus),
     };
-  } catch {
+  } catch (error) {
+    console.error(
+      "[getServerSession] Failed to resolve session:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return null;
   }
-}
+});
 
-export async function getServerJwtToken(): Promise<string | null> {
+export const getServerJwtToken = cache(async (): Promise<string | null> => {
   // Keep headers() outside try/catch so Next.js detects dynamic rendering during `next build`
   const reqHeaders = await headers();
   if (!hasSessionCookieHeader(reqHeaders)) {
@@ -57,10 +65,14 @@ export async function getServerJwtToken(): Promise<string | null> {
   try {
     const result = await auth.api.getToken({ headers: reqHeaders });
     return result?.token ?? null;
-  } catch {
+  } catch (error) {
+    console.error(
+      "[getServerJwtToken] Failed to mint JWT:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return null;
   }
-}
+});
 
 export async function requireRoleSession(
   requiredRole: UserRole,
