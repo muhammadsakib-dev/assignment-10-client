@@ -50,9 +50,7 @@ export function LoginClient() {
 
     if (userRecord.accountStatus === "blocked") {
       void signOut().then(() => {
-        toast.error(
-          "Your account has been blocked by an administrator. Contact support.",
-        );
+        router.replace("/unauthorized?reason=blocked");
       });
       return;
     }
@@ -71,6 +69,13 @@ export function LoginClient() {
 
       if (result.error) {
         isSubmittingRef.current = false;
+        if (
+          result.error.status === 403 ||
+          result.error.message?.toLowerCase().includes("blocked")
+        ) {
+          router.replace("/unauthorized?reason=blocked");
+          return;
+        }
         toast.error(
           result.error.message ??
             "Invalid email or password. Please try again.",
@@ -86,9 +91,7 @@ export function LoginClient() {
       if (userRecord?.accountStatus === "blocked") {
         await signOut();
         isSubmittingRef.current = false;
-        toast.error(
-          "Your account has been blocked by an administrator. Contact support.",
-        );
+        router.replace("/unauthorized?reason=blocked");
         return;
       }
 
