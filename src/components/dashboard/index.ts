@@ -1,4 +1,7 @@
-export { type DashboardNavItem, DashboardShell } from "./DashboardShell";
-export { DashboardStatCard } from "./DashboardStatCard";
-export { ProfileSettingsPanel } from "./ProfileSettingsPanel";
-export { StatusBadge } from "./StatusBadge";
+export {
+  type DashboardNavItem,
+  DashboardShell,
+  DashboardStatCard,
+  StatusBadge,
+} from "./01-layout";
+export { ProfileSettingsPanel } from "./02-profile";

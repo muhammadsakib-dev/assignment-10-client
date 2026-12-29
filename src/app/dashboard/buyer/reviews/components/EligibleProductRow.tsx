@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { type ReviewFormValues, reviewFormSchema } from "@/lib/validations";
+import { type ReviewFormValues, reviewFormSchema } from "@/lib/06-validations";
 import type { EligibleReviewProduct } from "@/types";
 import { ReviewStarsSelector } from "./ReviewStarsSelector";
 

@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AdminUserRecord, ApiPaginationMeta, UserRole } from "@/types";
-import { formatAdminDate } from "../../admin-utils";
+import { formatAdminDate } from "../../components/admin-utils";
 
 interface AdminUsersTableProps {
   currentUserId: string;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ApiClientError } from "@/lib/api";
-import { serverApiFetch } from "@/lib/server-api";
+import { ApiClientError } from "@/lib/03-api/api";
+import { serverApiFetch } from "@/lib/03-api/server-api";
 import {
   getProductCategoryRef,
   type MarketplaceProduct,

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getServerSession } from "@/lib/session";
-import { getSafeCallbackUrl, resolvePostLoginPath } from "@/lib/validations";
+import { getServerSession } from "@/lib/02-auth/session";
+import { getSafeCallbackUrl, resolvePostLoginPath } from "@/lib/06-validations";
 import { LoginClient } from "./LoginClient";
 
 export const metadata: Metadata = {

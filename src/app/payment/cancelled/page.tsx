@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getServerSession } from "@/lib/session";
+import { getServerSession } from "@/lib/02-auth/session";
 import { PaymentCancelledClient } from "./PaymentCancelledClient";
 
 export const metadata: Metadata = {

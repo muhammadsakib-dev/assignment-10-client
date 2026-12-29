@@ -1,6 +1,7 @@
-export { AuthFormTransition } from "./AuthFormTransition";
-export { AuthSplitLayout } from "./AuthSplitLayout";
-export { AvatarUploadField } from "./AvatarUploadField";
-export { GoogleAuthButton } from "./GoogleAuthButton";
-export { PasswordInput } from "./PasswordInput";
-export { RegisterSellerFields } from "./RegisterSellerFields";
+export { AuthFormTransition, AuthSplitLayout } from "./01-layout";
+export {
+  AvatarUploadField,
+  PasswordInput,
+  RegisterSellerFields,
+} from "./02-fields";
+export { GoogleAuthButton } from "./03-actions";

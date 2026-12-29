@@ -1,11 +1,13 @@
+import { ObjectId } from "mongodb";
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { getMongoDb } from "@/lib/01-config/mongodb";
+import { auth } from "@/lib/02-auth/auth";
 import {
   extractTrustedClientIp,
   handleCloudinaryImageUpload,
   isAllowedUploadOrigin,
   isRateLimitedPersistent,
-} from "@/lib/cloudinary-upload";
+} from "@/lib/04-media";
 
 export const maxDuration = 30;
 
@@ -37,6 +39,23 @@ export async function POST(request: NextRequest): Promise<Response> {
     }
   } catch {
     sessionUserId = null;
+  }
+
+  // Verify live block status from MongoDB for authenticated users so newly blocked users cannot upload
+  if (sessionUserId && ObjectId.isValid(sessionUserId)) {
+    const db = getMongoDb();
+    const userDoc = await db
+      .collection<{ accountStatus?: string }>("users")
+      .findOne(
+        { _id: new ObjectId(sessionUserId) },
+        { projection: { accountStatus: 1 } },
+      );
+    if (userDoc?.accountStatus === "blocked") {
+      return NextResponse.json(
+        { success: false, message: "Blocked accounts cannot upload files" },
+        { status: 403 },
+      );
+    }
   }
 
   const clientIp = extractTrustedClientIp(request);

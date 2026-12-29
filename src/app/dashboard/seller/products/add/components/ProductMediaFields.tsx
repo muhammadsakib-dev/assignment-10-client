@@ -4,7 +4,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { ImageUploadField } from "@/components/shared";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { SellerProductFormValues } from "@/lib/validations";
+import type { SellerProductFormValues } from "@/lib/06-validations";
 
 interface ProductMediaFieldsProps {
   register: UseFormRegister<SellerProductFormValues>;

@@ -17,13 +17,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { authClient, signIn, signOut } from "@/lib/auth-client";
+import { authClient, signIn, signOut } from "@/lib/02-auth/auth-client";
 import {
   getSafeCallbackUrl,
   type LoginFormValues,
   loginSchema,
   resolvePostLoginPath,
-} from "@/lib/validations";
+} from "@/lib/06-validations";
 
 export function LoginClient() {
   const queryClient = useQueryClient();

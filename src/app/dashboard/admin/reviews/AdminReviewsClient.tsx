@@ -15,14 +15,6 @@ import { toast } from "sonner";
 import { StatusBadge } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   Table,
   TableBody,
   TableCell,
@@ -30,14 +22,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import type { AdminReviewRecord, ApiPaginationMeta } from "@/types";
 import {
   formatAdminDate,
   getProductRefInfo,
   getUserRefInfo,
-} from "../admin-utils";
+} from "../components/admin-utils";
+import { ReviewModerationDialog } from "./components";
 
 interface AdminReviewsClientProps {
   initialReviews: AdminReviewRecord[];
@@ -307,59 +299,17 @@ export function AdminReviewsClient({
       </section>
 
       {/* Moderation Reason Dialog */}
-      <Dialog
+      <ReviewModerationDialog
         open={Boolean(moderateTarget)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setModerateTarget(null);
-            setModerationReason("");
-          }
+        reason={moderationReason}
+        isSubmitting={removeMutation.isPending}
+        onReasonChange={setModerationReason}
+        onClose={() => {
+          setModerateTarget(null);
+          setModerationReason("");
         }}
-      >
-        <DialogContent>
-          <form onSubmit={handleModerateSubmit} className="space-y-4">
-            <DialogHeader>
-              <DialogTitle>Remove Customer Review</DialogTitle>
-              <DialogDescription>
-                Provide a moderation reason (minimum 5 characters). Removing a
-                review hides it from the marketplace and updates the product
-                average rating.
-              </DialogDescription>
-            </DialogHeader>
-
-            <Textarea
-              aria-label="Reason for removing review"
-              value={moderationReason}
-              onChange={(e) => setModerationReason(e.target.value)}
-              placeholder="Reason for moderation (e.g., spam links, abusive language, off-topic content)..."
-              rows={4}
-              required
-              minLength={5}
-              maxLength={500}
-            />
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setModerateTarget(null);
-                  setModerationReason("");
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="destructive"
-                disabled={removeMutation.isPending}
-              >
-                {removeMutation.isPending ? "Removing..." : "Confirm Removal"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+        onSubmit={handleModerateSubmit}
+      />
     </div>
   );
 }

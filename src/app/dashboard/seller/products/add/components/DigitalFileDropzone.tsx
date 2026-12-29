@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import {
   ALLOWED_DIGITAL_FILE_ACCEPT,
   type SellerProductFormValues,
-} from "@/lib/validations";
+} from "@/lib/06-validations";
 import { formatFileSize } from "@/types";
 
 interface DigitalFileDropzoneProps {

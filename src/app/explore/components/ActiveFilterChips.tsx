@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/05-motion";
 import type { ProductCategoryRef } from "@/types";
 import type { ExploreFilters } from "./explore.filters";
 

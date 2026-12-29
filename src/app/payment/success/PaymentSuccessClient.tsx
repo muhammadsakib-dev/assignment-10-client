@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import { useCartStore } from "@/stores";
 import { type BuyerOrder, formatCurrency, formatPrice } from "@/types";
 

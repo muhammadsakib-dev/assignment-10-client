@@ -13,9 +13,9 @@ import {
 import Link from "next/link";
 import { DashboardStatCard } from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 import { type AdminOverviewData, formatPrice } from "@/types";
-import { AdminOverviewCharts } from "./AdminOverviewCharts";
+import { AdminOverviewCharts } from "./components";
 
 interface AdminOverviewClientProps {
   userName: string;

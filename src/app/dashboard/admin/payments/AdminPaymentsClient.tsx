@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 import {
   type AdminPaymentRecord,
   type ApiPaginationMeta,
@@ -36,7 +36,7 @@ import {
   formatAdminDate,
   getOrderRefNumber,
   getUserRefInfo,
-} from "../admin-utils";
+} from "../components/admin-utils";
 import { PaymentAuditSheet } from "./components";
 
 interface AdminPaymentsClientProps {

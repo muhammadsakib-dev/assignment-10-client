@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { type ReviewFormValues, reviewFormSchema } from "@/lib/validations";
+import { type ReviewFormValues, reviewFormSchema } from "@/lib/06-validations";
 import type { BuyerSubmittedReview } from "@/types";
 import { ReviewStarsSelector } from "./ReviewStarsSelector";
 

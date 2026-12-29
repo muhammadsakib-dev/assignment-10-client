@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { type AdminProductRecord, formatFileSize, formatPrice } from "@/types";
-import { getCategoryRefName } from "../../admin-utils";
+import { getCategoryRefName } from "../../components/admin-utils";
 
 interface ProductModerationDialogsProps {
   rejectTarget: AdminProductRecord | null;

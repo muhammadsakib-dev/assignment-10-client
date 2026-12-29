@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { getServerSession } from "@/lib/session";
-import { AdminDashboardShell } from "./AdminDashboardShell";
+import { getServerSession } from "@/lib/02-auth/session";
+import { AdminDashboardShell } from "./components";
 
 export const dynamic = "force-dynamic";
 

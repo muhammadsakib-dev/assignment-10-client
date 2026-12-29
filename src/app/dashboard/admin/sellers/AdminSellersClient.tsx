@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { BadgeCheck, Store } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import type {
   AdminSellerApplicationRecord,
   AdminSellerVerificationRecord,

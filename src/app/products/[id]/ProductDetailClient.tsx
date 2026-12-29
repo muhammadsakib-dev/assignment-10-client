@@ -7,8 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ApiClientError, apiFetch } from "@/lib/api";
-import { useSession } from "@/lib/auth-client";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
+import { useSession } from "@/lib/02-auth/auth-client";
 import { toCartItem, useCartStore } from "@/stores";
 import {
   getProductCategoryRef,

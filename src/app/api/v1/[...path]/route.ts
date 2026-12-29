@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import net from "node:net";
 import { type NextRequest, NextResponse } from "next/server";
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv } from "@/lib/01-config/env";
 
 // Allow up to 60s on Vercel so cold-starting backend hosts do not trigger 504 timeouts
 export const maxDuration = 60;
@@ -110,7 +110,7 @@ async function resolveBearerJwt(request: NextRequest): Promise<string | null> {
   }
 
   try {
-    const { auth } = await import("@/lib/auth");
+    const { auth } = await import("@/lib/02-auth/auth");
     const minted = await auth.api.getToken({ headers: request.headers });
     return minted?.token ?? null;
   } catch {

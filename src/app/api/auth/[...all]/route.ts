@@ -1,7 +1,7 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { getServerEnv } from "@/lib/env";
+import { auth } from "@/lib/02-auth/auth";
+import { getServerEnv } from "@/lib/01-config/env";
 
 const handlers = toNextJsHandler(auth);
 

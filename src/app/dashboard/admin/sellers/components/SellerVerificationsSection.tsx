@@ -4,8 +4,9 @@ import { cn } from "cn";
 import { BadgeCheck, ExternalLink, XCircle } from "lucide-react";
 import { StatusBadge } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
+import { toSafeExternalHref } from "@/lib/06-validations";
 import type { AdminSellerVerificationRecord } from "@/types";
-import { formatAdminDate } from "../../admin-utils";
+import { formatAdminDate } from "../../components/admin-utils";
 
 interface SellerVerificationsSectionProps {
   verifications: AdminSellerVerificationRecord[];
@@ -49,6 +50,7 @@ export function SellerVerificationsSection({
             const verification = seller.sellerVerification;
             const storeTitle =
               seller.sellerApplication?.storeName || seller.name;
+            const safeDocumentUrl = toSafeExternalHref(verification.documentUrl);
             return (
               <article
                 key={seller._id}
@@ -80,9 +82,9 @@ export function SellerVerificationsSection({
                     <span>
                       Submitted: {formatAdminDate(verification.submittedAt)}
                     </span>
-                    {verification.documentUrl ? (
+                    {safeDocumentUrl ? (
                       <a
-                        href={verification.documentUrl}
+                        href={safeDocumentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-medium text-primary hover:underline"

@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Clock, Globe } from "lucide-react";
 import Link from "next/link";
 import { StatusBadge } from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
+import { toSafeExternalHref } from "@/lib/06-validations";
 import type { SellerApplicationInfo, UserProfile } from "@/types";
 
 interface SellerApplicationStatusCardProps {
@@ -16,7 +17,9 @@ export function SellerApplicationStatusCard({
   application,
 }: SellerApplicationStatusCardProps) {
   if (profile.role === "seller") {
-    return (
+    const safePortfolioUrl = toSafeExternalHref(application?.portfolioUrl);
+
+  return (
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3.5">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-subtle text-success">
@@ -57,7 +60,9 @@ export function SellerApplicationStatusCard({
   }
 
   if (profile.role === "admin") {
-    return (
+    const safePortfolioUrl = toSafeExternalHref(application?.portfolioUrl);
+
+  return (
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="font-heading text-lg font-semibold text-foreground">
@@ -80,6 +85,8 @@ export function SellerApplicationStatusCard({
       </div>
     );
   }
+
+  const safePortfolioUrl = toSafeExternalHref(application?.portfolioUrl);
 
   return (
     <div className="space-y-5">
@@ -108,20 +115,20 @@ export function SellerApplicationStatusCard({
             {application?.storeName}
           </dd>
         </div>
-        {application?.portfolioUrl && (
+        {safePortfolioUrl && (
           <div className="min-w-0">
             <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               Portfolio
             </dt>
             <dd className="mt-1 min-w-0">
               <a
-                href={application.portfolioUrl}
+                href={safePortfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex max-w-full items-center gap-1 text-primary hover:underline"
               >
                 <Globe className="size-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{application.portfolioUrl}</span>
+                <span className="truncate">{safePortfolioUrl}</span>
               </a>
             </dd>
           </div>

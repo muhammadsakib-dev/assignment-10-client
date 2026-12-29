@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 import { type ApiPaginationMeta, type BuyerOrder, formatPrice } from "@/types";
 import { BuyerOrderDetailsSheet } from "./components";
 

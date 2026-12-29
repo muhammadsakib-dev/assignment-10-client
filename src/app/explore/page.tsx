@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { serverApiFetch } from "@/lib/server-api";
+import { serverApiFetch } from "@/lib/03-api/server-api";
 import type {
   ApiPaginationMeta,
   MarketplaceProduct,

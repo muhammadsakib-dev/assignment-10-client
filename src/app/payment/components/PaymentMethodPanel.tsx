@@ -13,7 +13,7 @@ import {
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/05-motion";
 import {
   formatCurrency,
   formatPrice,

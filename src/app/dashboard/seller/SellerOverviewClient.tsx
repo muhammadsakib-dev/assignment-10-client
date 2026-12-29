@@ -14,9 +14,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { DashboardStatCard } from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 import { formatPrice, type SellerOverviewData } from "@/types";
-import { SellerOverviewChart } from "./SellerOverviewChart";
+import { SellerOverviewChart } from "./components";
 
 interface SellerOverviewClientProps {
   userId: string;

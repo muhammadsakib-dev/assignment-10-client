@@ -33,3 +33,13 @@ export interface AiRecommendationEntry {
   product: MarketplaceProduct;
   reason: string;
 }
+
+export interface AiChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  query?: string;
+  recommendations?: AiRecommendationEntry[];
+  isStreaming?: boolean;
+  isError?: boolean;
+}

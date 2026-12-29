@@ -17,7 +17,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 import type { SellerProductRecord, SellerReviewItem } from "@/types";
 
 interface SellerReviewsClientProps {

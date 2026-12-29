@@ -5,7 +5,7 @@ import { ArrowLeft, Ban, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 
 interface PaymentCancelledClientProps {
   orderNumber: string;

@@ -15,6 +15,7 @@ import {
 } from "@/components/motion";
 import { ProductCard } from "@/components/shared";
 import { buttonVariants } from "@/components/ui/button";
+import { toSafeExternalHref } from "@/lib/06-validations";
 import type { PublicCreatorProfileData } from "@/types";
 
 interface CreatorProfileViewProps {
@@ -36,7 +37,7 @@ export function CreatorProfileView({ data }: CreatorProfileViewProps) {
   const storeName = seller.sellerApplication?.storeName || seller.name;
   const isVerified = seller.sellerVerification?.status === "verified";
   const description = seller.sellerApplication?.storeDescription || seller.bio;
-  const portfolioUrl = seller.sellerApplication?.portfolioUrl;
+  const portfolioUrl = toSafeExternalHref(seller.sellerApplication?.portfolioUrl);
 
   return (
     <main>

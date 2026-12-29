@@ -14,7 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DashboardStatCard, StatusBadge } from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/03-api/api";
 import { type BuyerOverviewData, formatPrice } from "@/types";
 
 interface BuyerOverviewClientProps {

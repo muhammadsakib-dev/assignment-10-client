@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { staggerContainerVariants, staggerItemVariants } from "@/lib/motion";
+import { staggerContainerVariants, staggerItemVariants } from "@/lib/05-motion";
 
 export default function GlobalError({
   error,

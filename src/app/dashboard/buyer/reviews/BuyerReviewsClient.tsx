@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
-import { ApiClientError, apiFetch } from "@/lib/api";
-import type { ReviewFormValues } from "@/lib/validations";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
+import type { ReviewFormValues } from "@/lib/06-validations";
 import type { BuyerReviewsData } from "@/types";
 import { EligibleProductRow, SubmittedReviewRow } from "./components";
 

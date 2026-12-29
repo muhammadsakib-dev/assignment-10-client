@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDashboardPathForRole } from "@/lib/validations";
+import { getDashboardPathForRole } from "@/lib/06-validations";
 import { calculateOrderTotals, useCartStore } from "@/stores";
 import { formatPrice, type UserRole } from "@/types";
 

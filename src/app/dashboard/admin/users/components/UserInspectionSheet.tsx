@@ -19,7 +19,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { AccountStatus, AdminUserRecord } from "@/types";
-import { formatAdminDate } from "../../admin-utils";
+import { formatAdminDate } from "../../components/admin-utils";
 
 interface UserInspectionSheetProps {
   inspectUser: AdminUserRecord | null;

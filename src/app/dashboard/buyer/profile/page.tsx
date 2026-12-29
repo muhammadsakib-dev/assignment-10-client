@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProfileSettingsPanel } from "@/components/dashboard";
-import { serverApiFetch } from "@/lib/server-api";
-import { requireRoleSession } from "@/lib/session";
+import { serverApiFetch } from "@/lib/03-api/server-api";
+import { requireRoleSession } from "@/lib/02-auth/session";
 import type { UserProfile } from "@/types";
 
 export const metadata: Metadata = {

@@ -10,7 +10,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import type {
   AccountStatus,
   AdminUserRecord,

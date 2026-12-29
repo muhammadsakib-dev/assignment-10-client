@@ -18,15 +18,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import type {
   ApiPaginationMeta,
   ProductCategoryRef,
   SellerProductRecord,
   SellerProductStatus,
 } from "@/types";
-import { SellerProductsTable } from "./components";
-import { EditProductSheet } from "./EditProductSheet";
+import { EditProductSheet, SellerProductsTable } from "./components";
 
 interface SellerProductsClientProps {
   initialProducts: SellerProductRecord[];

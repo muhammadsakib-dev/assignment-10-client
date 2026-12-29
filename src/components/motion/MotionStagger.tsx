@@ -6,7 +6,7 @@ import {
   MOTION_VIEWPORT,
   staggerContainerVariants,
   staggerItemVariants,
-} from "@/lib/motion";
+} from "@/lib/05-motion";
 
 interface MotionStaggerProps {
   children: ReactNode;

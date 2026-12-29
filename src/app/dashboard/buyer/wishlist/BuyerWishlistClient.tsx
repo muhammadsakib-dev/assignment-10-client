@@ -6,7 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ProductCard } from "@/components/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ApiClientError, apiFetch } from "@/lib/api";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import { toCartItem, useCartStore } from "@/stores";
 import type { MarketplaceProduct } from "@/types";
 

@@ -29,8 +29,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { apiFetch } from "@/lib/api";
-import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
+import { apiFetch } from "@/lib/03-api/api";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/05-motion";
 import type {
   ApiPaginationMeta,
   MarketplaceProduct,

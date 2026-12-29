@@ -33,7 +33,7 @@ import {
   formatAdminDate,
   getCategoryRefName,
   getUserRefInfo,
-} from "../../admin-utils";
+} from "../../components/admin-utils";
 
 interface AdminProductsTableProps {
   products: AdminProductRecord[];

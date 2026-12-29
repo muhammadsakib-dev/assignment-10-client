@@ -57,7 +57,7 @@ Browser (Next.js UI + React Query + Zustand)
 
 ### Payments, Streaming AI & Security
 - **Dedicated Payment Selection Phase (`/payment`) & Dual-Gateway Payments (Stripe + SSLCommerz):** Order review (`/checkout`), `CartDrawer`, and `ProductOrderSheet` (Buy Now) route buyers to the dedicated protected `/payment` page (supporting both cart orders and `?productId=...` direct purchases) where buyers select **Stripe (International Cards · USD)** or **SSLCommerz (bKash, Nagad, Rocket & BD Cards · BDT)** using live authenticated gateway status (`GET /api/payments/gateways`). `/payment/success` verifies both gateways server-side and unlocks downloads; `/payment/failed` and `/payment/cancelled` provide clear recovery flows.
-- **Live Streaming AI Discovery Assistant:** Global floating `AiDiscoveryWidget` powered by Server-Sent Events (`useAiChatStream` + `lib/ai-stream.ts`) calling the backend Gemini AI streaming endpoint with clickable product cards and graceful abort/error states.
+- **Live Streaming AI Discovery Assistant:** Global floating `AiDiscoveryWidget` powered by Server-Sent Events (`useAiChatStream` + `lib/03-api/ai-stream.ts`) calling the backend Gemini AI streaming endpoint with clickable product cards and graceful abort/error states.
 - **Hardened Security Headers & Proxy (`next.config.ts`, `/api/v1/[...path]`):** `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, production `Strict-Transport-Security`, allowlisted `images.remotePatterns` (extensible via `ALLOWED_IMAGE_HOSTS`), database-backed Better Auth brute-force rate limiting, and HMAC-signed client-IP forwarding to Express.
 
 ---
@@ -82,7 +82,7 @@ Browser (Next.js UI + React Query + Zustand)
 | **1. Server-Side Search, Filtering & Sorting** | `ExploreClient.tsx` + `explore.filters.ts` sync keyword, category, price range, rating, file type, and sort directly with URL query params and `/api/products`. |
 | **2. Backend Pagination** | `ExplorePagination.tsx` (`/explore`) plus paginated tables/lists across Buyer Purchases and Seller/Admin dashboards consume `{ totalCount, currentPage, totalPages, pageSize }`. |
 | **3. MongoDB Aggregation & Indexes** | Buyer, Seller, and Admin overview KPIs & Recharts charts render live aggregated metrics returned by Express (zero hardcoded/dummy stats). |
-| **4. JWT Verification & RBAC Middleware** | `/api/v1/[...path]/route.ts` and `src/lib/server-api.ts` mint short-lived Better Auth `EdDSA` JWTs server-side and send `Authorization: Bearer <jwt>` to Express on every API call. |
+| **4. JWT Verification & RBAC Middleware** | `/api/v1/[...path]/route.ts` and `src/lib/03-api/server-api.ts` mint short-lived Better Auth `EdDSA` JWTs server-side and send `Authorization: Bearer <jwt>` to Express on every API call. |
 
 ---
 
@@ -141,25 +141,33 @@ client/
     ├── proxy.ts                    # Reload-safe cookie guard for protected routes
     ├── app/
     │   ├── (auth)/                 # Split-panel /login and /register
+    │   ├── (info)/                 # Static public pages: /about, /contact, /privacy, /terms, /unauthorized
     │   ├── api/
     │   │   ├── auth/[...all]/      # Better Auth handler
     │   │   ├── upload/avatar/      # Magic-byte validated Cloudinary avatar upload
     │   │   ├── upload/product-image/ # Seller/Admin RBAC Cloudinary thumbnail upload
     │   │   └── v1/[...path]/       # Streaming BFF proxy attaching EdDSA JWT server-side
     │   ├── dashboard/
-    │   │   ├── buyer/              # Overview, purchases, reviews, wishlist, profile
-    │   │   ├── seller/             # Overview, add product, products, sales, earnings, reviews, profile
-    │   │   └── admin/              # Overview, users, sellers, products, orders, payments, reviews, profile
+    │   │   ├── buyer/              # Overview, components/, purchases, reviews, wishlist, profile
+    │   │   ├── seller/             # Overview, components/, add product, products, sales, earnings, reviews, profile
+    │   │   └── admin/              # Overview, components/, users, sellers, products, orders, payments, reviews, profile
     │   ├── creators/[id]/          # Public creator storefront
     │   ├── explore/                # URL-synced search, filter, sort & pagination
-    │   ├── products/[id]/          # Product details, gallery, order sheet & verified reviews
+    │   ├── products/[id]/          # Product details & numbered components/ (01-gallery..04-reviews)
     │   ├── checkout/               # Protected checkout order review
     │   ├── payment/                # Dedicated payment selection (/payment) + success, failed, cancelled
     │   ├── become-a-seller/        # Public benefits/onboarding & Buyer application form
-    │   └── about | contact | privacy | terms | unauthorized | profile
-    ├── components/                 # auth/, dashboard/, home/, motion/, providers/, shared/, ui/
-    ├── hooks/                      # use-debounced-value.ts, useAiChatStream.ts
-    ├── lib/                        # env.ts, auth.ts, auth-client.ts, mongodb.ts, api.ts, server-api.ts, session.ts, ai-stream.ts, validations/
+    │   └── profile/                # Role-aware profile redirect
+    ├── components/
+    │   ├── ui/                     # shadcn/ui primitives
+    │   ├── providers/              # AppProviders (React Query, Motion, Toaster)
+    │   ├── motion/                 # MotionReveal, MotionStagger
+    │   ├── shared/                 # 01-navigation/, 02-search/, 03-commerce/, 04-ai-discovery/, 05-common/
+    │   ├── auth/                   # 01-layout/, 02-fields/, 03-actions/
+    │   ├── home/                   # 01-hero/, 02-catalog/, 03-trust/
+    │   └── dashboard/              # 01-layout/, 02-profile/
+    ├── hooks/                      # use-debounced-value.ts, use-ai-chat-stream.ts
+    ├── lib/                        # 01-config/, 02-auth/, 03-api/, 04-media/, 05-motion/, 06-validations/
     ├── stores/                     # cart.store.ts, theme.store.ts
     └── types/                      # Self-contained frontend TypeScript domain types
 ```
@@ -168,7 +176,7 @@ client/
 
 ## Environment Variables Setup
 
-Create `client/.env` using the minimal production-ready set below. During local development (`npm run dev`), `src/lib/env.ts` automatically resolves `APP_URL` to `http://localhost:3000`, `API_URL` to `http://localhost:5000/api`, and derives `BETTER_AUTH_URL` from `APP_URL` — so you never need duplicate Dev/Prod blocks. All variables remain strictly server-only (zero `NEXT_PUBLIC_` keys).
+Create `client/.env` using the minimal production-ready set below. During local development (`npm run dev`), `src/lib/01-config/env.ts` automatically resolves `APP_URL` to `http://localhost:3000`, `API_URL` to `http://localhost:5000/api`, and derives `BETTER_AUTH_URL` from `APP_URL` — so you never need duplicate Dev/Prod blocks. All variables remain strictly server-only (zero `NEXT_PUBLIC_` keys).
 
 ```env
 # Core (Required)

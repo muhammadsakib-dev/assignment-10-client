@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   ALLOWED_DIGITAL_FILE_ACCEPT,
   type SellerProductFormValues,
-} from "@/lib/validations";
+} from "@/lib/06-validations";
 import {
   formatFileSize,
   type ProductCategoryRef,

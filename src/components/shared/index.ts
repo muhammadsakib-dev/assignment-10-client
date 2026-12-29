@@ -1,12 +1,28 @@
-export { AiDiscoveryWidget } from "./AiDiscoveryWidget";
-export { BrandLogo } from "./BrandLogo";
-export { CartDrawer } from "./CartDrawer";
-export { Footer } from "./Footer";
-export { ImageUploadField } from "./ImageUploadField";
-export { MarketplaceSearch } from "./MarketplaceSearch";
-export { Navbar } from "./Navbar";
-export { NotFoundView } from "./NotFoundView";
-export { ProductCard } from "./ProductCard";
-export { ProductCardSkeleton } from "./ProductCardSkeleton";
-export { SectionHeading } from "./SectionHeading";
-export { ThemeToggle } from "./ThemeToggle";
+export {
+  BrandLogo,
+  Footer,
+  MobileNavDrawer,
+  type NavItem,
+  Navbar,
+  ThemeToggle,
+} from "./01-navigation";
+export {
+  MarketplaceSearch,
+  MarketplaceSearchDropdown,
+  type MarketplaceSearchProps,
+} from "./02-search";
+export {
+  CartDrawer,
+  ProductCard,
+  ProductCardSkeleton,
+} from "./03-commerce";
+export {
+  AiChatProductCard,
+  AiChatThread,
+  AiDiscoveryWidget,
+} from "./04-ai-discovery";
+export {
+  ImageUploadField,
+  NotFoundView,
+  SectionHeading,
+} from "./05-common";
