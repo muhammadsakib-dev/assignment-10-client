@@ -177,7 +177,9 @@ export function BuyerPurchasesClient({
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
+                          <span className="text-xs text-muted-foreground">
+                            —
+                          </span>
                         )}
                       </TableCell>
 
@@ -206,23 +208,25 @@ export function BuyerPurchasesClient({
                             Details
                           </Button>
 
-                          {isPaid && order.items.length === 1 && primaryItem && (
-                            <a
-                              href={`/api/v1/buyer/orders/${order._id}/download/${primaryItem.productId}`}
-                              className={buttonVariants({
-                                variant: "default",
-                                size: "sm",
-                                className:
-                                  "h-8 gap-1 bg-primary px-2.5 text-xs text-primary-foreground hover:bg-primary-hover",
-                              })}
-                            >
-                              <Download
-                                className="size-3.5"
-                                aria-hidden="true"
-                              />
-                              Download
-                            </a>
-                          )}
+                          {isPaid &&
+                            order.items.length === 1 &&
+                            primaryItem && (
+                              <a
+                                href={`/api/v1/buyer/orders/${order._id}/download/${primaryItem.productId}`}
+                                className={buttonVariants({
+                                  variant: "default",
+                                  size: "sm",
+                                  className:
+                                    "h-8 gap-1 bg-primary px-2.5 text-xs text-primary-foreground hover:bg-primary-hover",
+                                })}
+                              >
+                                <Download
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                                Download
+                              </a>
+                            )}
                         </div>
                       </TableCell>
                     </TableRow>

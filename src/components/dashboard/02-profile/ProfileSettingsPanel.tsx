@@ -12,9 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import { authClient } from "@/lib/02-auth/auth-client";
-import { type ProfileFormValues, profileFormSchema } from "@/lib/06-validations";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
+import {
+  type ProfileFormValues,
+  profileFormSchema,
+} from "@/lib/06-validations";
 import type { UserProfile } from "@/types";
 import { ProfileAccountSummary } from "./ProfileAccountSummary";
 

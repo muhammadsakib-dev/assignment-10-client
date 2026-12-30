@@ -37,7 +37,9 @@ export function CreatorProfileView({ data }: CreatorProfileViewProps) {
   const storeName = seller.sellerApplication?.storeName || seller.name;
   const isVerified = seller.sellerVerification?.status === "verified";
   const description = seller.sellerApplication?.storeDescription || seller.bio;
-  const portfolioUrl = toSafeExternalHref(seller.sellerApplication?.portfolioUrl);
+  const portfolioUrl = toSafeExternalHref(
+    seller.sellerApplication?.portfolioUrl,
+  );
 
   return (
     <main>

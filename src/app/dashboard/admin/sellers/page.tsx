@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { serverApiFetch } from "@/lib/03-api/server-api";
 import { getServerSession } from "@/lib/02-auth/session";
+import { serverApiFetch } from "@/lib/03-api/server-api";
 import type {
   AdminSellerApplicationRecord,
   AdminSellerVerificationRecord,

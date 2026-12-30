@@ -18,7 +18,9 @@ export function BrandLogo({
   const textSize = size === "sm" ? "text-base" : "text-[17px]";
 
   const content = (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
+    <span
+      className={cn("inline-flex items-center gap-2.5 select-none", className)}
+    >
       <span
         className={cn(
           "inline-flex shrink-0 items-center justify-center bg-primary text-primary-foreground shadow-2xs ring-1 ring-primary/15",
@@ -33,7 +35,14 @@ export function BrandLogo({
           className={size === "sm" ? "size-3.5" : "size-4"}
           xmlns="http://www.w3.org/2000/svg"
         >
-          <rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.25" fill="currentColor" />
+          <rect
+            x="2.5"
+            y="2.5"
+            width="6.5"
+            height="6.5"
+            rx="1.25"
+            fill="currentColor"
+          />
           <rect
             x="11"
             y="2.5"
@@ -43,7 +52,14 @@ export function BrandLogo({
             fill="currentColor"
             fillOpacity="0.45"
           />
-          <rect x="2.5" y="11" width="6.5" height="6.5" rx="1.25" fill="currentColor" />
+          <rect
+            x="2.5"
+            y="11"
+            width="6.5"
+            height="6.5"
+            rx="1.25"
+            fill="currentColor"
+          />
           <rect
             x="11"
             y="11"

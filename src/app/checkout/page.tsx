@@ -18,7 +18,5 @@ export default async function CheckoutPage() {
     redirect("/unauthorized?reason=blocked");
   }
 
-  return (
-    <CheckoutClient userRole={session.role} userEmail={session.email} />
-  );
+  return <CheckoutClient userRole={session.role} userEmail={session.email} />;
 }

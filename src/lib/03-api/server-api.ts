@@ -14,7 +14,7 @@ export interface ServerApiOptions extends Omit<RequestInit, "body"> {
 
 export async function serverApiFetch<T>(
   path: string,
-  options: ServerApiOptions = {}
+  options: ServerApiOptions = {},
 ): Promise<{ data: T; message?: string; meta?: ApiPaginationMeta }> {
   const { API_URL } = getServerEnv();
   const baseUrl = API_URL.replace(/\/+$/, "");
@@ -50,7 +50,7 @@ export async function serverApiFetch<T>(
       payload && !payload.success
         ? payload.message
         : `API request failed with status ${response.status}`,
-      payload && !payload.success ? payload.error : undefined
+      payload && !payload.success ? payload.error : undefined,
     );
   }
 

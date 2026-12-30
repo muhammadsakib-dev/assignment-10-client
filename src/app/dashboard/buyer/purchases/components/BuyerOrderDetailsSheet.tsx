@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  CheckCircle2,
-  Download,
-  ImageOff,
-  Receipt,
-  Star,
-} from "lucide-react";
+import { CheckCircle2, Download, ImageOff, Receipt, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { StatusBadge } from "@/components/dashboard";
@@ -204,7 +198,9 @@ export function BuyerOrderDetailsSheet({
               </div>
               <div className="flex items-center justify-between text-muted-foreground">
                 <span>Creator Discount</span>
-                <span className={order.discountAmount > 0 ? "text-success" : ""}>
+                <span
+                  className={order.discountAmount > 0 ? "text-success" : ""}
+                >
                   {order.discountAmount > 0
                     ? `-${formatPrice(order.discountAmount)}`
                     : "$0.00"}

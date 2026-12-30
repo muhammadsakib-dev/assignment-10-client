@@ -1,12 +1,12 @@
 import { ObjectId } from "mongodb";
 import { type NextRequest, NextResponse } from "next/server";
+import { getMongoDb } from "@/lib/01-config/mongodb";
 import { auth } from "@/lib/02-auth/auth";
 import {
   handleCloudinaryImageUpload,
   isAllowedUploadOrigin,
   isRateLimitedPersistent,
 } from "@/lib/04-media";
-import { getMongoDb } from "@/lib/01-config/mongodb";
 
 export const maxDuration = 30;
 

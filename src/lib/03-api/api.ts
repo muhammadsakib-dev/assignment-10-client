@@ -27,14 +27,18 @@ export interface ApiFetchResult<T> {
 
 export async function apiFetch<T>(
   path: string,
-  options: ApiFetchOptions = {}
+  options: ApiFetchOptions = {},
 ): Promise<ApiFetchResult<T>> {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
 
   const headers = new Headers(options.headers);
-  if (!isFormData && options.body !== undefined && !headers.has("Content-Type")) {
+  if (
+    !isFormData &&
+    options.body !== undefined &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -60,7 +64,7 @@ export async function apiFetch<T>(
       payload && !payload.success
         ? payload.message
         : `Request failed with status ${response.status}`,
-      payload && !payload.success ? payload.error : undefined
+      payload && !payload.success ? payload.error : undefined,
     );
   }
 

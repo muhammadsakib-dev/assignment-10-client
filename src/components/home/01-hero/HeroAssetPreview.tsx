@@ -98,7 +98,10 @@ export function HeroAssetPreview() {
               <motion.div
                 key={product._id}
                 whileHover={{ y: -2 }}
-                transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                transition={{
+                  duration: MOTION_DURATION.fast,
+                  ease: MOTION_EASE,
+                }}
               >
                 <Link
                   href={`/products/${product._id}`}

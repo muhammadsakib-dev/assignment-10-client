@@ -336,7 +336,10 @@ export function ExploreClient({
                 key={apiQuery}
                 initial={{ opacity: 0.7 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                transition={{
+                  duration: MOTION_DURATION.fast,
+                  ease: MOTION_EASE,
+                }}
                 className={cn(
                   "grid grid-cols-1 gap-6 transition-opacity sm:grid-cols-2 xl:grid-cols-3",
                   isPlaceholderData && isFetching && "opacity-60",

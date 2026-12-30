@@ -20,8 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import { authClient, signUp } from "@/lib/02-auth/auth-client";
+import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import {
   getSafeCallbackUrl,
   type RegisterFormValues,

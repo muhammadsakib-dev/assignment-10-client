@@ -50,7 +50,9 @@ export function SellerVerificationsSection({
             const verification = seller.sellerVerification;
             const storeTitle =
               seller.sellerApplication?.storeName || seller.name;
-            const safeDocumentUrl = toSafeExternalHref(verification.documentUrl);
+            const safeDocumentUrl = toSafeExternalHref(
+              verification.documentUrl,
+            );
             return (
               <article
                 key={seller._id}

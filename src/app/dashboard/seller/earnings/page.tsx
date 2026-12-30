@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { serverApiFetch } from "@/lib/03-api/server-api";
 import { requireRoleSession } from "@/lib/02-auth/session";
+import { serverApiFetch } from "@/lib/03-api/server-api";
 import type { SellerEarningsData } from "@/types";
 import { SellerEarningsClient } from "./SellerEarningsClient";
 

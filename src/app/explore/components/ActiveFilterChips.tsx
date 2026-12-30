@@ -84,7 +84,10 @@ export function ActiveFilterChips({
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: MOTION_DURATION.instant, ease: MOTION_EASE }}
+            transition={{
+              duration: MOTION_DURATION.instant,
+              ease: MOTION_EASE,
+            }}
             type="button"
             onClick={chip.onClear}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"

@@ -181,7 +181,10 @@ export function ProductPurchaseCard({
           <>
             <motion.div
               whileTap={nonBuyerBlocked ? undefined : { scale: 0.99 }}
-              transition={{ duration: MOTION_DURATION.instant, ease: MOTION_EASE }}
+              transition={{
+                duration: MOTION_DURATION.instant,
+                ease: MOTION_EASE,
+              }}
             >
               <Button
                 type="button"

@@ -2,8 +2,8 @@ export {
   BrandLogo,
   Footer,
   MobileNavDrawer,
-  type NavItem,
   Navbar,
+  type NavItem,
   ThemeToggle,
 } from "./01-navigation";
 export {
