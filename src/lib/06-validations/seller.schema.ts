@@ -4,7 +4,7 @@ import { isValidPublicHttpUrl } from "./auth.schema";
 export const ALLOWED_DIGITAL_FILE_ACCEPT =
   ".zip,.rar,.7z,.pdf,.epub,.fig,.psd,.ai,.sketch,.xd,.pptx,.svg,.png,.jpg,.jpeg,.webp,.json";
 
-export const MAX_DIGITAL_FILE_BYTES = 50 * 1024 * 1024;
+export const MAX_DIGITAL_FILE_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel-safe)
 
 export function parseDelimitedList(raw: string): string[] {
   return raw

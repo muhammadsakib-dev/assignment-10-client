@@ -16,7 +16,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
-import { uploadDigitalAssetDirect } from "@/lib/03-api/direct-upload";
 import {
   MAX_DIGITAL_FILE_BYTES,
   parseDelimitedList,
@@ -90,7 +89,6 @@ export function EditProductSheet({
 }: EditProductSheetProps) {
   const [replacementFile, setReplacementFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isThumbnailUploading, setIsThumbnailUploading] = useState(false);
   const requiresFileUpload = product?.hasDeliverableFile === false;
 
@@ -114,7 +112,6 @@ export function EditProductSheet({
     reset(toEditFormValues(product, fallbackCategoryId));
     setReplacementFile(null);
     setFileError(null);
-    setUploadProgress(null);
   }, [product, fallbackCategoryId, reset]);
 
   const updateMutation = useMutation({
@@ -126,31 +123,29 @@ export function EditProductSheet({
       const previewImages = parseDelimitedList(values.previewImagesText);
       const tags = parseDelimitedList(values.tagsText);
 
-      let directUploadFields: {
-        uploadToken?: string;
-        uploadedFileId?: string;
-        fileType?: string;
-        fileSize?: string;
-      } = {};
-
       if (replacementFile) {
-        const { uploadToken, uploadedFileId } = await uploadDigitalAssetDirect(
-          replacementFile,
-          {
-            productId: product._id,
-            onProgress: setUploadProgress,
-          },
-        );
-        directUploadFields = {
-          uploadToken,
-          uploadedFileId,
-          ...(values.fileType.trim()
-            ? { fileType: values.fileType.trim().toUpperCase() }
-            : {}),
-          ...(values.fileSize.trim()
-            ? { fileSize: values.fileSize.trim() }
-            : {}),
-        };
+        const formData = new FormData();
+        formData.append("file", replacementFile);
+        formData.append("name", values.name.trim());
+        formData.append("categoryId", values.categoryId);
+        formData.append("shortDescription", values.shortDescription.trim());
+        formData.append("fullDescription", values.fullDescription.trim());
+        formData.append("thumbnail", values.thumbnail.trim());
+        formData.append("regularPrice", values.regularPrice.trim());
+        formData.append("discountPrice", values.discountPrice.trim());
+        formData.append("previewImages", JSON.stringify(previewImages));
+        formData.append("tags", JSON.stringify(tags));
+        if (values.fileType.trim()) {
+          formData.append("fileType", values.fileType.trim().toUpperCase());
+        }
+        if (values.fileSize.trim()) {
+          formData.append("fileSize", values.fileSize.trim());
+        }
+
+        return apiFetch(`/seller/products/${product._id}`, {
+          method: "PATCH",
+          body: formData,
+        });
       }
 
       return apiFetch(`/seller/products/${product._id}`, {
@@ -167,7 +162,6 @@ export function EditProductSheet({
             ? Number(values.discountPrice)
             : null,
           tags,
-          ...directUploadFields,
         },
       });
     },
@@ -180,13 +174,8 @@ export function EditProductSheet({
       toast.error(
         err instanceof ApiClientError
           ? err.message
-          : err instanceof Error
-            ? err.message
-            : "Could not update product.",
+          : "Could not update product.",
       );
-    },
-    onSettled: () => {
-      setUploadProgress(null);
     },
   });
 
@@ -206,7 +195,7 @@ export function EditProductSheet({
     }
 
     if (file.size > MAX_DIGITAL_FILE_BYTES) {
-      setFileError("Replacement file must not exceed 50 MB.");
+      setFileError("Replacement file must not exceed 4 MB.");
       setReplacementFile(null);
       event.target.value = "";
       return;
@@ -215,15 +204,6 @@ export function EditProductSheet({
     if (ext === "svg" && file.size > 2 * 1024 * 1024) {
       setFileError(
         "SVG assets must be 2 MB or smaller (package larger bundles as .zip).",
-      );
-      setReplacementFile(null);
-      event.target.value = "";
-      return;
-    }
-
-    if (ext === "json" && file.size > 5 * 1024 * 1024) {
-      setFileError(
-        "JSON assets must be 5 MB or smaller (package larger bundles as .zip).",
       );
       setReplacementFile(null);
       event.target.value = "";
@@ -314,11 +294,7 @@ export function EditProductSheet({
                     aria-hidden="true"
                   />
                 )}
-                {updateMutation.isPending
-                  ? uploadProgress !== null && uploadProgress < 100
-                    ? `Uploading (${uploadProgress}%)...`
-                    : "Saving..."
-                  : "Save Updates"}
+                Save Updates
               </Button>
             </div>
           </SheetFooter>

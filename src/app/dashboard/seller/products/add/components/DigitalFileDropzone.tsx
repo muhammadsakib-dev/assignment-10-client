@@ -37,7 +37,7 @@ export function DigitalFileDropzone({
     <div className="space-y-4 border-t border-border/70 pt-5">
       <div className="space-y-2">
         <Label htmlFor="prod-file-upload">
-          Digital Product Package (Max 50 MB)
+          Digital Product Package (Max 4 MB)
         </Label>
         <input
           ref={fileInputRef}
@@ -85,7 +85,7 @@ export function DigitalFileDropzone({
               Choose digital product archive or file
             </span>
             <span className="font-mono text-[11px] text-muted-foreground">
-              ZIP, PDF, FIG, SVG, PSD, EPUB, JSON, Images · Up to 50 MB
+              ZIP, PDF, FIG, SVG, PSD, EPUB, JSON, Images · Up to 4 MB
             </span>
           </label>
         )}
@@ -114,7 +114,7 @@ export function DigitalFileDropzone({
           <Label htmlFor="prod-filesize">File Size</Label>
           <Input
             id="prod-filesize"
-            placeholder="Auto-detected (e.g. 24.5 MB)"
+            placeholder="Auto-detected (e.g. 2.4 MB)"
             disabled={disabled}
             aria-invalid={Boolean(errors.fileSize)}
             className="h-10 bg-card font-mono"

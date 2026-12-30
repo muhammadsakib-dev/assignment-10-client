@@ -53,7 +53,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https:${isProd ? "" : " http://localhost:* http://127.0.0.1:*"}`,
   "font-src 'self' data:",
-  "connect-src 'self' https://api.cloudinary.com https://www.googleapis.com",
+  "connect-src 'self' https://api.cloudinary.com",
   ...(isProd ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 

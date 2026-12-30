@@ -230,8 +230,8 @@ export function EditProductFormFields({
       <div className="space-y-1.5 border-t border-border/70 pt-3">
         <Label htmlFor="edit-prod-file">
           {requiresFileUpload
-            ? "Upload New Deliverable File (Required, max 50 MB)"
-            : "Replace Deliverable File (Optional, max 50 MB)"}
+            ? "Upload New Deliverable File (Required, max 4 MB)"
+            : "Replace Deliverable File (Optional, max 4 MB)"}
         </Label>
         <Input
           id="edit-prod-file"

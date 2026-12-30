@@ -10,7 +10,6 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
-import { uploadDigitalAssetDirect } from "@/lib/03-api/direct-upload";
 import {
   MAX_DIGITAL_FILE_BYTES,
   parseDelimitedList,
@@ -35,7 +34,6 @@ export function AddProductClient({ categories }: AddProductClientProps) {
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isThumbnailUploading, setIsThumbnailUploading] = useState(false);
 
   const {
@@ -69,39 +67,34 @@ export function AddProductClient({ categories }: AddProductClientProps) {
         throw new Error("Digital product file upload is required");
       }
 
-      const { uploadToken, uploadedFileId } = await uploadDigitalAssetDirect(
-        selectedFile,
-        {
-          onProgress: setUploadProgress,
-        },
-      );
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("name", values.name.trim());
+      formData.append("categoryId", values.categoryId);
+      formData.append("shortDescription", values.shortDescription.trim());
+      formData.append("fullDescription", values.fullDescription.trim());
+      formData.append("thumbnail", values.thumbnail.trim());
+      formData.append("regularPrice", values.regularPrice.trim());
+
+      if (values.discountPrice.trim()) {
+        formData.append("discountPrice", values.discountPrice.trim());
+      }
+      if (values.fileType.trim()) {
+        formData.append("fileType", values.fileType.trim().toUpperCase());
+      }
+      if (values.fileSize.trim()) {
+        formData.append("fileSize", values.fileSize.trim());
+      }
 
       const previewUrls = parseDelimitedList(values.previewImagesText);
+      formData.append("previewImages", JSON.stringify(previewUrls));
+
       const tags = parseDelimitedList(values.tagsText);
+      formData.append("tags", JSON.stringify(tags));
 
       return apiFetch("/seller/products", {
         method: "POST",
-        body: {
-          name: values.name.trim(),
-          categoryId: values.categoryId,
-          shortDescription: values.shortDescription.trim(),
-          fullDescription: values.fullDescription.trim(),
-          thumbnail: values.thumbnail.trim(),
-          regularPrice: Number(values.regularPrice),
-          ...(values.discountPrice.trim()
-            ? { discountPrice: Number(values.discountPrice) }
-            : {}),
-          ...(values.fileType.trim()
-            ? { fileType: values.fileType.trim().toUpperCase() }
-            : {}),
-          ...(values.fileSize.trim()
-            ? { fileSize: values.fileSize.trim() }
-            : {}),
-          previewImages: previewUrls,
-          tags,
-          uploadToken,
-          uploadedFileId,
-        },
+        body: formData,
       });
     },
     onSuccess: () => {
@@ -118,9 +111,6 @@ export function AddProductClient({ categories }: AddProductClientProps) {
             ? err.message
             : "Could not submit product.",
       );
-    },
-    onSettled: () => {
-      setUploadProgress(null);
     },
   });
 
@@ -140,7 +130,7 @@ export function AddProductClient({ categories }: AddProductClientProps) {
     }
 
     if (file.size > MAX_DIGITAL_FILE_BYTES) {
-      setFileError("File size must not exceed 50 MB.");
+      setFileError("File size must not exceed 4 MB.");
       setSelectedFile(null);
       event.target.value = "";
       return;
@@ -149,15 +139,6 @@ export function AddProductClient({ categories }: AddProductClientProps) {
     if (ext === "svg" && file.size > 2 * 1024 * 1024) {
       setFileError(
         "SVG assets must be 2 MB or smaller (package larger bundles as .zip).",
-      );
-      setSelectedFile(null);
-      event.target.value = "";
-      return;
-    }
-
-    if (ext === "json" && file.size > 5 * 1024 * 1024) {
-      setFileError(
-        "JSON assets must be 5 MB or smaller (package larger bundles as .zip).",
       );
       setSelectedFile(null);
       event.target.value = "";
@@ -284,11 +265,7 @@ export function AddProductClient({ categories }: AddProductClientProps) {
             {createMutation.isPending && (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             )}
-            {createMutation.isPending
-              ? uploadProgress !== null && uploadProgress < 100
-                ? `Uploading file (${uploadProgress}%)...`
-                : "Verifying & submitting..."
-              : "Submit Product for Approval"}
+            Submit Product for Approval
           </Button>
         </div>
       </form>

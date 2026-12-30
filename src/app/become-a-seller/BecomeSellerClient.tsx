@@ -48,7 +48,7 @@ const CREATOR_BENEFITS = [
     icon: ShieldCheck,
     title: "Private encrypted storage",
     description:
-      "Upload digital packages up to 50 MB stored outside public web roots and delivered only to verified buyers.",
+      "Upload digital packages up to 4 MB stored outside public web roots and delivered only to verified buyers.",
   },
   {
     icon: Store,

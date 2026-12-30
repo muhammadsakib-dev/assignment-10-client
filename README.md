@@ -28,7 +28,7 @@ Browser (Next.js UI + React Query + Zustand)
                                   ▼
                     Express 5 REST API (server/)
                       ├── MongoDB Atlas (6 collections + aggregations + indexes)
-                      ├── Google Drive API v3 (Private Vault — auto-deletes rejected assets)
+                      ├── Private Asset Vault (Google Drive API v3 + MongoDB GridFS fallback)
                       ├── Stripe Hosted Checkout (USD, server-verified)
                       └── Google Gemini AI (structured & SSE streaming recommendations)
 ```
@@ -51,7 +51,7 @@ Browser (Next.js UI + React Query + Zustand)
 
 ### Dedicated Role Dashboards (100% Real Database Data)
 - **Buyer (`/dashboard/buyer`):** Overview KPIs, `/purchases` (paginated order history table with payment & order statuses, Order Details & Transaction Info sheet, and authorized private downloads), `/reviews` (create/edit/delete verified reviews), `/wishlist` (saved items), and `/profile`.
-- **Seller (`/dashboard/seller`):** Overview with Recharts analytics, `/products/add` (Direct Resumable Upload up to 50 MB to Google Drive Private Vault bypassing Vercel's 4.5 MB limit, with live progress), `/products` (status tracking, Admin rejection reasons, edit sheet, archive/delete), `/sales`, `/earnings` (90% seller net / 10% platform commission), `/reviews` (read-only + filters), and `/profile` (profile editor, Seller Verification badge requests, and live approved product listings preview).
+- **Seller (`/dashboard/seller`):** Overview with Recharts analytics, `/products/add` (Vercel-safe 4 MB private file upload routed through `/api/v1/[...path]`), `/products` (status tracking, Admin rejection reasons, edit sheet, archive/delete), `/sales`, `/earnings` (90% seller net / 10% platform commission), `/reviews` (read-only + filters), and `/profile` (profile editor, Seller Verification badge requests, and live approved product listings preview).
 - **Admin (`/dashboard/admin`):** Overview with Recharts charts (monthly revenue, user registrations, category distribution), `/users` (role change, block/unblock with self-demotion & last-active-Admin safeguards), `/sellers` (applications & verification reviews), `/products` (approve, reject with required reason, archive, delete), `/orders`, `/payments`, `/reviews` (moderation with required reason), and `/profile`.
 
 ### Payments, Streaming AI & Security

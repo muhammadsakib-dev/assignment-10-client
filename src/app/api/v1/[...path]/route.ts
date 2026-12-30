@@ -188,15 +188,6 @@ async function proxyToExpress(
     forwardHeaders.set("accept", accept);
   }
 
-  const requestOrigin = request.headers.get("origin");
-  const validatedOrigin =
-    requestOrigin && allowedOrigins.includes(requestOrigin)
-      ? requestOrigin
-      : allowedOrigins[0];
-  if (validatedOrigin) {
-    forwardHeaders.set("x-pixelmart-origin", validatedOrigin);
-  }
-
   const jwtToken = await resolveBearerJwt(request);
   if (jwtToken) {
     forwardHeaders.set("authorization", `Bearer ${jwtToken}`);
