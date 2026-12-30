@@ -143,6 +143,16 @@ export const registerSchema = z
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 
+function hasControlCharacter(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function getSafeCallbackUrl(raw: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
@@ -150,7 +160,7 @@ export function getSafeCallbackUrl(raw: string | null): string | null {
     !trimmed.startsWith("/") ||
     trimmed.startsWith("//") ||
     trimmed.includes("\\") ||
-    /[\u0000-\u001f\u007f]/.test(trimmed)
+    hasControlCharacter(trimmed)
   ) {
     return null;
   }
