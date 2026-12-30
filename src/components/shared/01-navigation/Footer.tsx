@@ -49,6 +49,7 @@ export function Footer() {
                 aria-label="Follow PixelMart on X"
                 className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
               >
+                <span className="sr-only">Follow PixelMart on X</span>
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -66,6 +67,7 @@ export function Footer() {
                 aria-label="PixelMart on GitHub"
                 className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
               >
+                <span className="sr-only">PixelMart on GitHub</span>
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -83,6 +85,7 @@ export function Footer() {
                 aria-label="PixelMart on LinkedIn"
                 className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
               >
+                <span className="sr-only">PixelMart on LinkedIn</span>
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
