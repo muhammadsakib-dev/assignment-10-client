@@ -166,7 +166,7 @@ client/
     │   ├── home/                   # 01-hero/, 02-catalog/, 03-trust/
     │   └── dashboard/              # 01-layout/, 02-profile/
     ├── hooks/                      # use-debounced-value.ts, use-ai-chat-stream.ts
-    ├── lib/                        # 01-config/, 02-auth/, 03-api/, 04-media/, 05-motion/, 06-validations/
+    ├── lib/                        # 01-config/, 02-auth/, 03-api/, 04-media/, 05-motion/, 06-validations/, 07-formatters/
     ├── stores/                     # cart.store.ts, theme.store.ts
     └── types/                      # Self-contained frontend TypeScript domain types
 ```

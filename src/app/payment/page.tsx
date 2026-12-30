@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/02-auth/session";
 import { serverApiFetch } from "@/lib/03-api/server-api";
+import { isValidObjectId } from "@/lib/06-validations";
 import type {
   MarketplaceProduct,
   PaymentGatewaysResponse,
@@ -14,8 +15,6 @@ export const metadata: Metadata = {
   description:
     "Pay securely with Stripe (USD) to complete your server-verified PixelMart checkout.",
 };
-
-const OBJECT_ID_REGEX = /^[a-fA-F0-9]{24}$/;
 
 interface PaymentPageProps {
   searchParams: Promise<{ productId?: string }>;
@@ -52,7 +51,7 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
   let directProductMissing = false;
 
   if (rawProductId) {
-    if (!OBJECT_ID_REGEX.test(rawProductId)) {
+    if (!isValidObjectId(rawProductId)) {
       directProductMissing = true;
     } else {
       try {

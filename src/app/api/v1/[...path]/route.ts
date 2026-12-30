@@ -7,6 +7,28 @@ import { getServerEnv } from "@/lib/01-config/env";
 export const maxDuration = 60;
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const PUBLIC_CATALOG_EXACT_PATHS = new Set([
+  "categories",
+  "products",
+  "products/featured",
+  "products/trending",
+  "products/recent",
+  "products/suggestions",
+  "creators/featured",
+  "reviews/featured",
+]);
+const PUBLIC_CATALOG_DETAIL_PATTERN = /^(products|creators)\/[a-f0-9]{24}$/;
+
+function isPublicReadOnlyCatalogGet(
+  method: string,
+  relativeLowerPath: string,
+): boolean {
+  if (method.toUpperCase() !== "GET") return false;
+  return (
+    PUBLIC_CATALOG_EXACT_PATHS.has(relativeLowerPath) ||
+    PUBLIC_CATALOG_DETAIL_PATTERN.test(relativeLowerPath)
+  );
+}
 
 function hasBetterAuthSessionCookie(request: NextRequest): boolean {
   return Boolean(
@@ -188,9 +210,17 @@ async function proxyToExpress(
     forwardHeaders.set("accept", accept);
   }
 
-  const jwtToken = await resolveBearerJwt(request);
-  if (jwtToken) {
-    forwardHeaders.set("authorization", `Bearer ${jwtToken}`);
+  const isPublicCatalogRead = isPublicReadOnlyCatalogGet(
+    request.method,
+    relativeLowerPath,
+  );
+
+  // Skip Better Auth + MongoDB JWT minting on strictly public GET catalog queries
+  if (!isPublicCatalogRead) {
+    const jwtToken = await resolveBearerJwt(request);
+    if (jwtToken) {
+      forwardHeaders.set("authorization", `Bearer ${jwtToken}`);
+    }
   }
 
   const clientIp = extractClientIp(request);
@@ -252,7 +282,12 @@ async function proxyToExpress(
       responseHeaders.set("x-accel-buffering", "no");
       responseHeaders.set("connection", "keep-alive");
     } else {
-      responseHeaders.set("cache-control", "private, no-store");
+      const upstreamCacheControl = upstream.headers.get("cache-control");
+      if (isPublicCatalogRead && upstream.ok && upstreamCacheControl) {
+        responseHeaders.set("cache-control", upstreamCacheControl);
+      } else {
+        responseHeaders.set("cache-control", "private, no-store");
+      }
     }
 
     return new Response(upstream.body, {

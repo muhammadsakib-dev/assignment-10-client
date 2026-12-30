@@ -38,13 +38,20 @@ const SKELETON_KEYS = [
   "cat-sk-6",
 ] as const;
 
-export function CategoryBrowseSection() {
+interface CategoryBrowseSectionProps {
+  initialCategories?: ProductCategoryRef[];
+}
+
+export function CategoryBrowseSection({
+  initialCategories,
+}: CategoryBrowseSectionProps) {
   const { data: liveCategories, isLoading } = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
       const response = await apiFetch<ProductCategoryRef[]>("/categories");
       return response.data;
     },
+    initialData: initialCategories,
     staleTime: 60_000,
   });
 

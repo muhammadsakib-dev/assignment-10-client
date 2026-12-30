@@ -1,9 +1,11 @@
 export {
   getDashboardPathForRole,
   getSafeCallbackUrl,
+  isValidObjectId,
   isValidPublicHttpUrl,
   type LoginFormValues,
   loginSchema,
+  OBJECT_ID_REGEX,
   type RegisterFormValues,
   registerSchema,
   resolvePostLoginPath,

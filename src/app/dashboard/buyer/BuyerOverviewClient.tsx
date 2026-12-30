@@ -12,9 +12,14 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { DashboardStatCard, StatusBadge } from "@/components/dashboard";
+import {
+  DashboardRefreshButton,
+  DashboardStatCard,
+  StatusBadge,
+} from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
 import { apiFetch } from "@/lib/03-api/api";
+import { formatDate } from "@/lib/07-formatters";
 import { type BuyerOverviewData, formatPrice } from "@/types";
 
 interface BuyerOverviewClientProps {
@@ -22,21 +27,11 @@ interface BuyerOverviewClientProps {
   initialData: BuyerOverviewData;
 }
 
-function formatShortDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
-}
-
 export function BuyerOverviewClient({
   userName,
   initialData,
 }: BuyerOverviewClientProps) {
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["buyer", "overview"],
     queryFn: async () => {
       const res = await apiFetch<BuyerOverviewData>("/buyer/overview");
@@ -67,6 +62,10 @@ export function BuyerOverviewClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <DashboardRefreshButton
+            queryKeys={[["buyer", "overview"]]}
+            isFetching={isFetching}
+          />
           <Link
             href="/explore"
             className={buttonVariants({
@@ -183,7 +182,8 @@ export function BuyerOverviewClient({
                         {extraCount > 0 ? ` +${extraCount} more` : ""}
                       </p>
                       <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        {order.orderNumber} · {formatShortDate(order.createdAt)}
+                        {order.orderNumber} ·{" "}
+                        {formatDate(order.createdAt, { fallback: "" })}
                       </p>
                     </div>
 
@@ -270,7 +270,8 @@ export function BuyerOverviewClient({
                       {item.productName}
                     </Link>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      Downloaded {formatShortDate(item.lastDownloadedAt)}
+                      Downloaded{" "}
+                      {formatDate(item.lastDownloadedAt, { fallback: "" })}
                     </p>
                   </div>
 

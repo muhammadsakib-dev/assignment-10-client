@@ -21,7 +21,7 @@ import { dropdownVariants } from "@/lib/05-motion";
 import type { MarketplaceProduct } from "@/types";
 import { MarketplaceSearchDropdown } from "./MarketplaceSearchDropdown";
 
-export interface MarketplaceSearchProps {
+interface MarketplaceSearchProps {
   defaultValue?: string;
   placeholder?: string;
   variant?: "default" | "compact";

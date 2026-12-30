@@ -13,24 +13,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { formatDate } from "@/lib/07-formatters";
 import { type BuyerOrder, formatPrice } from "@/types";
 
 interface BuyerOrderDetailsSheetProps {
   order: BuyerOrder | null;
   onClose: () => void;
-}
-
-function formatDateTime(dateInput?: string): string {
-  if (!dateInput) return "—";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(parsed);
 }
 
 export function BuyerOrderDetailsSheet({
@@ -85,7 +73,9 @@ export function BuyerOrderDetailsSheet({
                   {order.paidAt ? "Paid At" : "Created At"}
                 </p>
                 <p className="mt-1 text-xs text-foreground">
-                  {formatDateTime(order.paidAt || order.createdAt)}
+                  {formatDate(order.paidAt || order.createdAt, {
+                    includeTime: true,
+                  })}
                 </p>
               </div>
               <div className="col-span-2">
@@ -152,7 +142,10 @@ export function BuyerOrderDetailsSheet({
                               className="size-3"
                               aria-hidden="true"
                             />
-                            Downloaded {formatDateTime(item.lastDownloadedAt)}
+                            Downloaded{" "}
+                            {formatDate(item.lastDownloadedAt, {
+                              includeTime: true,
+                            })}
                           </p>
                         )}
                       </div>

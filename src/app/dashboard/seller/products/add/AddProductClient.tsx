@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Info, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import {
@@ -37,6 +38,19 @@ export function AddProductClient({ categories }: AddProductClientProps) {
   const [isThumbnailUploading, setIsThumbnailUploading] = useState(false);
 
   const {
+    data: liveCategories = categories,
+    isFetching: isFetchingCategories,
+  } = useQuery({
+    queryKey: ["seller", "categories"],
+    queryFn: async () => {
+      const res = await apiFetch<ProductCategoryRef[]>("/categories");
+      return res.data;
+    },
+    initialData: categories,
+    staleTime: 60_000,
+  });
+
+  const {
     register,
     setValue,
     watch,
@@ -59,7 +73,14 @@ export function AddProductClient({ categories }: AddProductClientProps) {
     },
   });
 
+  const categoryIdValue = watch("categoryId");
   const thumbnailValue = watch("thumbnail");
+
+  useEffect(() => {
+    if (!categoryIdValue && liveCategories[0]?._id) {
+      setValue("categoryId", liveCategories[0]._id);
+    }
+  }, [categoryIdValue, liveCategories, setValue]);
 
   const createMutation = useMutation({
     mutationFn: async (values: SellerProductFormValues) => {
@@ -175,17 +196,24 @@ export function AddProductClient({ categories }: AddProductClientProps) {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/seller/products"
-          className={buttonVariants({
-            variant: "outline",
-            size: "sm",
-            className: "h-9 gap-1.5 text-xs",
-          })}
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          Back to My Products
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DashboardRefreshButton
+            queryKeys={[["seller", "categories"]]}
+            refreshServer
+            isFetching={isFetchingCategories}
+          />
+          <Link
+            href="/dashboard/seller/products"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "h-9 gap-1.5 text-xs",
+            })}
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Back to My Products
+          </Link>
+        </div>
       </div>
 
       <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-subtle/60 px-4 py-3 text-xs text-muted-foreground">
@@ -210,7 +238,7 @@ export function AddProductClient({ categories }: AddProductClientProps) {
         className="space-y-6 rounded-lg border border-border bg-card p-6"
       >
         <ProductDetailsFields
-          categories={categories}
+          categories={liveCategories}
           register={register}
           errors={errors}
           disabled={createMutation.isPending}

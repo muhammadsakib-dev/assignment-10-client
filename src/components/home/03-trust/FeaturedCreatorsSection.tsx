@@ -22,7 +22,13 @@ import type { FeaturedCreator } from "@/types";
 
 const SKELETON_KEYS = ["creator-sk-1", "creator-sk-2", "creator-sk-3"] as const;
 
-export function FeaturedCreatorsSection() {
+interface FeaturedCreatorsSectionProps {
+  initialCreators?: FeaturedCreator[];
+}
+
+export function FeaturedCreatorsSection({
+  initialCreators,
+}: FeaturedCreatorsSectionProps) {
   const {
     data: creators,
     isLoading,
@@ -34,6 +40,8 @@ export function FeaturedCreatorsSection() {
       const response = await apiFetch<FeaturedCreator[]>("/creators/featured");
       return response.data;
     },
+    initialData: initialCreators,
+    staleTime: 60_000,
   });
 
   const creatorItems = creators?.slice(0, 6) ?? [];

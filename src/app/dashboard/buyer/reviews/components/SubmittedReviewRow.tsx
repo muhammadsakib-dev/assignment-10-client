@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { type ReviewFormValues, reviewFormSchema } from "@/lib/06-validations";
+import { formatDate } from "@/lib/07-formatters";
 import type { BuyerSubmittedReview } from "@/types";
 import { ReviewStarsSelector } from "./ReviewStarsSelector";
 
@@ -36,16 +37,6 @@ interface SubmittedReviewRowProps {
   isDeleting: boolean;
   onUpdate: (reviewId: string, values: ReviewFormValues) => Promise<boolean>;
   onDelete: (reviewId: string) => Promise<void>;
-}
-
-function formatDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function SubmittedReviewRow({
@@ -126,7 +117,7 @@ export function SubmittedReviewRow({
                 <CheckCircle2 className="size-3" aria-hidden="true" />
                 Verified
               </span>
-              <span>{formatDate(review.createdAt)}</span>
+              <span>{formatDate(review.createdAt, { fallback: "" })}</span>
             </div>
           </div>
         </div>

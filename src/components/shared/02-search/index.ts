@@ -1,5 +1,2 @@
-export {
-  MarketplaceSearch,
-  type MarketplaceSearchProps,
-} from "./MarketplaceSearch";
+export { MarketplaceSearch } from "./MarketplaceSearch";
 export { MarketplaceSearchDropdown } from "./MarketplaceSearchDropdown";

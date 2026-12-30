@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -125,18 +126,25 @@ export function SellerProductsClient({
           </p>
         </div>
 
-        <Link
-          href="/dashboard/seller/products/add"
-          className={buttonVariants({
-            variant: "default",
-            size: "sm",
-            className:
-              "h-9 gap-1.5 bg-primary text-primary-foreground hover:bg-primary-hover",
-          })}
-        >
-          <PlusCircle className="size-3.5" aria-hidden="true" />
-          Add Product
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DashboardRefreshButton
+            queryKeys={[["seller", "products"]]}
+            refreshServer
+            isFetching={isFetching}
+          />
+          <Link
+            href="/dashboard/seller/products/add"
+            className={buttonVariants({
+              variant: "default",
+              size: "sm",
+              className:
+                "h-9 gap-1.5 bg-primary text-primary-foreground hover:bg-primary-hover",
+            })}
+          >
+            <PlusCircle className="size-3.5" aria-hidden="true" />
+            Add Product
+          </Link>
+        </div>
       </div>
 
       {/* Status Filter Tabs */}

@@ -19,6 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/03-api/api";
 import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT } from "@/lib/05-motion";
+import { formatDate } from "@/lib/07-formatters";
 import type { FeaturedReviewItem } from "@/types";
 
 const SKELETON_KEYS = [
@@ -28,17 +29,13 @@ const SKELETON_KEYS = [
   "review-sk-4",
 ] as const;
 
-function formatReviewDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
+interface CustomerReviewsSectionProps {
+  initialReviews?: FeaturedReviewItem[];
 }
 
-export function CustomerReviewsSection() {
+export function CustomerReviewsSection({
+  initialReviews,
+}: CustomerReviewsSectionProps) {
   const {
     data: reviews,
     isLoading,
@@ -51,6 +48,8 @@ export function CustomerReviewsSection() {
         await apiFetch<FeaturedReviewItem[]>("/reviews/featured");
       return response.data;
     },
+    initialData: initialReviews,
+    staleTime: 60_000,
   });
 
   const reviewItems = reviews?.slice(0, 4) ?? [];
@@ -167,7 +166,7 @@ export function CustomerReviewsSection() {
                     ))}
                   </div>
                   <span className="font-mono text-[11px] text-muted-foreground">
-                    {formatReviewDate(review.createdAt)}
+                    {formatDate(review.createdAt, { fallback: "" })}
                   </span>
                 </div>
 

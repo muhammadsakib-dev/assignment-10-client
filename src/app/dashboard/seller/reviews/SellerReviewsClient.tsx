@@ -5,7 +5,6 @@ import { cn } from "cn";
 import {
   CheckCircle2,
   ImageOff,
-  Loader2,
   MessageSquare,
   Star,
   User,
@@ -13,26 +12,18 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { apiFetch } from "@/lib/03-api/api";
+import { formatDate } from "@/lib/07-formatters";
 import type { SellerProductRecord, SellerReviewItem } from "@/types";
 
 interface SellerReviewsClientProps {
   initialReviews: SellerReviewItem[];
   products: SellerProductRecord[];
-}
-
-function formatDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function SellerReviewsClient({
@@ -107,12 +98,12 @@ export function SellerReviewsClient({
             <NativeSelectOption value="1">1 Star</NativeSelectOption>
           </NativeSelect>
 
-          {isFetching && (
-            <Loader2
-              className="size-4 animate-spin text-primary"
-              aria-label="Filtering reviews"
-            />
-          )}
+          <DashboardRefreshButton
+            queryKeys={[["seller", "reviews"]]}
+            refreshServer
+            isFetching={isFetching}
+            className="h-7 px-2.5"
+          />
         </div>
       </div>
 
@@ -173,7 +164,7 @@ export function SellerReviewsClient({
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {formatDate(review.createdAt)}
+                        {formatDate(review.createdAt, { fallback: "" })}
                       </p>
                     </div>
                   </div>

@@ -22,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDate } from "@/lib/07-formatters";
 import {
   type ApiPaginationMeta,
   formatPrice,
@@ -37,17 +38,6 @@ interface SellerProductsTableProps {
   onPageChange: (nextPage: number) => void;
   onEdit: (product: SellerProductRecord) => void;
   onDelete: (product: SellerProductRecord) => void;
-}
-
-function formatDate(dateInput?: string): string {
-  if (!dateInput) return "—";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function SellerProductsTable({

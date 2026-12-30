@@ -1,4 +1,8 @@
-export { AuthFormTransition, AuthSplitLayout } from "./01-layout";
+export {
+  AuthFormTransition,
+  AuthRedirectOverlay,
+  AuthSplitLayout,
+} from "./01-layout";
 export {
   AvatarUploadField,
   PasswordInput,

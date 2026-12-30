@@ -5,6 +5,7 @@ import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import type { ReviewFormValues } from "@/lib/06-validations";
@@ -19,7 +20,7 @@ export function BuyerReviewsClient({ initialData }: BuyerReviewsClientProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["buyer", "reviews"],
     queryFn: async () => {
       const res = await apiFetch<BuyerReviewsData>("/buyer/reviews");
@@ -105,14 +106,20 @@ export function BuyerReviewsClient({ initialData }: BuyerReviewsClientProps) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-          My Verified Reviews
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Review digital assets you own or update feedback you previously
-          submitted.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+            My Verified Reviews
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Review digital assets you own or update feedback you previously
+            submitted.
+          </p>
+        </div>
+        <DashboardRefreshButton
+          queryKeys={[["buyer", "reviews"]]}
+          isFetching={isFetching}
+        />
       </div>
 
       {/* Eligible to Review */}

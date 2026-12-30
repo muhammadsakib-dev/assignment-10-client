@@ -16,20 +16,11 @@ import {
 import { ProductCard } from "@/components/shared";
 import { buttonVariants } from "@/components/ui/button";
 import { toSafeExternalHref } from "@/lib/06-validations";
+import { formatMonthYear } from "@/lib/07-formatters";
 import type { PublicCreatorProfileData } from "@/types";
 
 interface CreatorProfileViewProps {
   data: PublicCreatorProfileData;
-}
-
-function formatJoinedDate(dateInput?: string): string {
-  if (!dateInput) return "PixelMart Creator";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "PixelMart Creator";
-  return `Joined ${new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    year: "numeric",
-  }).format(parsed)}`;
 }
 
 export function CreatorProfileView({ data }: CreatorProfileViewProps) {
@@ -37,6 +28,7 @@ export function CreatorProfileView({ data }: CreatorProfileViewProps) {
   const storeName = seller.sellerApplication?.storeName || seller.name;
   const isVerified = seller.sellerVerification?.status === "verified";
   const description = seller.sellerApplication?.storeDescription || seller.bio;
+  const joinedMonth = formatMonthYear(seller.createdAt);
   const portfolioUrl = toSafeExternalHref(
     seller.sellerApplication?.portfolioUrl,
   );
@@ -108,7 +100,11 @@ export function CreatorProfileView({ data }: CreatorProfileViewProps) {
                         className="size-3.5 text-primary"
                         aria-hidden="true"
                       />
-                      <span>{formatJoinedDate(seller.createdAt)}</span>
+                      <span>
+                        {joinedMonth
+                          ? `Joined ${joinedMonth}`
+                          : "PixelMart Creator"}
+                      </span>
                     </span>
                   </div>
                 </div>

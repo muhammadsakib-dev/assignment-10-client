@@ -11,7 +11,10 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { DashboardStatCard } from "@/components/dashboard";
+import {
+  DashboardRefreshButton,
+  DashboardStatCard,
+} from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
 import { apiFetch } from "@/lib/03-api/api";
 import { type AdminOverviewData, formatPrice } from "@/types";
@@ -26,7 +29,7 @@ export function AdminOverviewClient({
   userName,
   initialData,
 }: AdminOverviewClientProps) {
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["admin", "overview"],
     queryFn: async () => {
       const res = await apiFetch<AdminOverviewData>("/admin/overview");
@@ -58,6 +61,10 @@ export function AdminOverviewClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <DashboardRefreshButton
+            queryKeys={[["admin", "overview"]]}
+            isFetching={isFetching}
+          />
           <Link
             href="/dashboard/admin/sellers"
             className={buttonVariants({

@@ -60,7 +60,13 @@ export function toSafeExternalHref(raw?: string | null): string | null {
   return isValidPublicHttpUrl(trimmed) ? trimmed : null;
 }
 
-export const safeImageUrlSchema = z
+export const OBJECT_ID_REGEX = /^[a-fA-F0-9]{24}$/;
+
+export function isValidObjectId(value: string): boolean {
+  return OBJECT_ID_REGEX.test(value);
+}
+
+const safeImageUrlSchema = z
   .string()
   .trim()
   .min(1, "Profile photo is required (upload a file or paste an image URL)")
@@ -70,7 +76,7 @@ export const safeImageUrlSchema = z
     "Please provide a valid public http or https image URL",
   );
 
-export const strongPasswordSchema = z
+const strongPasswordSchema = z
   .string()
   .min(6, "Password must be at least 6 characters")
   .max(128, "Password cannot exceed 128 characters")

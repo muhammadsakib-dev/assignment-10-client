@@ -8,6 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { formatChartMonth } from "@/lib/07-formatters";
 import type { SellerMonthlyStat } from "@/types";
 
 interface SellerOverviewChartProps {
@@ -25,24 +26,12 @@ const CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
-function formatMonthLabel(rawMonth: string): string {
-  const parts = rawMonth.split("-");
-  if (parts.length !== 2) return rawMonth;
-  const year = Number(parts[0]);
-  const month = Number(parts[1]);
-  if (!Number.isFinite(year) || !Number.isFinite(month)) return rawMonth;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    year: "2-digit",
-  }).format(new Date(year, month - 1, 1));
-}
-
 export function SellerOverviewChart({
   monthlyStats,
 }: SellerOverviewChartProps) {
   const chartData = monthlyStats.map((item) => ({
     ...item,
-    label: formatMonthLabel(item.month),
+    label: formatChartMonth(item.month),
   }));
 
   if (chartData.length === 0) {

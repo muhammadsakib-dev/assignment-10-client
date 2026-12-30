@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
@@ -202,9 +203,15 @@ export function AdminProductsClient({
               legacy items.
             </p>
           </div>
-          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
-            {meta.totalCount} {meta.totalCount === 1 ? "product" : "products"}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex h-9 items-center rounded-md border border-border bg-surface-subtle px-3 font-mono text-xs text-muted-foreground tabular-nums">
+              {meta.totalCount} {meta.totalCount === 1 ? "product" : "products"}
+            </span>
+            <DashboardRefreshButton
+              queryKeys={[["admin", "products"]]}
+              isFetching={isFetching}
+            />
+          </div>
         </div>
 
         <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

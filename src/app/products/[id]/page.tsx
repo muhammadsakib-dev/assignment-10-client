@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ApiClientError } from "@/lib/03-api/api";
 import { serverApiFetch } from "@/lib/03-api/server-api";
+import { isValidObjectId } from "@/lib/06-validations";
 import {
   getProductCategoryRef,
   type MarketplaceProduct,
@@ -9,25 +11,25 @@ import {
 } from "@/types";
 import { ProductDetailClient } from "./ProductDetailClient";
 
-const OBJECT_ID_PATTERN = /^[a-fA-F0-9]{24}$/;
-
 interface ProductPageProps {
   params: Promise<{ id: string }>;
 }
+
+const getProductDetail = cache(async (id: string) => {
+  return serverApiFetch<ProductDetailResponse>(`/products/${id}`);
+});
 
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
 
-  if (!OBJECT_ID_PATTERN.test(id)) {
+  if (!isValidObjectId(id)) {
     return { title: "Product Not Found — PixelMart" };
   }
 
   try {
-    const { data } = await serverApiFetch<ProductDetailResponse>(
-      `/products/${id}`,
-    );
+    const { data } = await getProductDetail(id);
     return {
       title: `${data.product.name} — PixelMart`,
       description: data.product.shortDescription,
@@ -45,15 +47,13 @@ export async function generateMetadata({
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params;
 
-  if (!OBJECT_ID_PATTERN.test(id)) {
+  if (!isValidObjectId(id)) {
     notFound();
   }
 
   let detailData: ProductDetailResponse;
   try {
-    const response = await serverApiFetch<ProductDetailResponse>(
-      `/products/${id}`,
-    );
+    const response = await getProductDetail(id);
     detailData = response.data;
   } catch (error) {
     if (
@@ -72,7 +72,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     const relatedPath = category?.slug
       ? `/products?category=${encodeURIComponent(category.slug)}&limit=4`
       : "/products?limit=4";
-    const relatedRes = await serverApiFetch<MarketplaceProduct[]>(relatedPath);
+    const relatedRes = await serverApiFetch<MarketplaceProduct[]>(relatedPath, {
+      revalidate: 30,
+    });
     relatedProducts = relatedRes.data
       .filter((item) => item._id !== detailData.product._id)
       .slice(0, 3);

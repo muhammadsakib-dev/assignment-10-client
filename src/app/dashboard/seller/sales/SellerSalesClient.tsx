@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, ImageOff, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { apiFetch } from "@/lib/03-api/api";
+import { formatDate } from "@/lib/07-formatters";
 import {
   type ApiPaginationMeta,
   formatPrice,
@@ -24,16 +26,6 @@ import {
 interface SellerSalesClientProps {
   initialSales: SellerSaleRow[];
   initialMeta: ApiPaginationMeta;
-}
-
-function formatDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function SellerSalesClient({
@@ -66,9 +58,15 @@ export function SellerSalesClient({
           </p>
         </div>
 
-        <span className="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {meta.totalCount} {meta.totalCount === 1 ? "sale" : "sales"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 font-mono text-xs text-muted-foreground tabular-nums">
+            {meta.totalCount} {meta.totalCount === 1 ? "sale" : "sales"}
+          </span>
+          <DashboardRefreshButton
+            queryKeys={[["seller", "sales"]]}
+            isFetching={isFetching}
+          />
+        </div>
       </div>
 
       {sales.length === 0 ? (

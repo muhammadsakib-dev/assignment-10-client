@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { type ReviewFormValues, reviewFormSchema } from "@/lib/06-validations";
+import { formatDate } from "@/lib/07-formatters";
 import type { ProductReview } from "@/types";
 
 export function StarRatingPicker({
@@ -66,16 +67,6 @@ export function StarRatingPicker({
       })}
     </fieldset>
   );
-}
-
-function formatReviewDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 interface ReviewItemCardProps {
@@ -168,7 +159,7 @@ export function ReviewItemCard({
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
-              {formatReviewDate(review.createdAt)}
+              {formatDate(review.createdAt, { fallback: "" })}
             </p>
           </div>
         </div>

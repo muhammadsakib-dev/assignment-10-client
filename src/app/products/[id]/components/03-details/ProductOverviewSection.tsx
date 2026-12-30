@@ -1,20 +1,10 @@
 import { Calendar, FileArchive, HardDrive, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { formatDate } from "@/lib/07-formatters";
 import { formatFileSize, type MarketplaceProduct } from "@/types";
 
 interface ProductOverviewSectionProps {
   product: MarketplaceProduct;
-}
-
-function formatPublishedDate(dateInput?: string): string {
-  if (!dateInput) return "Recently added";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "Recently added";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function ProductOverviewSection({
@@ -44,7 +34,7 @@ export function ProductOverviewSection({
     {
       icon: Calendar,
       label: "Published",
-      value: formatPublishedDate(product.createdAt),
+      value: formatDate(product.createdAt, { fallback: "Recently added" }),
       mono: false,
     },
     ...(product.updatedAt
@@ -52,7 +42,9 @@ export function ProductOverviewSection({
           {
             icon: Calendar,
             label: "Last Updated",
-            value: formatPublishedDate(product.updatedAt),
+            value: formatDate(product.updatedAt, {
+              fallback: "Recently added",
+            }),
             mono: false,
           } as const,
         ]

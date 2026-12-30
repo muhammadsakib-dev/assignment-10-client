@@ -10,7 +10,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useState } from "react";
-import { StatusBadge } from "@/components/dashboard";
+import { DashboardRefreshButton, StatusBadge } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -126,9 +126,15 @@ export function AdminOrdersClient({
               payments cannot be manually marked paid.
             </p>
           </div>
-          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
-            {meta.totalCount} {meta.totalCount === 1 ? "order" : "orders"}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex h-9 items-center rounded-md border border-border bg-surface-subtle px-3 font-mono text-xs text-muted-foreground tabular-nums">
+              {meta.totalCount} {meta.totalCount === 1 ? "order" : "orders"}
+            </span>
+            <DashboardRefreshButton
+              queryKeys={[["admin", "orders"]]}
+              isFetching={isFetching}
+            />
+          </div>
         </div>
 
         <form

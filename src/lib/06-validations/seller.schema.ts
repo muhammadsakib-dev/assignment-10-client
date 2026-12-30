@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isValidPublicHttpUrl } from "./auth.schema";
+import { isValidPublicHttpUrl, OBJECT_ID_REGEX } from "./auth.schema";
 
 export const ALLOWED_DIGITAL_FILE_ACCEPT =
   ".zip,.rar,.7z,.pdf,.epub,.fig,.psd,.ai,.sketch,.xd,.pptx,.svg,.png,.jpg,.jpeg,.webp,.json";
@@ -57,7 +57,7 @@ export const sellerProductSchema = z
     categoryId: z
       .string()
       .trim()
-      .regex(/^[a-fA-F0-9]{24}$/, "Please select a valid category"),
+      .regex(OBJECT_ID_REGEX, "Please select a valid category"),
     shortDescription: z
       .string()
       .trim()

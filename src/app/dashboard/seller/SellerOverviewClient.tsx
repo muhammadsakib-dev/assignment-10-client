@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { DashboardStatCard } from "@/components/dashboard";
+import {
+  DashboardRefreshButton,
+  DashboardStatCard,
+} from "@/components/dashboard";
 import { buttonVariants } from "@/components/ui/button";
 import { apiFetch } from "@/lib/03-api/api";
 import { formatPrice, type SellerOverviewData } from "@/types";
@@ -29,7 +32,7 @@ export function SellerOverviewClient({
   userName,
   initialData,
 }: SellerOverviewClientProps) {
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["seller", "overview"],
     queryFn: async () => {
       const res = await apiFetch<SellerOverviewData>("/seller/overview");
@@ -60,6 +63,10 @@ export function SellerOverviewClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <DashboardRefreshButton
+            queryKeys={[["seller", "overview"]]}
+            isFetching={isFetching}
+          />
           <Link
             href="/dashboard/seller/products/add"
             className={buttonVariants({

@@ -86,7 +86,13 @@ function FeaturedEmptyState() {
   );
 }
 
-export function FeaturedProductsSection() {
+interface FeaturedProductsSectionProps {
+  initialProducts?: MarketplaceProduct[];
+}
+
+export function FeaturedProductsSection({
+  initialProducts,
+}: FeaturedProductsSectionProps) {
   const {
     data: products,
     isLoading,
@@ -99,6 +105,8 @@ export function FeaturedProductsSection() {
         await apiFetch<MarketplaceProduct[]>("/products/featured");
       return response.data;
     },
+    initialData: initialProducts,
+    staleTime: 60_000,
   });
 
   const featuredItems = products?.slice(0, 6) ?? [];

@@ -11,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/03-api/api";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/05-motion";
-import type { ProductCategoryRef } from "@/types";
+import type { MarketplaceProduct, ProductCategoryRef } from "@/types";
 import { HeroAssetPreview } from "./HeroAssetPreview";
 
 const TRUST_HIGHLIGHTS = [
@@ -20,13 +20,22 @@ const TRUST_HIGHLIGHTS = [
   { icon: CheckCircle2, label: "Verified independent creators" },
 ] as const;
 
-export function HeroSection() {
+interface HeroSectionProps {
+  initialCategories?: ProductCategoryRef[];
+  initialProducts?: MarketplaceProduct[];
+}
+
+export function HeroSection({
+  initialCategories,
+  initialProducts,
+}: HeroSectionProps) {
   const { data: liveCategories, isLoading: isCategoriesLoading } = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
       const response = await apiFetch<ProductCategoryRef[]>("/categories");
       return response.data;
     },
+    initialData: initialCategories,
     staleTime: 60_000,
   });
 
@@ -148,7 +157,7 @@ export function HeroSection() {
           }}
           className="lg:col-span-5"
         >
-          <HeroAssetPreview />
+          <HeroAssetPreview initialProducts={initialProducts} />
         </motion.div>
       </div>
     </section>

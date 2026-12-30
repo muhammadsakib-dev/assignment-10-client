@@ -9,7 +9,6 @@ export {
 export {
   MarketplaceSearch,
   MarketplaceSearchDropdown,
-  type MarketplaceSearchProps,
 } from "./02-search";
 export {
   CartDrawer,

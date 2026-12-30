@@ -2,16 +2,16 @@ import crypto from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { getServerEnv, isCloudinaryConfigured } from "@/lib/01-config/env";
 
-export const ALLOWED_IMAGE_TYPES = new Set([
+const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
   "image/gif",
 ]);
 
-export const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel-safe)
+const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel-safe)
 
-export function detectImageMimeFromMagicBytes(
+function detectImageMimeFromMagicBytes(
   bytes: Uint8Array,
 ): string | null {
   if (bytes.length < 12) return null;

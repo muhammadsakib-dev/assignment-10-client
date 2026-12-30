@@ -24,7 +24,11 @@ const SKELETON_KEYS = [
   "hero-sk-4",
 ] as const;
 
-export function HeroAssetPreview() {
+interface HeroAssetPreviewProps {
+  initialProducts?: MarketplaceProduct[];
+}
+
+export function HeroAssetPreview({ initialProducts }: HeroAssetPreviewProps) {
   const { data: products, isLoading } = useQuery({
     queryKey: ["products", "featured"],
     queryFn: async () => {
@@ -32,6 +36,7 @@ export function HeroAssetPreview() {
         await apiFetch<MarketplaceProduct[]>("/products/featured");
       return response.data;
     },
+    initialData: initialProducts,
     staleTime: 60_000,
   });
 
@@ -90,7 +95,7 @@ export function HeroAssetPreview() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {previewItems.map((product) => {
+          {previewItems.map((product, index) => {
             const categoryName = getProductCategoryName(product);
             const { effectivePrice } = getProductPricing(product);
 
@@ -113,6 +118,7 @@ export function HeroAssetPreview() {
                         src={product.thumbnail}
                         alt={product.name}
                         fill
+                        priority={index < 2}
                         sizes="(max-width: 640px) 100vw, 240px"
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />

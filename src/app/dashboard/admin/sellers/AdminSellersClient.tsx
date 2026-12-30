@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { BadgeCheck, Store } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import type {
   AdminSellerApplicationRecord,
@@ -183,7 +184,7 @@ export function AdminSellersClient({
     <div className="space-y-6">
       {/* Header & Mode Switch */}
       <section className="rounded-lg border border-border bg-card p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
               Creator Onboarding
@@ -197,6 +198,16 @@ export function AdminSellersClient({
             </p>
           </div>
 
+          <DashboardRefreshButton
+            queryKeys={[
+              ["admin", "seller-applications"],
+              ["admin", "seller-verifications"],
+            ]}
+            isFetching={isFetchingApps || isFetchingVers}
+          />
+        </div>
+
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid w-full grid-cols-2 rounded-lg border border-border bg-surface-subtle p-1 sm:inline-flex sm:w-auto">
             <button
               type="button"
@@ -225,46 +236,46 @@ export function AdminSellersClient({
               <span className="truncate">Creator Verifications</span>
             </button>
           </div>
-        </div>
 
-        {/* Sub-filter tabs */}
-        {activeSection === "applications" ? (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {(["pending", "approved", "rejected"] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setAppStatus(status)}
-                className={cn(
-                  "rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
-                  appStatus === status
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {(["pending", "verified", "rejected"] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setVerStatus(status)}
-                className={cn(
-                  "rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
-                  verStatus === status
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-        )}
+          {/* Sub-filter tabs */}
+          {activeSection === "applications" ? (
+            <div className="flex flex-wrap gap-2">
+              {(["pending", "approved", "rejected"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setAppStatus(status)}
+                  className={cn(
+                    "rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
+                    appStatus === status
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {(["pending", "verified", "rejected"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setVerStatus(status)}
+                  className={cn(
+                    "rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
+                    verStatus === status
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {activeSection === "applications" ? (

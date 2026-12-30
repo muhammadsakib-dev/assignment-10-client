@@ -13,7 +13,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { StatusBadge } from "@/components/dashboard";
+import { DashboardRefreshButton, StatusBadge } from "@/components/dashboard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Table,
@@ -24,22 +24,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { apiFetch } from "@/lib/03-api/api";
+import { formatDate } from "@/lib/07-formatters";
 import { type ApiPaginationMeta, type BuyerOrder, formatPrice } from "@/types";
 import { BuyerOrderDetailsSheet } from "./components";
 
 interface BuyerPurchasesClientProps {
   initialOrders: BuyerOrder[];
   initialMeta: ApiPaginationMeta;
-}
-
-function formatOrderDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function BuyerPurchasesClient({
@@ -74,9 +65,15 @@ export function BuyerPurchasesClient({
           </p>
         </div>
 
-        <span className="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {meta.totalCount} {meta.totalCount === 1 ? "order" : "orders"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 font-mono text-xs text-muted-foreground tabular-nums">
+            {meta.totalCount} {meta.totalCount === 1 ? "order" : "orders"}
+          </span>
+          <DashboardRefreshButton
+            queryKeys={[["buyer", "orders"]]}
+            isFetching={isFetching}
+          />
+        </div>
       </div>
 
       {orders.length === 0 ? (
@@ -135,7 +132,7 @@ export function BuyerPurchasesClient({
                       </TableCell>
 
                       <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                        {formatOrderDate(order.paidAt || order.createdAt)}
+                        {formatDate(order.paidAt || order.createdAt)}
                       </TableCell>
 
                       <TableCell className="min-w-56">

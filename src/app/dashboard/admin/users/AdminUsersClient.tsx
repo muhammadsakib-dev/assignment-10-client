@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -170,9 +171,15 @@ export function AdminUsersClient({
               account details, or block abusive accounts.
             </p>
           </div>
-          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
-            {meta.totalCount} {meta.totalCount === 1 ? "user" : "users"}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex h-9 items-center rounded-md border border-border bg-surface-subtle px-3 font-mono text-xs text-muted-foreground tabular-nums">
+              {meta.totalCount} {meta.totalCount === 1 ? "user" : "users"}
+            </span>
+            <DashboardRefreshButton
+              queryKeys={[["admin", "users"]]}
+              isFetching={isFetching}
+            />
+          </div>
         </div>
 
         {/* Filters */}

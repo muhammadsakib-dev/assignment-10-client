@@ -10,6 +10,7 @@ import { ApiClientError } from "./api";
 export interface ServerApiOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   requireAuth?: boolean;
+  revalidate?: number;
 }
 
 export async function serverApiFetch<T>(
@@ -19,24 +20,30 @@ export async function serverApiFetch<T>(
   const { API_URL } = getServerEnv();
   const baseUrl = API_URL.replace(/\/+$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const { body, requireAuth, revalidate, ...fetchInit } = options;
 
-  const headers = new Headers(options.headers);
-  if (options.body !== undefined && !headers.has("Content-Type")) {
+  const headers = new Headers(fetchInit.headers);
+  if (body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  const jwtToken = await getServerJwtToken();
-  if (jwtToken) {
+  // Only inspect request cookies / mint Better Auth JWTs on authenticated routes
+  // so public pages remain cacheable and avoid unnecessary MongoDB round-trips.
+  if (requireAuth) {
+    const jwtToken = await getServerJwtToken();
+    if (!jwtToken) {
+      throw new ApiClientError(401, "Authentication required");
+    }
     headers.set("Authorization", `Bearer ${jwtToken}`);
-  } else if (options.requireAuth) {
-    throw new ApiClientError(401, "Authentication required");
   }
 
   const response = await fetch(`${baseUrl}${normalizedPath}`, {
-    ...options,
+    ...fetchInit,
     headers,
-    cache: options.cache ?? "no-store",
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    ...(revalidate !== undefined
+      ? { next: { revalidate } }
+      : { cache: fetchInit.cache ?? "no-store" }),
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
   const payload = (await response.json().catch(() => null)) as

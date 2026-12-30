@@ -12,6 +12,8 @@ interface GoogleAuthButtonProps {
   callbackURL: string;
   disabled?: boolean;
   className?: string;
+  onRedirectStart?: () => void;
+  onRedirectReset?: () => void;
 }
 
 export function GoogleAuthButton({
@@ -19,11 +21,14 @@ export function GoogleAuthButton({
   callbackURL,
   disabled = false,
   className,
+  onRedirectStart,
+  onRedirectReset,
 }: GoogleAuthButtonProps) {
   const [isPending, setIsPending] = useState(false);
 
   const handleGoogleAuth = async () => {
     setIsPending(true);
+    onRedirectStart?.();
     try {
       const response = await signIn.social({
         provider: "google",
@@ -34,10 +39,12 @@ export function GoogleAuthButton({
           response.error.message ?? "Google authentication is unavailable",
         );
         setIsPending(false);
+        onRedirectReset?.();
       }
     } catch {
       toast.error("Unable to start Google sign-in. Please try again.");
       setIsPending(false);
+      onRedirectReset?.();
     }
   };
 

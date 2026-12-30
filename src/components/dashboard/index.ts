@@ -1,5 +1,6 @@
 export {
   type DashboardNavItem,
+  DashboardRefreshButton,
   DashboardShell,
   DashboardStatCard,
   StatusBadge,

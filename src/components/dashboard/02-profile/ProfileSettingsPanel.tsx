@@ -19,6 +19,7 @@ import {
   profileFormSchema,
 } from "@/lib/06-validations";
 import type { UserProfile } from "@/types";
+import { DashboardRefreshButton } from "../01-layout";
 import { ProfileAccountSummary } from "./ProfileAccountSummary";
 
 interface ProfileSettingsPanelProps {
@@ -41,7 +42,7 @@ export function ProfileSettingsPanel({
   const queryClient = useQueryClient();
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
-  const { data: profile } = useQuery({
+  const { data: profile, isFetching } = useQuery({
     queryKey: ["user", "profile"],
     queryFn: async () => {
       const res = await apiFetch<UserProfile>("/users/me");
@@ -116,17 +117,24 @@ export function ProfileSettingsPanel({
         aria-labelledby="edit-profile-heading"
         className="rounded-lg border border-border bg-card p-6 lg:col-span-8"
       >
-        <div className="border-b border-border/70 pb-4">
-          <h2
-            id="edit-profile-heading"
-            className="font-heading text-lg font-semibold tracking-tight text-foreground"
-          >
-            Edit Profile
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Update your public display name, profile photo, phone number, and
-            short bio.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4">
+          <div>
+            <h2
+              id="edit-profile-heading"
+              className="font-heading text-lg font-semibold tracking-tight text-foreground"
+            >
+              Edit Profile
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Update your public display name, profile photo, phone number, and
+              short bio.
+            </p>
+          </div>
+          <DashboardRefreshButton
+            queryKeys={[["user", "profile"]]}
+            refreshServer
+            isFetching={isFetching}
+          />
         </div>
 
         <form

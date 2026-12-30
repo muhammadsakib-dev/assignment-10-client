@@ -2,7 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { DollarSign, Percent, Wallet } from "lucide-react";
-import { DashboardStatCard } from "@/components/dashboard";
+import {
+  DashboardRefreshButton,
+  DashboardStatCard,
+} from "@/components/dashboard";
 import {
   Table,
   TableBody,
@@ -12,26 +15,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { apiFetch } from "@/lib/03-api/api";
+import { formatDate } from "@/lib/07-formatters";
 import { formatPrice, type SellerEarningsData } from "@/types";
 
 interface SellerEarningsClientProps {
   initialData: SellerEarningsData;
 }
 
-function formatDate(dateInput: string): string {
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
-}
-
 export function SellerEarningsClient({
   initialData,
 }: SellerEarningsClientProps) {
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["seller", "earnings"],
     queryFn: async () => {
       const res = await apiFetch<SellerEarningsData>("/seller/earnings");
@@ -45,15 +39,21 @@ export function SellerEarningsClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-          Earnings & Revenue Split
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          PixelMart applies a flat {summary.commissionRatePercent}% platform
-          commission—you earn {100 - summary.commissionRatePercent}% on every
-          verified sale.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+            Earnings & Revenue Split
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            PixelMart applies a flat {summary.commissionRatePercent}% platform
+            commission—you earn {100 - summary.commissionRatePercent}% on every
+            verified sale.
+          </p>
+        </div>
+        <DashboardRefreshButton
+          queryKeys={[["seller", "earnings"]]}
+          isFetching={isFetching}
+        />
       </div>
 
       <section

@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/07-formatters";
 import type {
   AdminCategoryRef,
   AdminOrderRef,
@@ -9,15 +10,7 @@ export function formatAdminDate(
   dateInput?: string,
   includeTime = false,
 ): string {
-  if (!dateInput) return "—";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
-  }).format(parsed);
+  return formatDate(dateInput, { includeTime });
 }
 
 export function getUserRefInfo(ref?: string | AdminUserRef | null): {

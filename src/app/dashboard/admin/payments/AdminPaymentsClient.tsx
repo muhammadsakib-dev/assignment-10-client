@@ -10,7 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { useState } from "react";
-import { StatusBadge } from "@/components/dashboard";
+import { DashboardRefreshButton, StatusBadge } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -114,10 +114,16 @@ export function AdminPaymentsClient({
               Sensitive tokens and card details are never stored or exposed.
             </p>
           </div>
-          <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
-            {meta.totalCount}{" "}
-            {meta.totalCount === 1 ? "transaction" : "transactions"}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex h-9 items-center rounded-md border border-border bg-surface-subtle px-3 font-mono text-xs text-muted-foreground tabular-nums">
+              {meta.totalCount}{" "}
+              {meta.totalCount === 1 ? "transaction" : "transactions"}
+            </span>
+            <DashboardRefreshButton
+              queryKeys={[["admin", "payments"]]}
+              isFetching={isFetching}
+            />
+          </div>
         </div>
 
         <form

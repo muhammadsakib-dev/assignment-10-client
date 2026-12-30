@@ -22,7 +22,13 @@ const ROW_SKELETON_KEYS = [
   "tr-row-5",
 ] as const;
 
-export function TrendingProductsSection() {
+interface TrendingProductsSectionProps {
+  initialProducts?: MarketplaceProduct[];
+}
+
+export function TrendingProductsSection({
+  initialProducts,
+}: TrendingProductsSectionProps) {
   const {
     data: products,
     isLoading,
@@ -35,6 +41,8 @@ export function TrendingProductsSection() {
         await apiFetch<MarketplaceProduct[]>("/products/trending");
       return response.data;
     },
+    initialData: initialProducts,
+    staleTime: 60_000,
   });
 
   const rankedItems = products?.slice(0, 5) ?? [];

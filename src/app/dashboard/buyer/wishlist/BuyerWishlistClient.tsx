@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Loader2, ShoppingBag, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { DashboardRefreshButton } from "@/components/dashboard";
 import { ProductCard } from "@/components/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
@@ -21,7 +22,7 @@ export function BuyerWishlistClient({
   const addCartItem = useCartStore((state) => state.addItem);
   const setCartDrawerOpen = useCartStore((state) => state.setDrawerOpen);
 
-  const { data: items } = useQuery({
+  const { data: items, isFetching } = useQuery({
     queryKey: ["buyer", "wishlist"],
     queryFn: async () => {
       const res = await apiFetch<MarketplaceProduct[]>("/buyer/wishlist");
@@ -71,9 +72,15 @@ export function BuyerWishlistClient({
           </p>
         </div>
 
-        <span className="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {items.length} {items.length === 1 ? "saved item" : "saved items"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 font-mono text-xs text-muted-foreground tabular-nums">
+            {items.length} {items.length === 1 ? "saved item" : "saved items"}
+          </span>
+          <DashboardRefreshButton
+            queryKeys={[["buyer", "wishlist"]]}
+            isFetching={isFetching}
+          />
+        </div>
       </div>
 
       {items.length === 0 ? (

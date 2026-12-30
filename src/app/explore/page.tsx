@@ -36,7 +36,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const apiQuery = buildApiQueryString(initialFilters);
 
   const [categoriesResult, productsResult] = await Promise.all([
-    serverApiFetch<ProductCategoryRef[]>("/categories").catch(() => ({
+    serverApiFetch<ProductCategoryRef[]>("/categories", {
+      revalidate: 30,
+    }).catch(() => ({
       data: [] as ProductCategoryRef[],
     })),
     serverApiFetch<MarketplaceProduct[]>(`/products?${apiQuery}`),

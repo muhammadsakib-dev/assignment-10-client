@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { formatDate } from "@/lib/07-formatters";
 import type { UserProfile } from "@/types";
 import { StatusBadge } from "../01-layout";
 
@@ -21,17 +22,6 @@ interface ProfileAccountSummaryProps {
   profile: UserProfile;
   previewAvatar: string;
   previewName: string;
-}
-
-function formatMemberDate(dateInput?: string): string {
-  if (!dateInput) return "Recently joined";
-  const parsed = new Date(dateInput);
-  if (Number.isNaN(parsed.getTime())) return "Recently joined";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export function ProfileAccountSummary({
@@ -115,7 +105,7 @@ export function ProfileAccountSummary({
               <span>Member since</span>
             </dt>
             <dd className="font-medium text-foreground">
-              {formatMemberDate(profile.createdAt)}
+              {formatDate(profile.createdAt, { fallback: "Recently joined" })}
             </dd>
           </div>
         </dl>
