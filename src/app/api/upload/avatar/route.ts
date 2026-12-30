@@ -78,7 +78,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   return handleCloudinaryImageUpload(request, {
     folder: "pixelmart/avatars",
     fallbackFilename: "avatar",
-    maxSizeMessage: "Profile photo must be 5 MB or smaller",
+    maxSizeMessage: "Profile photo must be 4 MB or smaller",
     successMessage: "Profile photo uploaded",
     failureMessage:
       "Failed to upload profile photo. Please try again or paste an image URL.",

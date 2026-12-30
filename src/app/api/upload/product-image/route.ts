@@ -90,7 +90,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   return handleCloudinaryImageUpload(request, {
     folder: "pixelmart/products",
     fallbackFilename: "product-thumbnail",
-    maxSizeMessage: "Product thumbnail must be 5 MB or smaller",
+    maxSizeMessage: "Product thumbnail must be 4 MB or smaller",
     successMessage: "Product thumbnail uploaded",
     failureMessage:
       "Failed to upload product thumbnail. Please try again or paste an image URL.",

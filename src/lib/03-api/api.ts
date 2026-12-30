@@ -59,11 +59,14 @@ export async function apiFetch<T>(
     | null;
 
   if (!response.ok || !payload || !payload.success) {
+    const fallbackMessage =
+      response.status === 413
+        ? "Request payload is too large for the server limit. Please try a smaller file."
+        : `Request failed with status ${response.status}`;
+
     throw new ApiClientError(
       response.status,
-      payload && !payload.success
-        ? payload.message
-        : `Request failed with status ${response.status}`,
+      payload && !payload.success ? payload.message : fallbackMessage,
       payload && !payload.success ? payload.error : undefined,
     );
   }

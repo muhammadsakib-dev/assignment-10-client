@@ -9,7 +9,7 @@ export const ALLOWED_IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 
-export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel-safe)
 
 export function detectImageMimeFromMagicBytes(
   bytes: Uint8Array,

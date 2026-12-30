@@ -14,7 +14,7 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/webp",
   "image/gif",
 ]);
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel-safe)
 
 interface ImageUploadFieldProps {
   idPrefix: string;
@@ -99,7 +99,7 @@ export function ImageUploadField({
     }
 
     if (selectedFile.size > MAX_IMAGE_BYTES) {
-      toast.error(`${label} must be 5 MB or smaller.`);
+      toast.error(`${label} must be 4 MB or smaller.`);
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -131,7 +131,12 @@ export function ImageUploadField({
       } | null;
 
       if (!response.ok || !payload?.success || !payload.data?.url) {
-        toast.error(payload?.message ?? `Could not upload ${lowerLabel}.`);
+        const errorMessage =
+          payload?.message ??
+          (response.status === 413
+            ? `${label} must be 4 MB or smaller.`
+            : `Could not upload ${lowerLabel}.`);
+        toast.error(errorMessage);
         return;
       }
 
@@ -288,8 +293,8 @@ export function ImageUploadField({
                     />
                     <span>
                       {showPreview
-                        ? "Replace image (max 5MB)"
-                        : "Upload image (JPG, PNG, WebP · max 5MB)"}
+                        ? "Replace image (max 4MB)"
+                        : "Upload image (JPG, PNG, WebP · max 4MB)"}
                     </span>
                   </>
                 )}
