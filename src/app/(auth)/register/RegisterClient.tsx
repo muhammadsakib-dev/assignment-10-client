@@ -94,13 +94,11 @@ export function RegisterClient() {
         return;
       }
 
-      let createdUser = result.data?.user;
-      if (!createdUser) {
-        const freshSession = await authClient.getSession();
-        createdUser = freshSession.data?.user;
-      }
+      const hasSessionUser = Boolean(
+        result.data?.user ?? (await authClient.getSession()).data?.user,
+      );
 
-      if (!createdUser) {
+      if (!hasSessionUser) {
         toast.error(
           "Account created, but your session cookie could not be verified. Please log in with your new credentials.",
         );
