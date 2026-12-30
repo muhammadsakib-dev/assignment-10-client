@@ -11,7 +11,7 @@ const VALUE_PILLARS = [
     code: "01",
     title: "Verified & Secure Purchases",
     description:
-      "Every checkout total is verified server-side against MongoDB before encrypted Stripe or SSLCommerz payment begins.",
+      "Every checkout total is verified server-side against MongoDB before encrypted Stripe payment begins.",
   },
   {
     icon: Download,

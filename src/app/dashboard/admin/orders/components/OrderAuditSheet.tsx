@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { type AdminOrderRecord, formatCurrency, formatPrice } from "@/types";
+import { type AdminOrderRecord, formatPrice } from "@/types";
 import { formatAdminDate } from "../../components/admin-utils";
 
 interface OrderAuditSheetProps {
@@ -114,15 +114,6 @@ export function OrderAuditSheet({ order, onClose }: OrderAuditSheetProps) {
                 <span>Total Charged</span>
                 <span>{formatPrice(order.totalAmount)}</span>
               </div>
-              {order.gatewayCurrency === "BDT" &&
-                typeof order.gatewayAmount === "number" && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Gateway Charge (BDT)</span>
-                    <span className="font-mono font-medium text-primary">
-                      {formatCurrency(order.gatewayAmount, "BDT")} BDT
-                    </span>
-                  </div>
-                )}
             </div>
           </div>
         ) : null}

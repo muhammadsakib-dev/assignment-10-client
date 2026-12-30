@@ -80,11 +80,12 @@ export function PaymentStepHeader({
           Payment Phase
         </p>
         <h1 className="mt-1.5 font-heading text-3xl font-semibold tracking-[-0.025em] text-foreground">
-          Choose your payment method
+          Complete payment with Stripe
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Select a payment gateway below to complete your server-verified order
-          for <span className="font-medium text-foreground">{userEmail}</span>.
+          Review your Stripe payment details below to complete your
+          server-verified order for{" "}
+          <span className="font-medium text-foreground">{userEmail}</span>.
         </p>
       </div>
     </header>

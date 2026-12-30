@@ -110,9 +110,8 @@ export function AdminPaymentsClient({
               Payment Management
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Inspect gateway verification records for Stripe and SSLCommerz
-              checkouts. Sensitive tokens and card details are never stored or
-              exposed.
+              Inspect gateway verification records for Stripe checkouts.
+              Sensitive tokens and card details are never stored or exposed.
             </p>
           </div>
           <span className="rounded-md border border-border bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">

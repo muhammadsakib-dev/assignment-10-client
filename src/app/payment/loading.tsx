@@ -21,26 +21,21 @@ export default function PaymentLoading() {
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
-          {["gateway-1", "gateway-2"].map((key) => (
-            <div
-              key={key}
-              className="rounded-xl border border-border bg-card p-5"
-            >
-              <div className="flex items-start gap-4">
-                <Skeleton className="size-10 shrink-0 rounded-lg" />
-                <div className="flex-1 space-y-2.5">
-                  <Skeleton className="h-5 w-44" />
-                  <Skeleton className="h-4 w-64 max-w-full" />
-                  <div className="flex gap-2 pt-1">
-                    <Skeleton className="h-5 w-16 rounded" />
-                    <Skeleton className="h-5 w-20 rounded" />
-                    <Skeleton className="h-5 w-16 rounded" />
-                  </div>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <div className="flex items-start gap-4">
+              <Skeleton className="size-10 shrink-0 rounded-lg" />
+              <div className="flex-1 space-y-2.5">
+                <Skeleton className="h-5 w-44" />
+                <Skeleton className="h-4 w-64 max-w-full" />
+                <div className="flex gap-2 pt-1">
+                  <Skeleton className="h-5 w-16 rounded" />
+                  <Skeleton className="h-5 w-20 rounded" />
+                  <Skeleton className="h-5 w-16 rounded" />
                 </div>
-                <Skeleton className="size-5 shrink-0 rounded-full" />
               </div>
+              <Skeleton className="size-5 shrink-0 rounded-full" />
             </div>
-          ))}
+          </div>
         </div>
 
         <div className="lg:col-span-5">

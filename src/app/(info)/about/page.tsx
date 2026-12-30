@@ -42,10 +42,9 @@ export default function AboutPage() {
               For Buyers
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Pay securely through server-verified Stripe or SSLCommerz checkout
-              sessions, access your private digital files immediately after
-              checkout, and publish honest reviews only on assets you genuinely
-              own.
+              Pay securely through server-verified Stripe checkout sessions,
+              access your private digital files immediately after checkout, and
+              publish honest reviews only on assets you genuinely own.
             </p>
           </div>
         </MotionStaggerItem>

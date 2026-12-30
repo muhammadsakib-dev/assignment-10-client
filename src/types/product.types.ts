@@ -138,13 +138,19 @@ export function formatPrice(amount: number): string {
 
 export function formatCurrency(amount: number, currency = "USD"): string {
   const normalized = currency.trim().toUpperCase();
-  if (normalized === "BDT") {
-    return `৳${amount.toFixed(2)}`;
-  }
   if (normalized === "USD") {
     return `$${amount.toFixed(2)}`;
   }
-  return `${normalized} ${amount.toFixed(2)}`;
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: normalized,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${normalized} ${amount.toFixed(2)}`;
+  }
 }
 
 export function formatFileSize(size: string | number | undefined): string {

@@ -178,17 +178,13 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Confirm the items below for{" "}
           <span className="font-medium text-foreground">{userEmail}</span>. On
-          the next step, you will choose Stripe (USD) or SSLCommerz (BDT) to
-          complete payment.
+          the next step, you will complete payment securely via Stripe (USD).
         </p>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Cart Items Column */}
-        <section
-          aria-label="Cart items"
-          className="space-y-4 lg:col-span-7"
-        >
+        <section aria-label="Cart items" className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-base font-semibold text-foreground">
               Items ({visibleItems.length})
@@ -340,8 +336,8 @@ export function CheckoutClient({ userRole, userEmail }: CheckoutClientProps) {
                   aria-hidden="true"
                 />
                 <span>
-                  Choose between Stripe (USD cards) and SSLCommerz (bKash,
-                  Nagad, Rocket &amp; BD cards) on the next step.
+                  Complete payment securely via Stripe (USD cards) on the next
+                  step.
                 </span>
               </div>
               <div className="flex items-start gap-2.5">

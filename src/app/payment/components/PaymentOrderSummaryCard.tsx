@@ -14,13 +14,11 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import type { CartItem, OrderSummaryTotals } from "@/stores";
-import { formatCurrency, formatPrice, type PaymentGateway } from "@/types";
+import { formatPrice } from "@/types";
 
 interface PaymentOrderSummaryCardProps {
   items: CartItem[];
   totals: OrderSummaryTotals;
-  gateway: PaymentGateway;
-  usdToBdtRate: number;
   ownedProductIds: Set<string>;
   hasOwnedItemInCart?: boolean;
   isCartMode: boolean;
@@ -37,8 +35,6 @@ interface PaymentOrderSummaryCardProps {
 export function PaymentOrderSummaryCard({
   items,
   totals,
-  gateway,
-  usdToBdtRate,
   ownedProductIds,
   hasOwnedItemInCart = false,
   isCartMode,
@@ -51,17 +47,8 @@ export function PaymentOrderSummaryCard({
   onRemoveItem,
   onConfirmPayment,
 }: PaymentOrderSummaryCardProps) {
-  const estimatedBdt = Math.round(totals.totalAmount * usdToBdtRate * 100) / 100;
-
-  const payButtonLabel =
-    gateway === "sslcommerz"
-      ? `Pay ${formatCurrency(estimatedBdt, "BDT")} with SSLCommerz`
-      : `Pay ${formatPrice(totals.totalAmount)} with Stripe`;
-
-  const submittingLabel =
-    gateway === "sslcommerz"
-      ? "Redirecting to SSLCommerz..."
-      : "Redirecting to Stripe...";
+  const payButtonLabel = `Pay ${formatPrice(totals.totalAmount)} with Stripe`;
+  const submittingLabel = "Redirecting to Stripe...";
 
   return (
     <aside
@@ -176,14 +163,6 @@ export function PaymentOrderSummaryCard({
           <span>Final Amount</span>
           <span>{formatPrice(totals.totalAmount)}</span>
         </div>
-        {gateway === "sslcommerz" && (
-          <div className="flex items-center justify-between rounded-md bg-primary/5 px-3 py-2 text-xs">
-            <span className="text-muted-foreground">Estimated BDT Charge</span>
-            <span className="font-mono font-semibold text-primary">
-              {formatCurrency(estimatedBdt, "BDT")} BDT
-            </span>
-          </div>
-        )}
       </div>
 
       {/* Owned Item Warning */}
@@ -270,9 +249,8 @@ export function PaymentOrderSummaryCard({
             aria-hidden="true"
           />
           <span>
-            {gateway === "sslcommerz"
-              ? "Card and mobile banking details stay strictly on SSLCommerz's secure gateway."
-              : "Card details are handled exclusively on Stripe's encrypted checkout page."}
+            Card details are handled exclusively on Stripe&apos;s encrypted
+            checkout page.
           </span>
         </div>
         <div className="flex items-start gap-2.5">

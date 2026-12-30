@@ -48,7 +48,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  "form-action 'self' https://checkout.stripe.com https://sandbox.sslcommerz.com https://securepay.sslcommerz.com",
+  "form-action 'self' https://checkout.stripe.com",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https:${isProd ? "" : " http://localhost:* http://127.0.0.1:*"}`,

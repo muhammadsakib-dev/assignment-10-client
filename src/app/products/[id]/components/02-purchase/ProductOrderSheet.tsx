@@ -53,8 +53,8 @@ export function ProductOrderSheet({
             Order Summary
           </SheetTitle>
           <SheetDescription className="text-xs text-muted-foreground">
-            Review your order summary, then select Stripe or SSLCommerz on the
-            payment page.
+            Review your order summary, then complete payment securely with
+            Stripe on the next page.
           </SheetDescription>
         </SheetHeader>
 
@@ -119,7 +119,7 @@ export function ProductOrderSheet({
                 aria-hidden="true"
               />
               <span>
-                You will select Stripe (USD) or SSLCommerz (BDT) on the next
+                You will complete payment securely with Stripe (USD) on the next
                 dedicated payment page. Amount is always verified server-side.
               </span>
             </div>

@@ -10,9 +10,9 @@ import type {
 import { PaymentClient } from "./PaymentClient";
 
 export const metadata: Metadata = {
-  title: "Select Payment Method — PixelMart",
+  title: "Payment — PixelMart",
   description:
-    "Choose Stripe (USD) or SSLCommerz (BDT) to complete your server-verified PixelMart checkout.",
+    "Pay securely with Stripe (USD) to complete your server-verified PixelMart checkout.",
 };
 
 const OBJECT_ID_REGEX = /^[a-fA-F0-9]{24}$/;

@@ -176,7 +176,7 @@ export interface AdminPaymentRecord {
   transactionId: string;
   orderId: string | AdminOrderRef;
   buyerId: string | AdminUserRef;
-  gateway: "stripe" | "sslcommerz";
+  gateway: PaymentGateway;
   amount: number;
   currency: string;
   status: OrderPaymentStatus;

@@ -14,45 +14,23 @@ import { useEffect, useRef } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import { useCartStore } from "@/stores";
-import { type BuyerOrder, formatCurrency, formatPrice } from "@/types";
+import { type BuyerOrder, formatPrice } from "@/types";
 
 interface PaymentSuccessClientProps {
   sessionId?: string;
-  gateway?: string;
-  orderNumber?: string;
 }
 
 export function PaymentSuccessClient({
   sessionId,
-  gateway,
-  orderNumber,
 }: PaymentSuccessClientProps) {
   const queryClient = useQueryClient();
   const removeItem = useCartStore((state) => state.removeItem);
   const verifiedKeyRef = useRef<string | null>(null);
 
-  const isSslcommerz = gateway === "sslcommerz" && Boolean(orderNumber);
-  const verificationKey = isSslcommerz
-    ? `sslcommerz:${orderNumber}`
-    : sessionId
-      ? `stripe:${sessionId}`
-      : null;
+  const verificationKey = sessionId ? `stripe:${sessionId}` : null;
 
   const verifyMutation = useMutation({
     mutationFn: async () => {
-      if (isSslcommerz && orderNumber) {
-        const res = await apiFetch<BuyerOrder>(
-          `/buyer/orders/by-number/${encodeURIComponent(orderNumber)}`,
-        );
-        if (res.data.paymentStatus !== "paid") {
-          throw new ApiClientError(
-            400,
-            `Payment for order ${orderNumber} is currently ${res.data.paymentStatus}.`,
-          );
-        }
-        return res.data;
-      }
-
       if (!sessionId) {
         throw new ApiClientError(400, "Missing payment session reference.");
       }
@@ -125,9 +103,7 @@ export function PaymentSuccessClient({
           <Loader2 className="size-5 animate-spin" aria-hidden="true" />
         </div>
         <h1 className="mt-4 font-heading text-xl font-semibold tracking-tight text-foreground">
-          {isSslcommerz
-            ? "Confirming SSLCommerz payment..."
-            : "Verifying Stripe payment..."}
+          Verifying Stripe payment...
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Confirming your order amount and unlocking private digital downloads.
@@ -174,8 +150,6 @@ export function PaymentSuccessClient({
   }
 
   const order = verifyMutation.data;
-  const paidInBdt =
-    order.gatewayCurrency === "BDT" && typeof order.gatewayAmount === "number";
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
@@ -186,8 +160,7 @@ export function PaymentSuccessClient({
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-              Payment Verified ·{" "}
-              {order.paymentGateway === "sslcommerz" ? "SSLCommerz" : "Stripe"}
+              Payment Verified · Stripe
             </p>
             <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground">
               Thank you for your purchase
@@ -197,11 +170,7 @@ export function PaymentSuccessClient({
               <span className="font-mono font-medium text-foreground">
                 {order.orderNumber}
               </span>{" "}
-              is complete (
-              {paidInBdt
-                ? `${formatCurrency(order.gatewayAmount as number, "BDT")} BDT`
-                : `${formatPrice(order.totalAmount)} paid`}
-              ).
+              is complete ({formatPrice(order.totalAmount)} paid).
             </p>
           </div>
         </div>

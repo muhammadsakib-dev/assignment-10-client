@@ -1,14 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ApiClientError, apiFetch } from "@/lib/03-api/api";
 import { calculateOrderTotals, toCartItem, useCartStore } from "@/stores";
 import {
   getProductSellerRef,
   type MarketplaceProduct,
-  type PaymentGateway,
   type PaymentGatewaysResponse,
   type UserRole,
 } from "@/types";
@@ -42,8 +41,6 @@ interface BuyerOrderOwnershipRecord {
 const ALLOWED_PAYMENT_HOSTS = new Set([
   "checkout.stripe.com",
   "billing.stripe.com",
-  "sandbox.sslcommerz.com",
-  "securepay.sslcommerz.com",
 ]);
 
 function isSafeRedirectUrl(rawUrl: string): boolean {
@@ -53,9 +50,7 @@ function isSafeRedirectUrl(rawUrl: string): boolean {
       return false;
     }
     const host = parsed.hostname.toLowerCase();
-    return (
-      ALLOWED_PAYMENT_HOSTS.has(host) || host.endsWith(".sslcommerz.com")
-    );
+    return ALLOWED_PAYMENT_HOSTS.has(host);
   } catch {
     return false;
   }
@@ -70,22 +65,11 @@ export function PaymentClient({
   directProductMissing,
 }: PaymentClientProps) {
   const [mounted, setMounted] = useState(false);
-  const [gateway, setGateway] = useState<PaymentGateway>(() => {
-    if (
-      initialGateways &&
-      !initialGateways.stripe.enabled &&
-      initialGateways.sslcommerz.enabled
-    ) {
-      return "sslcommerz";
-    }
-    return "stripe";
-  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorStatus, setSubmitErrorStatus] = useState<number | null>(
     null,
   );
-  const autoSelectedRef = useRef(false);
 
   const cartItems = useCartStore((state) => state.items);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -122,18 +106,6 @@ export function PaymentClient({
 
   const gateways = gatewaysQuery.data;
 
-  useEffect(() => {
-    if (!gateways || autoSelectedRef.current) return;
-    autoSelectedRef.current = true;
-    if (!gateways[gateway].enabled) {
-      if (gateways.sslcommerz.enabled) {
-        setGateway("sslcommerz");
-      } else if (gateways.stripe.enabled) {
-        setGateway("stripe");
-      }
-    }
-  }, [gateways, gateway]);
-
   const ownedProductIds = useMemo(() => {
     const owned = new Set<string>();
     for (const order of ownershipQuery.data ?? []) {
@@ -166,13 +138,9 @@ export function PaymentClient({
   }, [directProduct, mounted, cartItems]);
 
   const totals = calculateOrderTotals(checkoutItems);
-  const usdToBdtRate = gateways?.sslcommerz.usdToBdtRate ?? 120;
-  const estimatedBdt = Math.round(totals.totalAmount * usdToBdtRate * 100) / 100;
 
   if (!isBuyer) {
-    return (
-      <PaymentRoleNoticeView userRole={userRole} userEmail={userEmail} />
-    );
+    return <PaymentRoleNoticeView userRole={userRole} userEmail={userEmail} />;
   }
 
   if (directProductMissing) {
@@ -212,20 +180,14 @@ export function PaymentClient({
   const backHref = directProduct
     ? `/products/${directProduct._id}`
     : "/checkout";
-  const backLabel = directProduct
-    ? "Back to Product"
-    : "Back to Order Review";
+  const backLabel = directProduct ? "Back to Product" : "Back to Order Review";
 
   const hasOwnedItemInCart =
     isCartMode &&
     checkoutItems.some((item) => ownedProductIds.has(item.productId));
-  const selectedGatewayEnabled = Boolean(gateways?.[gateway].enabled);
-  const meetsSslMinimum = gateway !== "sslcommerz" || estimatedBdt >= 10;
+  const stripeEnabled = Boolean(gateways?.stripe.enabled);
   const canSubmit =
-    checkoutItems.length > 0 &&
-    selectedGatewayEnabled &&
-    meetsSslMinimum &&
-    !hasOwnedItemInCart;
+    checkoutItems.length > 0 && stripeEnabled && !hasOwnedItemInCart;
 
   const handleConfirmPayment = async () => {
     if (isSubmitting || checkoutItems.length === 0) return;
@@ -233,17 +195,9 @@ export function PaymentClient({
     setSubmitError(null);
     setSubmitErrorStatus(null);
 
-    if (!gateways?.[gateway].enabled) {
+    if (!stripeEnabled) {
       const msg =
-        "The selected payment gateway is currently unavailable. Please choose another method.";
-      setSubmitError(msg);
-      toast.error(msg);
-      return;
-    }
-
-    if (gateway === "sslcommerz" && estimatedBdt < 10) {
-      const msg =
-        "Minimum payable amount for SSLCommerz is 10 BDT. Please use Stripe (USD) instead.";
+        "Stripe payment is currently unavailable. Please check back later.";
       setSubmitError(msg);
       toast.error(msg);
       return;
@@ -256,7 +210,7 @@ export function PaymentClient({
         {
           method: "POST",
           body: {
-            gateway,
+            gateway: "stripe",
             items: checkoutItems.map((item) => ({ productId: item.productId })),
           },
         },
@@ -298,18 +252,11 @@ export function PaymentClient({
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <PaymentMethodPanel
-            value={gateway}
-            onChange={(nextGateway) => {
-              setGateway(nextGateway);
-              setSubmitError(null);
-              setSubmitErrorStatus(null);
-            }}
             gateways={gateways}
             isLoadingGateways={gatewaysQuery.isLoading}
             isGatewaysError={gatewaysQuery.isError}
             onRetryGateways={() => void gatewaysQuery.refetch()}
             totalUsd={totals.totalAmount}
-            disabled={isSubmitting}
           />
         </div>
 
@@ -317,8 +264,6 @@ export function PaymentClient({
           <PaymentOrderSummaryCard
             items={checkoutItems}
             totals={totals}
-            gateway={gateway}
-            usdToBdtRate={usdToBdtRate}
             ownedProductIds={ownedProductIds}
             hasOwnedItemInCart={hasOwnedItemInCart}
             isCartMode={isCartMode}

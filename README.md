@@ -30,7 +30,6 @@ Browser (Next.js UI + React Query + Zustand)
                       ├── MongoDB Atlas (6 collections + aggregations + indexes)
                       ├── Google Drive API v3 (Private Vault — auto-deletes rejected assets)
                       ├── Stripe Hosted Checkout (USD, server-verified)
-                      ├── SSLCommerz Bangladesh (bKash, Nagad, Rocket, BD Cards · BDT)
                       └── Google Gemini AI (structured & SSE streaming recommendations)
 ```
 
@@ -56,7 +55,7 @@ Browser (Next.js UI + React Query + Zustand)
 - **Admin (`/dashboard/admin`):** Overview with Recharts charts (monthly revenue, user registrations, category distribution), `/users` (role change, block/unblock with self-demotion & last-active-Admin safeguards), `/sellers` (applications & verification reviews), `/products` (approve, reject with required reason, archive, delete), `/orders`, `/payments`, `/reviews` (moderation with required reason), and `/profile`.
 
 ### Payments, Streaming AI & Security
-- **Dedicated Payment Selection Phase (`/payment`) & Dual-Gateway Payments (Stripe + SSLCommerz):** Order review (`/checkout`), `CartDrawer`, and `ProductOrderSheet` (Buy Now) route buyers to the dedicated protected `/payment` page (supporting both cart orders and `?productId=...` direct purchases) where buyers select **Stripe (International Cards · USD)** or **SSLCommerz (bKash, Nagad, Rocket & BD Cards · BDT)** using live authenticated gateway status (`GET /api/payments/gateways`). `/payment/success` verifies both gateways server-side and unlocks downloads; `/payment/failed` and `/payment/cancelled` provide clear recovery flows.
+- **Dedicated Payment Page (`/payment`) & Stripe Checkout:** Order review (`/checkout`), `CartDrawer`, and `ProductOrderSheet` (Buy Now) route buyers to the dedicated protected `/payment` page (supporting both cart orders and `?productId=...` direct purchases) where buyers pay via **Stripe (International Cards · USD)** using live authenticated gateway status (`GET /api/payments/gateways`). `/payment/success` verifies sessions server-side and unlocks downloads; `/payment/failed` and `/payment/cancelled` provide clear recovery flows.
 - **Live Streaming AI Discovery Assistant:** Global floating `AiDiscoveryWidget` powered by Server-Sent Events (`useAiChatStream` + `lib/03-api/ai-stream.ts`) calling the backend Gemini AI streaming endpoint with clickable product cards and graceful abort/error states.
 - **Hardened Security Headers & Proxy (`next.config.ts`, `/api/v1/[...path]`):** `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, production `Strict-Transport-Security`, allowlisted `images.remotePatterns` (extensible via `ALLOWED_IMAGE_HOSTS`), database-backed Better Auth brute-force rate limiting, and HMAC-signed client-IP forwarding to Express.
 

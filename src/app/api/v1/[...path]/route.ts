@@ -150,10 +150,7 @@ async function proxyToExpress(
   const relativeLowerPath = resolvedTarget.pathname
     .slice(basePathname.length + 1)
     .toLowerCase();
-  if (
-    relativeLowerPath === "payments/stripe/webhook" ||
-    relativeLowerPath.startsWith("payments/sslcommerz/")
-  ) {
+  if (relativeLowerPath === "payments/stripe/webhook") {
     return NextResponse.json(
       { success: false, message: "Gateway callback route cannot be proxied" },
       { status: 403 },

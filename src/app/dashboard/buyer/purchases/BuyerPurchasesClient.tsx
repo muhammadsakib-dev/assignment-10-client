@@ -130,9 +130,7 @@ export function BuyerPurchasesClient({
                       <TableCell className="font-mono text-xs font-semibold text-foreground">
                         <div>{order.orderNumber}</div>
                         <div className="mt-0.5 text-[10px] font-normal uppercase text-muted-foreground">
-                          {order.paymentGateway === "sslcommerz"
-                            ? "SSLCommerz"
-                            : "Stripe"}
+                          Stripe
                         </div>
                       </TableCell>
 

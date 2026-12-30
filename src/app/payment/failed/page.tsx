@@ -27,7 +27,6 @@ const FAILURE_REASON_MESSAGES: Readonly<Record<string, string>> = {
 const ORDER_NUMBER_REGEX = /^PM-\d{8}-[A-F0-9]{6}$/;
 
 function getGatewayLabel(gateway?: string): string | null {
-  if (gateway === "sslcommerz") return "SSLCommerz";
   if (gateway === "stripe") return "Stripe";
   return null;
 }
@@ -68,7 +67,7 @@ export default async function PaymentFailedPage({
             ? `Order ${orderNumber}: ${reasonMessage}`
             : reasonMessage
           : orderNumber
-            ? `Order ${orderNumber} could not be processed${gatewayLabel ? ` via ${gatewayLabel}` : ""}. No paid order was issued—you can retry safely with Stripe or SSLCommerz.`
+            ? `Order ${orderNumber} could not be processed${gatewayLabel ? ` via ${gatewayLabel}` : ""}. No paid order was issued—you can retry safely with Stripe.`
             : `The payment processor declined or interrupted the transaction${gatewayLabel ? ` on ${gatewayLabel}` : ""}. No paid order was issued—you can retry safely from the payment page.`}
       </p>
 

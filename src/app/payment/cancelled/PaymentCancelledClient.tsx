@@ -9,7 +9,6 @@ import { apiFetch } from "@/lib/03-api/api";
 
 interface PaymentCancelledClientProps {
   orderNumber: string;
-  gateway?: string;
   canSyncCancel: boolean;
 }
 
@@ -21,21 +20,13 @@ interface CancelOrderResponse {
 
 const ORDER_NUMBER_REGEX = /^PM-\d{8}-[A-F0-9]{6}$/;
 
-function getGatewayLabel(gateway?: string): string {
-  if (gateway === "sslcommerz") return "SSLCommerz";
-  if (gateway === "stripe") return "Stripe";
-  return "the payment gateway";
-}
-
 export function PaymentCancelledClient({
   orderNumber,
-  gateway,
   canSyncCancel,
 }: PaymentCancelledClientProps) {
   const queryClient = useQueryClient();
   const syncedOrderRef = useRef<string | null>(null);
 
-  const gatewayLabel = getGatewayLabel(gateway);
   const validOrderNumber = ORDER_NUMBER_REGEX.test(orderNumber)
     ? orderNumber
     : "";
@@ -77,7 +68,7 @@ export function PaymentCancelledClient({
           <span className="font-mono font-medium text-foreground">
             {orderNumber}
           </span>{" "}
-          was already paid and confirmed via {gatewayLabel}. Your downloads are
+          was already paid and confirmed via Stripe. Your downloads are
           available in My Purchases.
         </p>
 
@@ -114,8 +105,8 @@ export function PaymentCancelledClient({
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {validOrderNumber
-          ? `Checkout for order ${validOrderNumber} on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`
-          : `Your checkout session on ${gatewayLabel} was cancelled. No payment was captured and your saved cart items remain untouched.`}
+          ? `Checkout for order ${validOrderNumber} on Stripe was cancelled. No payment was captured and your saved cart items remain untouched.`
+          : "Your checkout session on Stripe was cancelled. No payment was captured and your saved cart items remain untouched."}
       </p>
 
       {shouldSync && cancelMutation.isPending && (

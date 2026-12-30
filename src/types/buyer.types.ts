@@ -86,18 +86,16 @@ export interface BuyerOrderItem {
   lastDownloadedAt?: string;
 }
 
-export type PaymentGateway = "stripe" | "sslcommerz";
+export type PaymentGateway = "stripe";
 
 export interface PaymentGatewayStatus {
   enabled: boolean;
-  mode: "test" | "sandbox" | "live" | "unconfigured";
+  mode: "test" | "live" | "unconfigured";
   currency: string;
-  usdToBdtRate?: number;
 }
 
 export interface PaymentGatewaysResponse {
   stripe: PaymentGatewayStatus;
-  sslcommerz: PaymentGatewayStatus;
 }
 
 export interface BuyerOrder {

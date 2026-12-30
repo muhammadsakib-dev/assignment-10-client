@@ -6,14 +6,12 @@ import { PaymentSuccessClient } from "./PaymentSuccessClient";
 export const metadata: Metadata = {
   title: "Payment Verified — PixelMart",
   description:
-    "Verify your completed Stripe or SSLCommerz checkout and download your digital assets.",
+    "Verify your completed Stripe checkout and download your digital assets.",
 };
 
 interface PaymentSuccessPageProps {
   searchParams: Promise<{
     session_id?: string;
-    gateway?: string;
-    order?: string;
   }>;
 }
 
@@ -25,30 +23,17 @@ export default async function PaymentSuccessPage({
     typeof resolved.session_id === "string"
       ? resolved.session_id.trim()
       : undefined;
-  const gateway =
-    typeof resolved.gateway === "string" ? resolved.gateway.trim() : undefined;
-  const orderNumber =
-    typeof resolved.order === "string" ? resolved.order.trim() : undefined;
 
   const session = await getServerSession();
   if (!session) {
-    const query = new URLSearchParams();
-    if (sessionId) query.set("session_id", sessionId);
-    if (gateway) query.set("gateway", gateway);
-    if (orderNumber) query.set("order", orderNumber);
-    const suffix = query.toString();
-    const callback = suffix ? `/payment/success?${suffix}` : "/payment/success";
+    const callback = sessionId
+      ? `/payment/success?session_id=${encodeURIComponent(sessionId)}`
+      : "/payment/success";
     redirect(`/login?callbackUrl=${encodeURIComponent(callback)}`);
   }
   if (session.accountStatus === "blocked") {
     redirect("/unauthorized?reason=blocked");
   }
 
-  return (
-    <PaymentSuccessClient
-      sessionId={sessionId}
-      gateway={gateway}
-      orderNumber={orderNumber}
-    />
-  );
+  return <PaymentSuccessClient sessionId={sessionId} />;
 }

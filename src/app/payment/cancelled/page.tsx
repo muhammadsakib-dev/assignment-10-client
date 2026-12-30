@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 interface PaymentCancelledPageProps {
-  searchParams: Promise<{ order?: string; gateway?: string }>;
+  searchParams: Promise<{ order?: string }>;
 }
 
 export default async function PaymentCancelledPage({
@@ -18,8 +18,6 @@ export default async function PaymentCancelledPage({
   const resolved = await searchParams;
   const orderNumber =
     typeof resolved.order === "string" ? resolved.order.trim() : "";
-  const gateway =
-    typeof resolved.gateway === "string" ? resolved.gateway.trim() : undefined;
 
   const session = await getServerSession();
   if (session?.accountStatus === "blocked") {
@@ -29,7 +27,6 @@ export default async function PaymentCancelledPage({
   return (
     <PaymentCancelledClient
       orderNumber={orderNumber}
-      gateway={gateway}
       canSyncCancel={session?.role === "buyer"}
     />
   );

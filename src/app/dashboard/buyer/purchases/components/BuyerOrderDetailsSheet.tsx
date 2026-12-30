@@ -19,7 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { type BuyerOrder, formatCurrency, formatPrice } from "@/types";
+import { type BuyerOrder, formatPrice } from "@/types";
 
 interface BuyerOrderDetailsSheetProps {
   order: BuyerOrder | null;
@@ -44,10 +44,7 @@ export function BuyerOrderDetailsSheet({
   onClose,
 }: BuyerOrderDetailsSheetProps) {
   const isPaid = order?.paymentStatus === "paid";
-  const gatewayLabel =
-    order?.paymentGateway === "sslcommerz" ? "SSLCommerz (BDT)" : "Stripe (USD)";
-  const paidInBdt =
-    order?.gatewayCurrency === "BDT" && typeof order.gatewayAmount === "number";
+  const gatewayLabel = "Stripe (USD)";
 
   return (
     <Sheet
@@ -218,14 +215,6 @@ export function BuyerOrderDetailsSheet({
                 <span>Total Amount</span>
                 <span>{formatPrice(order.totalAmount)}</span>
               </div>
-              {paidInBdt && (
-                <div className="flex items-center justify-between text-muted-foreground">
-                  <span>Gateway Charge (BDT)</span>
-                  <span className="font-mono font-medium text-primary">
-                    {formatCurrency(order.gatewayAmount as number, "BDT")} BDT
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         ) : null}
