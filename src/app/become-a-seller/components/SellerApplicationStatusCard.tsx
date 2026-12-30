@@ -17,9 +17,7 @@ export function SellerApplicationStatusCard({
   application,
 }: SellerApplicationStatusCardProps) {
   if (profile.role === "seller") {
-    const safePortfolioUrl = toSafeExternalHref(application?.portfolioUrl);
-
-  return (
+    return (
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3.5">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-subtle text-success">
@@ -60,9 +58,7 @@ export function SellerApplicationStatusCard({
   }
 
   if (profile.role === "admin") {
-    const safePortfolioUrl = toSafeExternalHref(application?.portfolioUrl);
-
-  return (
+    return (
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="font-heading text-lg font-semibold text-foreground">
