@@ -47,21 +47,21 @@ export function BuyerOverviewClient({
   return (
     <div className="space-y-6">
       {/* Editorial Greeting Banner */}
-      <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-6 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
             Buyer Workspace
           </p>
           <h2 className="mt-1 font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             Welcome back, {firstName}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
             Track your digital orders, access lifetime file downloads, and
             manage your profile.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
           <DashboardRefreshButton
             queryKeys={[["buyer", "overview"]]}
             isFetching={isFetching}
@@ -72,7 +72,7 @@ export function BuyerOverviewClient({
               variant: "default",
               size: "sm",
               className:
-                "h-9 gap-1.5 bg-primary text-primary-foreground hover:bg-primary-hover",
+                "h-9 gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary-hover",
             })}
           >
             Explore Products
@@ -83,7 +83,8 @@ export function BuyerOverviewClient({
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "h-9 gap-1.5",
+              className:
+                "h-9 gap-1.5 rounded-md bg-card px-3 text-xs font-medium",
             })}
           >
             <UserCog className="size-3.5" aria-hidden="true" />
