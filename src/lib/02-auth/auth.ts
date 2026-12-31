@@ -99,16 +99,19 @@ export const auth = betterAuth({
   rateLimit: {
     enabled: true,
     window: 60,
-    max: 30,
+    max: 100,
     storage: "database",
     customRules: {
+      "/get-session": false,
+      "/token": false,
+      "/jwks": false,
       "/sign-in/email": {
         window: 60,
-        max: 5,
+        max: 15,
       },
       "/sign-up/email": {
         window: 300,
-        max: 5,
+        max: 10,
       },
     },
   },

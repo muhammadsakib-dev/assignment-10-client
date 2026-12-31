@@ -28,6 +28,7 @@ import {
   type RegisterFormValues,
   registerSchema,
   resolvePostLoginPath,
+  resolveRoleAwareCallbackUrl,
 } from "@/lib/06-validations";
 
 interface RedirectOverlayState {
@@ -187,7 +188,7 @@ export function RegisterClient() {
             <>
               <GoogleAuthButton
                 label="Sign up with Google"
-                callbackURL={safeCallbackUrl ?? "/dashboard"}
+                callbackURL={resolveRoleAwareCallbackUrl(safeCallbackUrl)}
                 disabled={isBusy}
                 className="h-9"
                 onRedirectStart={() =>

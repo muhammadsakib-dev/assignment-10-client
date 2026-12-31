@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { getServerSession } from "@/lib/02-auth/session";
+import { requireRoleSession } from "@/lib/02-auth/session";
 import { SellerDashboardShell } from "./components";
 
 export const dynamic = "force-dynamic";
@@ -10,19 +9,7 @@ export default async function SellerDashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  const session = await getServerSession();
-
-  if (!session) {
-    redirect("/login?callbackUrl=/dashboard/seller");
-  }
-
-  if (session.accountStatus === "blocked") {
-    redirect("/unauthorized?reason=blocked");
-  }
-
-  if (session.role !== "seller") {
-    redirect("/unauthorized");
-  }
+  const session = await requireRoleSession("seller", "/dashboard/seller");
 
   return <SellerDashboardShell user={session}>{children}</SellerDashboardShell>;
 }

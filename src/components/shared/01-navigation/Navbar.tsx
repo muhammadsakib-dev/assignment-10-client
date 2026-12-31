@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { motion } from "framer-motion";
 import { LayoutDashboard, LogOut } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -28,12 +28,6 @@ const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const { data: session } = useSession();
 
   const hideNavbar =
     pathname === "/login" ||
@@ -42,6 +36,16 @@ export function Navbar() {
   if (hideNavbar) {
     return null;
   }
+
+  return <NavbarContent pathname={pathname} />;
+}
+
+function NavbarContent({ pathname }: { pathname: string }) {
+  const queryClient = useQueryClient();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const { data: session, isPending: isSessionPending } = useSession();
 
   const currentUser = session?.user;
   const userRecord = currentUser as Record<string, unknown> | undefined;
@@ -62,12 +66,10 @@ export function Navbar() {
       useCartStore.getState().setDrawerOpen(false);
       setMobileOpen(false);
       toast.success("Signed out successfully");
-      router.push("/");
-      router.refresh();
+      window.location.assign("/");
     } catch {
-      toast.error("Unable to sign out. Please try again.");
-    } finally {
       setIsLoggingOut(false);
+      toast.error("Unable to sign out. Please try again.");
     }
   };
 
@@ -154,6 +156,14 @@ export function Navbar() {
                   <span className="hidden md:inline">Logout</span>
                 </Button>
               </>
+            ) : isSessionPending ? (
+              <div
+                className="flex items-center gap-2"
+                aria-hidden="true"
+              >
+                <span className="h-9 w-20 animate-pulse rounded-md bg-muted" />
+                <span className="h-9 w-24 animate-pulse rounded-md bg-muted" />
+              </div>
             ) : (
               <>
                 <Link

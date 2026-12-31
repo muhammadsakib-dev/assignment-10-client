@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, LogOut, Menu, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type ComponentType, type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { BrandLogo, CartDrawer, ThemeToggle } from "@/components/shared";
@@ -178,7 +178,6 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -194,12 +193,10 @@ export function DashboardShell({
       useCartStore.getState().setDrawerOpen(false);
       setMobileOpen(false);
       toast.success("Signed out successfully");
-      router.push("/");
-      router.refresh();
+      window.location.assign("/");
     } catch {
-      toast.error("Unable to sign out. Please try again.");
-    } finally {
       setIsSigningOut(false);
+      toast.error("Unable to sign out. Please try again.");
     }
   };
 

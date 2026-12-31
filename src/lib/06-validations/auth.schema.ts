@@ -204,12 +204,34 @@ export function resolvePostLoginPath(
   if (!safeCallbackUrl) {
     return roleHome;
   }
-  if (
+  const isDashboardRoute =
     safeCallbackUrl === "/dashboard" ||
-    !safeCallbackUrl.startsWith("/dashboard") ||
-    safeCallbackUrl.startsWith(roleHome)
+    safeCallbackUrl.startsWith("/dashboard/") ||
+    safeCallbackUrl.startsWith("/dashboard?");
+  if (!isDashboardRoute) {
+    return safeCallbackUrl;
+  }
+  if (
+    safeCallbackUrl === roleHome ||
+    safeCallbackUrl.startsWith(`${roleHome}/`) ||
+    safeCallbackUrl.startsWith(`${roleHome}?`)
   ) {
     return safeCallbackUrl;
   }
   return roleHome;
+}
+
+export function resolveRoleAwareCallbackUrl(
+  safeCallbackUrl: string | null,
+): string {
+  if (!safeCallbackUrl || safeCallbackUrl === "/dashboard") {
+    return "/dashboard";
+  }
+  if (
+    safeCallbackUrl.startsWith("/dashboard/") ||
+    safeCallbackUrl.startsWith("/dashboard?")
+  ) {
+    return `/dashboard?next=${encodeURIComponent(safeCallbackUrl)}`;
+  }
+  return safeCallbackUrl;
 }

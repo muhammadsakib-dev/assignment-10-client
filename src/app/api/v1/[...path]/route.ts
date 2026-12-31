@@ -133,8 +133,16 @@ async function resolveBearerJwt(request: NextRequest): Promise<string | null> {
 
   try {
     const { auth } = await import("@/lib/02-auth/auth");
-    const minted = await auth.api.getToken({ headers: request.headers });
-    return minted?.token ?? null;
+    try {
+      const minted = await auth.api.getToken({ headers: request.headers });
+      return minted?.token ?? null;
+    } catch {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 120);
+      });
+      const retried = await auth.api.getToken({ headers: request.headers });
+      return retried?.token ?? null;
+    }
   } catch {
     return null;
   }

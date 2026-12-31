@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -18,12 +18,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { authClient, signIn, signOut } from "@/lib/02-auth/auth-client";
+import {
+  authClient,
+  signIn,
+  signOut,
+  useSession,
+} from "@/lib/02-auth/auth-client";
 import {
   getSafeCallbackUrl,
   type LoginFormValues,
   loginSchema,
   resolvePostLoginPath,
+  resolveRoleAwareCallbackUrl,
 } from "@/lib/06-validations";
 
 interface RedirectOverlayState {
@@ -31,13 +37,59 @@ interface RedirectOverlayState {
   subtitle: string;
 }
 
+const SESSION_RECOVERY_STORAGE_KEY = "pixelmart_auth_recovery";
+const SESSION_RECOVERY_COOLDOWN_MS = 10_000;
+
+function getRoleDestinationLabel(role: unknown): string {
+  if (role === "admin") {
+    return "Opening your Admin Console...";
+  }
+  if (role === "seller") {
+    return "Opening your Seller Studio...";
+  }
+  return "Loading your Buyer Dashboard...";
+}
+
+function shouldAttemptSessionRecovery(sessionKey: string): boolean {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_RECOVERY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { key?: unknown; ts?: unknown };
+      if (
+        parsed.key === sessionKey &&
+        typeof parsed.ts === "number" &&
+        Date.now() - parsed.ts < SESSION_RECOVERY_COOLDOWN_MS
+      ) {
+        return false;
+      }
+    }
+    window.sessionStorage.setItem(
+      SESSION_RECOVERY_STORAGE_KEY,
+      JSON.stringify({ key: sessionKey, ts: Date.now() }),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearSessionRecoveryGuard(): void {
+  try {
+    window.sessionStorage.removeItem(SESSION_RECOVERY_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+}
+
 export function LoginClient() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
+  const { data: activeSession, isPending: isSessionPending } = useSession();
   const [redirectOverlay, setRedirectOverlay] =
     useState<RedirectOverlayState | null>(null);
 
   const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
+  const oauthCallbackUrl = resolveRoleAwareCallbackUrl(safeCallbackUrl);
 
   const {
     register,
@@ -50,6 +102,55 @@ export function LoginClient() {
 
   const isRedirecting = redirectOverlay !== null;
   const isBusy = isSubmitting || isRedirecting;
+
+  useEffect(() => {
+    if (isSessionPending || isSubmitting || isRedirecting) {
+      return;
+    }
+
+    const activeUser = activeSession?.user as
+      | Record<string, unknown>
+      | undefined;
+    const activeSessionDoc = activeSession?.session as
+      | Record<string, unknown>
+      | undefined;
+
+    if (!activeUser || typeof activeUser.id !== "string") {
+      return;
+    }
+
+    const sessionKey =
+      typeof activeSessionDoc?.id === "string"
+        ? activeSessionDoc.id
+        : activeUser.id;
+    if (!shouldAttemptSessionRecovery(sessionKey)) {
+      return;
+    }
+
+    if (activeUser.accountStatus === "blocked") {
+      setRedirectOverlay({
+        title: "Checking account status...",
+        subtitle: "Redirecting to account status notice...",
+      });
+      void signOut().finally(() => {
+        window.location.replace("/unauthorized?reason=blocked");
+      });
+      return;
+    }
+
+    const targetPath = resolvePostLoginPath(activeUser.role, safeCallbackUrl);
+    setRedirectOverlay({
+      title: "Session active — Redirecting...",
+      subtitle: getRoleDestinationLabel(activeUser.role),
+    });
+    window.location.replace(targetPath);
+  }, [
+    activeSession,
+    isRedirecting,
+    isSessionPending,
+    isSubmitting,
+    safeCallbackUrl,
+  ]);
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
@@ -84,16 +185,21 @@ export function LoginClient() {
 
       // Only make a second getSession round-trip if role/user wasn't returned inline
       if (!userRecord || typeof userRecord.role !== "string") {
-        const freshSession = await authClient.getSession();
-        userRecord = freshSession.data?.user as
-          | Record<string, unknown>
-          | undefined;
+        const freshSession = await authClient.getSession().catch(() => null);
+        userRecord =
+          (freshSession?.data?.user as Record<string, unknown> | undefined) ??
+          inlineUser;
       }
 
+      clearSessionRecoveryGuard();
+
       if (!userRecord) {
-        toast.error(
-          "Sign-in succeeded, but the session cookie could not be verified. Please allow cookies and try again.",
-        );
+        setRedirectOverlay({
+          title: "Signed in — Redirecting...",
+          subtitle: "Opening your PixelMart workspace...",
+        });
+        queryClient.clear();
+        window.location.assign(oauthCallbackUrl);
         return;
       }
 
@@ -108,16 +214,10 @@ export function LoginClient() {
       }
 
       const targetPath = resolvePostLoginPath(userRecord.role, safeCallbackUrl);
-      const destinationLabel =
-        userRecord.role === "admin"
-          ? "Opening your Admin Console..."
-          : userRecord.role === "seller"
-            ? "Opening your Seller Studio..."
-            : "Loading your Buyer Dashboard...";
 
       setRedirectOverlay({
         title: "Signed in — Redirecting...",
-        subtitle: destinationLabel,
+        subtitle: getRoleDestinationLabel(userRecord.role),
       });
       queryClient.clear();
       toast.success("Signed in successfully");
@@ -154,7 +254,7 @@ export function LoginClient() {
         <div className="space-y-5">
           <GoogleAuthButton
             label="Continue with Google"
-            callbackURL={safeCallbackUrl ?? "/dashboard"}
+            callbackURL={oauthCallbackUrl}
             disabled={isBusy}
             onRedirectStart={() =>
               setRedirectOverlay({

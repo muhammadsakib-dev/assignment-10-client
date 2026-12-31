@@ -29,8 +29,12 @@ export function getMongoClient(): MongoClient {
   if (!cache.client) {
     const { MONGODB_URI } = getServerEnv();
     cache.client = new MongoClient(MONGODB_URI, {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 10000,
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      maxIdleTimeMS: 20_000,
+      connectTimeoutMS: 10_000,
+      socketTimeoutMS: 20_000,
+      serverSelectionTimeoutMS: 10_000,
     });
   }
   return cache.client;

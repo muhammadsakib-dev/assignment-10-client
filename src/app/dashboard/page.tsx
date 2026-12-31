@@ -1,17 +1,31 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/02-auth/session";
-import { getDashboardPathForRole } from "@/lib/06-validations";
+import { getSafeCallbackUrl, resolvePostLoginPath } from "@/lib/06-validations";
 
-export default async function DashboardEntryPage() {
-  const user = await getServerSession();
+interface DashboardEntryPageProps {
+  searchParams: Promise<{ next?: string | string[] }>;
+}
+
+export default async function DashboardEntryPage({
+  searchParams,
+}: DashboardEntryPageProps) {
+  const [user, resolvedParams] = await Promise.all([
+    getServerSession(),
+    searchParams,
+  ]);
+
+  const rawNext =
+    typeof resolvedParams.next === "string" ? resolvedParams.next : null;
+  const safeNext = getSafeCallbackUrl(rawNext);
 
   if (!user) {
-    redirect("/login?callbackUrl=/dashboard");
+    const fallbackCallback = safeNext ?? "/dashboard";
+    redirect(`/login?callbackUrl=${encodeURIComponent(fallbackCallback)}`);
   }
 
   if (user.accountStatus === "blocked") {
     redirect("/unauthorized?reason=blocked");
   }
 
-  redirect(getDashboardPathForRole(user.role));
+  redirect(resolvePostLoginPath(user.role, safeNext));
 }

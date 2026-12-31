@@ -2,6 +2,7 @@ const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
+  timeZone: "UTC",
 });
 
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
@@ -10,16 +11,19 @@ const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   hour: "numeric",
   minute: "2-digit",
+  timeZone: "UTC",
 });
 
 const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
+  timeZone: "UTC",
 });
 
 const CHART_MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "2-digit",
+  timeZone: "UTC",
 });
 
 export function formatDate(
@@ -54,5 +58,5 @@ export function formatChartMonth(rawMonth: string): string {
   const month = Number(parts[1]);
   if (!Number.isFinite(year) || !Number.isFinite(month)) return rawMonth;
 
-  return CHART_MONTH_FORMATTER.format(new Date(year, month - 1, 1));
+  return CHART_MONTH_FORMATTER.format(new Date(Date.UTC(year, month - 1, 1)));
 }

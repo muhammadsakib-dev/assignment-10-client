@@ -13,16 +13,23 @@ function hasSessionCookie(request: NextRequest): boolean {
 }
 
 export function proxy(request: NextRequest): NextResponse {
+  const intendedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+
   // Optimistic cookie check keeps private route reloads seamless for authenticated users;
   // full cryptographic JWT + live role/block checks run in Server Components and Express API.
   if (!hasSessionCookie(request)) {
     const loginUrl = new URL("/login", request.url);
-    const intendedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     loginUrl.searchParams.set("callbackUrl", intendedPath);
     return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pixelmart-intended-path", intendedPath);
+  return NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
 }
 
 export const config = {

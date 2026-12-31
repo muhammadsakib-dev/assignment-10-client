@@ -9,6 +9,7 @@ export {
   type RegisterFormValues,
   registerSchema,
   resolvePostLoginPath,
+  resolveRoleAwareCallbackUrl,
   toSafeExternalHref,
 } from "./auth.schema";
 export { type ProfileFormValues, profileFormSchema } from "./profile.schema";
